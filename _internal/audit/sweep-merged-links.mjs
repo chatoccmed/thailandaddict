@@ -27,6 +27,11 @@ for (const r of doc.removed || []) gone.add(r.slug);
 if (fs.existsSync('_internal/renamed-slugs.json')) {
   for (const r of JSON.parse(fs.readFileSync('_internal/renamed-slugs.json', 'utf8')).renamed || []) gone.add(r.from);
 }
+/* Articles folded into another article (_internal/merged-articles.json — the
+   doubled getting-around guides, 2026-12-03) are gone the same way. */
+if (fs.existsSync('_internal/merged-articles.json')) {
+  for (const g of JSON.parse(fs.readFileSync('_internal/merged-articles.json', 'utf8')).groups || []) for (const m of g.merged || []) gone.add(m.from);
+}
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /* href to the slug, either URL shape, not followed by more slug characters */
 const RE = new RegExp('href="[^"]*?/(' + [...gone].map(esc).join('|') + ')(\\.html)?(?![a-z0-9-])[^"]*"', 'g');

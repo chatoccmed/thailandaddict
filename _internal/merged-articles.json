@@ -1,0 +1,669 @@
+{
+  "_comment": "Articles that were folded into another article and then deleted. Feeds worker-redirects.js (MOVED_PAGES) via gen-duplicate-redirects.mjs, next to duplicate-reviews.json (hotel reviews) and renamed-slugs.json (pages that only changed URL). Its own file because those two are about REVIEWS and about renames; this is the owner decision about duplicate ARTICLES. `collection` names the content folder (articles = TH, articles-<loc> for the rest). A `to` slug must never appear as a `from` anywhere in the map, or the 301 loops — gen-duplicate-redirects.mjs refuses to write if it does.",
+  "decided": "2026-12-03",
+  "groups": [
+    {
+      "topic": "getting-around duplicates (v5 Phase 0)",
+      "why": "Every city had two getting-around articles competing for the same search: <city>-getting-around (type prep, older, no dates) and getting-around-<city> (type activity-compare, fact-checked, same URL pattern as the pillar getting-around-thailand). Owner chose option A in _internal/GETTING-AROUND-DUPLICATES-2026-12.md: keep getting-around-<city>, fold the old page's unique content (mostly getting INTO the city) into it, 301 the old URL. 77 same-name pairs + 5 spelling aliases (khaoyai/khao-yai, korat/nakhon-ratchasima, nakhon/nakhon-si-thammarat, ubon/ubon-ratchathani, udon/udon-thani). Pages with only one version (chiang-mai, chonburi, hat-yai, koh-kood, koh-larn, koh-mak, songkhla) were left as they are.",
+      "collection": "articles",
+      "merged": [
+        {
+          "from": "amnat-charoen-getting-around",
+          "to": "getting-around-amnat-charoen",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "ang-thong-getting-around",
+          "to": "getting-around-ang-thong",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "ayutthaya-getting-around",
+          "to": "getting-around-ayutthaya",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "bangkok-getting-around",
+          "to": "getting-around-bangkok",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "bueng-kan-getting-around",
+          "to": "getting-around-bueng-kan",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "buriram-getting-around",
+          "to": "getting-around-buriram",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "chachoengsao-getting-around",
+          "to": "getting-around-chachoengsao",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "chai-nat-getting-around",
+          "to": "getting-around-chai-nat",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "chaiyaphum-getting-around",
+          "to": "getting-around-chaiyaphum",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "chanthaburi-getting-around",
+          "to": "getting-around-chanthaburi",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "chiang-rai-getting-around",
+          "to": "getting-around-chiang-rai",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "chumphon-getting-around",
+          "to": "getting-around-chumphon",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "huahin-getting-around",
+          "to": "getting-around-huahin",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "kalasin-getting-around",
+          "to": "getting-around-kalasin",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "kamphaeng-phet-getting-around",
+          "to": "getting-around-kamphaeng-phet",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "kanchanaburi-getting-around",
+          "to": "getting-around-kanchanaburi",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "khaoyai-getting-around",
+          "to": "getting-around-khao-yai",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "khon-kaen-getting-around",
+          "to": "getting-around-khon-kaen",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "koh-chang-getting-around",
+          "to": "getting-around-koh-chang",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "koh-lipe-getting-around",
+          "to": "getting-around-koh-lipe",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "koh-phangan-getting-around",
+          "to": "getting-around-koh-phangan",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "korat-getting-around",
+          "to": "getting-around-nakhon-ratchasima",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "krabi-getting-around",
+          "to": "getting-around-krabi",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "lampang-getting-around",
+          "to": "getting-around-lampang",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "lamphun-getting-around",
+          "to": "getting-around-lamphun",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "loei-getting-around",
+          "to": "getting-around-loei",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "lopburi-getting-around",
+          "to": "getting-around-lopburi",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "mae-hong-son-getting-around",
+          "to": "getting-around-mae-hong-son",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "maha-sarakham-getting-around",
+          "to": "getting-around-maha-sarakham",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "mukdahan-getting-around",
+          "to": "getting-around-mukdahan",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "nakhon-getting-around",
+          "to": "getting-around-nakhon-si-thammarat",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "nakhon-nayok-getting-around",
+          "to": "getting-around-nakhon-nayok",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "nakhon-pathom-getting-around",
+          "to": "getting-around-nakhon-pathom",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "nakhon-phanom-getting-around",
+          "to": "getting-around-nakhon-phanom",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "nakhon-sawan-getting-around",
+          "to": "getting-around-nakhon-sawan",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "nan-getting-around",
+          "to": "getting-around-nan",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "narathiwat-getting-around",
+          "to": "getting-around-narathiwat",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "nong-bua-lamphu-getting-around",
+          "to": "getting-around-nong-bua-lamphu",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "nong-khai-getting-around",
+          "to": "getting-around-nong-khai",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "nonthaburi-getting-around",
+          "to": "getting-around-nonthaburi",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "pai-getting-around",
+          "to": "getting-around-pai",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "pathum-thani-getting-around",
+          "to": "getting-around-pathum-thani",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "pattani-getting-around",
+          "to": "getting-around-pattani",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "pattaya-getting-around",
+          "to": "getting-around-pattaya",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "phang-nga-getting-around",
+          "to": "getting-around-phang-nga",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "phatthalung-getting-around",
+          "to": "getting-around-phatthalung",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "phayao-getting-around",
+          "to": "getting-around-phayao",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "phetchabun-getting-around",
+          "to": "getting-around-phetchabun",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "phetchaburi-getting-around",
+          "to": "getting-around-phetchaburi",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "phichit-getting-around",
+          "to": "getting-around-phichit",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "phitsanulok-getting-around",
+          "to": "getting-around-phitsanulok",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "phrae-getting-around",
+          "to": "getting-around-phrae",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "phuket-getting-around",
+          "to": "getting-around-phuket",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "prachinburi-getting-around",
+          "to": "getting-around-prachinburi",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "prachuap-getting-around",
+          "to": "getting-around-prachuap",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "ranong-getting-around",
+          "to": "getting-around-ranong",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "ratchaburi-getting-around",
+          "to": "getting-around-ratchaburi",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "rayong-getting-around",
+          "to": "getting-around-rayong",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "roi-et-getting-around",
+          "to": "getting-around-roi-et",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "sa-kaeo-getting-around",
+          "to": "getting-around-sa-kaeo",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "sakon-nakhon-getting-around",
+          "to": "getting-around-sakon-nakhon",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "samui-getting-around",
+          "to": "getting-around-samui",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "samut-prakan-getting-around",
+          "to": "getting-around-samut-prakan",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "samut-sakhon-getting-around",
+          "to": "getting-around-samut-sakhon",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "samut-songkhram-getting-around",
+          "to": "getting-around-samut-songkhram",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "saraburi-getting-around",
+          "to": "getting-around-saraburi",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "satun-getting-around",
+          "to": "getting-around-satun",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "sing-buri-getting-around",
+          "to": "getting-around-sing-buri",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "sisaket-getting-around",
+          "to": "getting-around-sisaket",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "sukhothai-getting-around",
+          "to": "getting-around-sukhothai",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "suphan-buri-getting-around",
+          "to": "getting-around-suphan-buri",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "surat-thani-getting-around",
+          "to": "getting-around-surat-thani",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "surin-getting-around",
+          "to": "getting-around-surin",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "tak-getting-around",
+          "to": "getting-around-tak",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "trang-getting-around",
+          "to": "getting-around-trang",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "trat-getting-around",
+          "to": "getting-around-trat",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "ubon-getting-around",
+          "to": "getting-around-ubon-ratchathani",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "udon-getting-around",
+          "to": "getting-around-udon-thani",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "uthai-thani-getting-around",
+          "to": "getting-around-uthai-thani",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "uttaradit-getting-around",
+          "to": "getting-around-uttaradit",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "yala-getting-around",
+          "to": "getting-around-yala",
+          "locales": [
+            "th",
+            "en"
+          ]
+        },
+        {
+          "from": "yasothon-getting-around",
+          "to": "getting-around-yasothon",
+          "locales": [
+            "th",
+            "en"
+          ]
+        }
+      ]
+    }
+  ]
+}

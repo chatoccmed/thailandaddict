@@ -5,6 +5,9 @@
      · every merged/removed slug in _internal/duplicate-reviews.json and every
        renamed slug in _internal/renamed-slugs.json must have an entry for each
        locale it was published in
+     · every merged article in _internal/merged-articles.json must redirect,
+       per locale, to the article that kept its content — never to a URL that
+       is itself redirected
      · astro/public/_redirects must stay within Cloudflare's 100-rule limit —
        the 2026-09-16 deploy was rejected outright for exceeding it (code
        100324) with 280 rules, which is why these redirects moved to the Worker
@@ -24,6 +27,9 @@ const doc = JSON.parse(fs.readFileSync('_internal/duplicate-reviews.json', 'utf8
 const renamedDoc = fs.existsSync('_internal/renamed-slugs.json')
   ? JSON.parse(fs.readFileSync('_internal/renamed-slugs.json', 'utf8'))
   : { renamed: [] };
+const mergedArtDoc = fs.existsSync('_internal/merged-articles.json')
+  ? JSON.parse(fs.readFileSync('_internal/merged-articles.json', 'utf8'))
+  : { groups: [] };
 const { MOVED_PAGES } = await import(pathToFileURL(`${ROOT}/worker-redirects.js`).href);
 const page = (p) => {
   const rel = p.replace(/^\//, '').replace(/\.html$/, '');
@@ -52,6 +58,15 @@ for (const g of doc.groups || []) for (const [slug, locs] of Object.entries(g.re
 for (const r of doc.removed || []) for (const loc of r.locales || ['th']) want(loc, r.slug, 'removed hotel');
 /* a renamed page still exists — so its target must be the NEW url, exactly */
 for (const r of renamedDoc.renamed || []) for (const loc of r.locales || ['th']) want(loc, r.from, `renamed ${r.from}`, `${prefix(loc)}/${r.to}`);
+
+/* a merged article goes to the page that kept it — in the reader's locale when
+   that page is built there, otherwise English — and that page must not itself
+   be a redirect source (a loop) */
+for (const g of mergedArtDoc.groups || []) for (const m of g.merged || []) for (const loc of m.locales || ['th']) {
+  const tgt = page(`${prefix(loc)}/${m.to}`) ? `${prefix(loc)}/${m.to}` : `/en/${m.to}`;
+  want(loc, m.from, `merged article ${m.from}`, tgt);
+  if (MOVED_PAGES[tgt]) bad(`merged article ${m.from}: target ${tgt} is itself redirected — loop/chain`);
+}
 
 /* the limit that rejected the 2026-09-16 deploy — every rule counts, not just splats */
 const rules = fs.readFileSync('astro/public/_redirects', 'utf8').split('\n').filter((l) => l.trimStart().startsWith('/'));

@@ -1061,7 +1061,11 @@ function provinceHub(slug, th, r, d){
   const food=(d.foodScene||[]).map(f=>`<div class="fc"><h4>${esc(f.name)}</h4><p>${esc(f.note)}</p></div>`).join('');
   const arrow=tx(' →',' →');
   const nbrs=(d.neighbors||[]).filter(n=>TH[n]).map(n=>`<a class="nc" href="city-${n}.html">${NAME(n)}${arrow}</a>`).join('');
-  const tipsArt=arts.find(a=>/travel-tips$/.test(a.slug)), moveArt=arts.find(a=>/getting-around$/.test(a.slug));
+  /* getting-around: one guide per city since 2026-12-03 (_internal/merged-articles.json).
+     The kept shape is getting-around-<city> (its slug may spell the city differently from the
+     hub, e.g. getting-around-prachuap on city-prachuap-khiri-khan, so match by prefix within
+     this hub's cluster); cities that only ever had <city>-getting-around keep that page. */
+  const tipsArt=arts.find(a=>/travel-tips$/.test(a.slug)), moveArt=arts.find(a=>a.slug==='getting-around-'+slug) || arts.find(a=>/^getting-around-/.test(a.slug) && a.slug!=='getting-around-thailand') || arts.find(a=>/getting-around$/.test(a.slug));
   DYN = { nm, cStay: String(cStay), 'moveArt.slug': moveArt && moveArt.slug, 'tipsArt.slug': tipsArt && tipsArt.slug, 'RNAME(r)': RNAME(r) };
   const J = p => `https://thailandaddict.com/${LOC==='en'?'en/':''}${p}`;
   // ── expert-hub data (FAQ / season / budget) — derived from real data; north = seasonal-haze advisory ──
