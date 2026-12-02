@@ -210,9 +210,9 @@ fact { placeId, field, value, sources[{type, url, seenAt, quote}], verifiedAt, m
 - [✔ 2026-10-27/28] แก้วีซ่า 60→30 วัน ทุกภาษา + `entry-rules.json` + gate + live check (zh/ru/ko ตามมา 10-28)
 - [✔ 2026-10-27] sitemap lastmod จริง
 - [✔ 2026-10-28] ย้ายโซนไปบัญชี chatoccmed → คืนคำแปล 2,437 ไฟล์ (zh/ru/ko)
-- รวมหน้า getting-around ซ้อน 77 เมือง · merge `redesign/andaman-deck` → `main`
+- รวมหน้า getting-around ซ้อน (นับจริง 82 คู่ รวม 5 คู่ที่สะกดชื่อเมืองต่างกัน) — [2026-12-03] สำรวจแล้ว รอ owner เลือกวิธี: `_internal/GETTING-AROUND-DUPLICATES-2026-12.md` · merge `redesign/andaman-deck` → `main`
 - ให้สิทธิ์อ่าน analytics (Cloudflare Analytics:Read token, Search Console, GA4)
-- เขียน `_internal/VERIFICATION-POLICY.md` (ส่วน D.2 เป็นกฎ ใช้แหล่งไหนได้/ไม่ได้)
+- [ร่าง 2026-12-03 · รอ owner อนุมัติ] เขียน `_internal/VERIFICATION-POLICY.md` (ส่วน D.2 เป็นกฎ ใช้แหล่งไหนได้/ไม่ได้)
 
 ### Phase 1 — แพลตฟอร์มข้อมูล + Verification v1 + Planner v2 บนเว็บ (เดือน 1–3)
 - D1 schema: places / facts / sources / legs / constraints / hours / trips · ย้าย content JSON → D1 (เว็บยัง render ได้เหมือนเดิม)
