@@ -210,7 +210,8 @@ fact { placeId, field, value, sources[{type, url, seenAt, quote}], verifiedAt, m
 - [✔ 2026-10-27/28] แก้วีซ่า 60→30 วัน ทุกภาษา + `entry-rules.json` + gate + live check (zh/ru/ko ตามมา 10-28)
 - [✔ 2026-10-27] sitemap lastmod จริง
 - [✔ 2026-10-28] ย้ายโซนไปบัญชี chatoccmed → คืนคำแปล 2,437 ไฟล์ (zh/ru/ko)
-- รวมหน้า getting-around ซ้อน (นับจริง 82 คู่ รวม 5 คู่ที่สะกดชื่อเมืองต่างกัน) — [2026-12-03] สำรวจแล้ว รอ owner เลือกวิธี: `_internal/GETTING-AROUND-DUPLICATES-2026-12.md` · merge `redesign/andaman-deck` → `main`
+- [✔ 2026-12-03] รวมหน้า getting-around ซ้อน 82 คู่ (ทางเลือก A: เก็บ `getting-around-<city>` · 301 164 URL · ไม่ยกตัวเลข/เรื่องข้ามแดนที่ยังไม่ตรวจ) — live Worker `335ba230` · บันทึก `_internal/merged-articles.json`
+- [✔ 2026-12-03] merge `redesign/andaman-deck` → `main` (fast-forward; main = branch)
 - ให้สิทธิ์อ่าน analytics (Cloudflare Analytics:Read token, Search Console, GA4)
 - [ร่าง 2026-12-03 · รอ owner อนุมัติ] เขียน `_internal/VERIFICATION-POLICY.md` (ส่วน D.2 เป็นกฎ ใช้แหล่งไหนได้/ไม่ได้)
 
