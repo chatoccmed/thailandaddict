@@ -37,15 +37,24 @@ jobs:
         working-directory: astro
         run: npm install
 
+      - name: Install root deps (wrangler) for the gates
+        run: npm ci
+
+      - name: Gate — entry rules (visa) fresh and consistent
+        run: node _internal/qa/check-entry-rules.mjs
+
       - name: Build static site
         working-directory: astro
         run: npm run build   # runs prebuild (feeds) + Astro build → astro/dist (heap set in package.json)
+
+      - name: Gate — page coverage + file count (same as npm run verify)
+        run: node _internal/qa/check-page-coverage.mjs astro/dist && node _internal/qa/check-file-count.mjs astro/dist
 
       - name: Deploy to Cloudflare Workers
         if: env.CF_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: '46cdce4b7061ce5424b187cf9353ba92'
+          accountId: '2dd73a8e73f3df114fe87b1c159a2bfd'   # account B (chatoccmed) since 2026-10-28 — must match wrangler.jsonc; the secret must be a token of THIS account
           wranglerVersion: '4.103.0'   # match the wrangler the working manual deploys use (action default 3.90.0 is too old for this config)
           command: deploy   # reads wrangler.jsonc at repo root → uploads astro/dist (respects .assetsignore)
