@@ -1,0 +1,169 @@
+{
+  "schema": "place/1",
+  "id": "nan-see-sao-din-na-noi",
+  "category": "see",
+  "subcategory": "nature",
+  "province": "nan",
+  "district": {
+    "th": "นาน้อย",
+    "en": "Na Noi"
+  },
+  "zone": {
+    "th": "อุทยานแห่งชาติศรีน่าน ตำบลเชียงของ",
+    "en": "Si Nan National Park, Chiang Khong"
+  },
+  "name": {
+    "th": "เสาดินนาน้อย",
+    "en": "Sao Din Na Noi",
+    "local": null
+  },
+  "address": {
+    "th": "ตำบลเชียงของ อำเภอนาน้อย จังหวัดน่าน",
+    "en": "Chiang Khong, Na Noi, Nan"
+  },
+  "pages": {
+    "th": "sao-din-na-noi",
+    "en": "sao-din-na-noi"
+  },
+  "method": "desk",
+  "status": {
+    "v": "unknown"
+  },
+  "geo": {
+    "lat": 18.3038101,
+    "lng": 100.7535551,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/2481055290",
+    "src": [
+      "s3"
+    ]
+  },
+  "hours": {
+    "note": {
+      "th": "แหล่งข้อมูลให้เวลาไม่ตรงกันถึงสามแบบ (06:00–21:00, 07:00–17:00, 08:30–16:30) และเคยปิดช่วงหน้าไฟป่า จึงไม่ลงเวลาตายตัว",
+      "en": "Sources give three different hours (06:00–21:00, 07:00–17:00, 08:30–16:30) and it has closed in fire season, so no fixed hours are shown"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 2,
+    "entry": {
+      "thai": 20,
+      "foreigner": 100,
+      "child": 10,
+      "note": {
+        "th": "อัตราอุทยานแห่งชาติ: คนไทยผู้ใหญ่ 20 เด็ก 10 · ต่างชาติผู้ใหญ่ 100 เด็ก 50 · รถยนต์ 30 บาท · ไปคอกเสือฟรีตามรีวิวหนึ่ง",
+        "en": "National park rates: Thai adult 20, child 10; foreigner adult 100, child 50; car 30. One review says Khok Suea itself is free"
+      }
+    },
+    "src": [
+      "s1"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown",
+      "note": {
+        "th": "พื้นดินขรุขระ แหล่งข้อมูลแนะนำให้ดูแลเด็กใกล้ชิด",
+        "en": "Uneven ground; a source advises close supervision of children"
+      }
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "unknown"
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "contact": {
+    "phone": null,
+    "website": null,
+    "facebook": null,
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/2481055290",
+    "wongnai": null,
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "blog",
+      "tier": "F",
+      "publisher": "thaiholidayguide",
+      "url": "https://www.thaiholidayguide.com/attraction/sao-din-na-noi/",
+      "seenAt": "2026-12-03",
+      "quote": "Adult: 100, Child: 50 (Si Nan National Park rate) · Thai Adult: 20, Child: 10 (Si Nan National Park rate)",
+      "supports": [
+        "price"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/attractions/331390IK",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดทำการ ทุกวัน 06:00 - 21:00 ที่จอดรถ ( มีที่จอดรถ )",
+      "supports": [
+        "hours",
+        "practical.parking"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/2481055290",
+      "seenAt": "2026-12-03",
+      "quote": "tourism=attraction name=เสาดินนาน้อย",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

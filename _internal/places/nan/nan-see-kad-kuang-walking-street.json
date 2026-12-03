@@ -1,0 +1,171 @@
+{
+  "schema": "place/1",
+  "id": "nan-see-kad-kuang-walking-street",
+  "category": "see",
+  "subcategory": "community",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ในเวียง)",
+    "en": "Nan Old Town (Nai Wiang)"
+  },
+  "name": {
+    "th": "ถนนคนเดินกาดข่วงเมืองน่าน",
+    "en": "Kad Kuang Mueang Nan walking street",
+    "local": null
+  },
+  "address": {
+    "th": "ถนนผากอง ข้างวัดภูมินทร์ ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน",
+    "en": "Pha Kong Road beside Wat Phumin, Nai Wiang, Mueang Nan, Nan"
+  },
+  "pages": {
+    "th": "attraction-kad-kuang-mueang-nan-walking-street-nan",
+    "en": "attraction-kad-kuang-mueang-nan-walking-street-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1"
+    ]
+  },
+  "geo": {
+    "lat": 18.7752113,
+    "lng": 100.7718878,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/6341629685",
+    "src": [
+      "s4"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "17:00",
+        "close": "22:00"
+      }
+    ],
+    "closedDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu"
+    ],
+    "note": {
+      "th": "ตามประกาศเทศบาลเมืองน่าน (กุมภาพันธ์ 2025) ศุกร์–อาทิตย์ 17:00–22:00 · สัปดาห์นี้ (3–6 ธันวาคม 2026) เทศบาลเปิดพิเศษ 4 วันรวด เพราะมีงานนมัสการวัดภูมินทร์ · OSM เขียน ศ.–ส. 16:00–21:00 ซึ่งเก่ากว่า",
+      "en": "Per Nan municipality (Feb 2025): Fri–Sun 17:00–22:00. This week (3–6 Dec 2026) the municipality runs a special 4-day edition for the Wat Phumin festival. OSM says Fri–Sat 16:00–21:00, which is older"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "unknown"
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "contact": {
+    "phone": null,
+    "website": null,
+    "facebook": null,
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/6341629685",
+    "wongnai": null,
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "F",
+      "publisher": "community-fb-wat-phumin",
+      "url": "https://www.facebook.com/FreeWiFiThanvarat/posts/pfbid036LqNe5Vjyrb7m2KWx9i67HkAb89xSm5qLj9qw1qAZ7RSn3BHruyCfpNbvcfrTCLml",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-12-03",
+      "quote": "ขอเชิญเที่ยวงาน “ถนนคนเดิน กาดข่วงเมืองน่าน” เปิดจำหน่ายสินค้าพิเศษเต็มอิ่ม 4 วันรวด",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "gov",
+      "tier": "B",
+      "publisher": "nancity-municipality",
+      "url": "https://www.nancity.go.th/news/detail/1233",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-02-21",
+      "quote": "ถนนคนเดินจัดขึ้น ทุกวันศุกร์ - อาทิตย์ เวลา 17.00 - 22.00 น.",
+      "supports": [
+        "hours"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/6341629685",
+      "seenAt": "2026-12-03",
+      "quote": "tourism=attraction name=ถนนคนเดินกลางคืนน่าน",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "place/1",
+  "id": "nan-see-plumeria-tunnel",
+  "category": "see",
+  "subcategory": "park",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ในเวียง)",
+    "en": "Nan Old Town (Nai Wiang)"
+  },
+  "name": {
+    "th": "ซุ้มต้นลีลาวดี (อุโมงค์ลีลาวดี)",
+    "en": "Plumeria tunnel (Nan National Museum)",
+    "local": null
+  },
+  "address": {
+    "th": "หน้าพิพิธภัณฑสถานแห่งชาติน่าน ถนนผากอง ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน",
+    "en": "In front of Nan National Museum, Pha Kong Road, Nai Wiang, Mueang Nan, Nan"
+  },
+  "pages": {
+    "th": "attraction-plumeria-tunnel-nan",
+    "en": "attraction-plumeria-tunnel-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1"
+    ]
+  },
+  "hours": {
+    "note": {
+      "th": "ไม่พบเวลาเปิด–ปิดของตัวซุ้ม · พิพิธภัณฑ์ (กรมศิลปากร) เปิด พุธ–อาทิตย์ 09:00–16:00 ปิดจันทร์–อังคาร · ไฟประดับซุ้มปี 2023 เปิดทุกวัน 18:30–21:30 ยังไม่พบตารางปัจจุบัน",
+      "en": "No opening hours found for the tunnel itself. The museum (Fine Arts Dept) is open Wed–Sun 09:00–16:00, closed Mon–Tue. The 2023 lighting ran daily 18:30–21:30; no current schedule found"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "unknown"
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "contact": {
+    "phone": null,
+    "website": null,
+    "facebook": null,
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": null,
+    "wongnai": null,
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "news",
+      "tier": "F",
+      "publisher": "chiangmainews",
+      "url": "https://www.chiangmainews.co.th/news/nan/4231240",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-12-03",
+      "quote": "วัดมิ่งเมือง วัดศรีพันต้น วัดสวนตาล และซุ้มอุโมงค์ลีลาวดีบริเวณพิพิธภัณฑสถานแห่งชาติน่าน",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "gov",
+      "tier": "A",
+      "publisher": "finearts-nan-museum",
+      "url": "https://www.finearts.go.th/nanmuseum/contact",
+      "seenAt": "2026-12-03",
+      "quote": "เปิดทำการเวลา ๐๙.๐๐ น. - ๑๖.๐๐ น. ทุกวันพุธ-อาทิตย์ ปิดทำการ วันจันทร์และวันอังคาร",
+      "supports": [
+        "hours"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

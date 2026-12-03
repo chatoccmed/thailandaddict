@@ -1,0 +1,177 @@
+{
+  "schema": "place/1",
+  "id": "nan-see-wat-phrathat-khao-noi",
+  "category": "see",
+  "subcategory": "temple",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เขาน้อย ตำบลดูใต้ (นอกเมืองเก่า)",
+    "en": "Khao Noi hill, Du Tai (outside the old town)"
+  },
+  "name": {
+    "th": "วัดพระธาตุเขาน้อย",
+    "en": "Wat Phrathat Khao Noi",
+    "local": null
+  },
+  "address": {
+    "th": "ตำบลดูใต้ อำเภอเมืองน่าน จังหวัดน่าน",
+    "en": "Du Tai, Mueang Nan, Nan"
+  },
+  "pages": {
+    "th": "attraction-wat-phrathat-khao-noi-nan",
+    "en": "attraction-wat-phrathat-khao-noi-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "unknown"
+  },
+  "geo": {
+    "lat": 18.769582,
+    "lng": 100.750616,
+    "precision": "site",
+    "via": "osm",
+    "osm": "way/1089031375",
+    "src": [
+      "s3"
+    ]
+  },
+  "hours": {
+    "note": {
+      "th": "แหล่งข้อมูลให้เวลาไม่ตรงกัน: 06:00–18:00 (เว็บไกด์) และ 08:00–17:00 (Love Thailand) ยังไม่พบประกาศจากวัด",
+      "en": "Sources disagree: 06:00–18:00 (a guide site) and 08:00–17:00 (Love Thailand). No notice from the temple was found"
+    },
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 1,
+    "entry": {
+      "thai": 0,
+      "foreigner": 0,
+      "child": 0,
+      "note": {
+        "th": "ไม่เก็บค่าเข้า",
+        "en": "No entry fee"
+      }
+    },
+    "src": [
+      "s1"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "unknown"
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "visit": {
+    "minutes": 45,
+    "bestTime": {
+      "th": "เช้าตรู่ช่วงหน้าหนาว หรือก่อนปิดตอนเย็น",
+      "en": "Early morning in the cool season, or before closing"
+    },
+    "src": [
+      "s1"
+    ]
+  },
+  "contact": {
+    "phone": null,
+    "website": null,
+    "facebook": "https://www.facebook.com/watphrathatkhaonoi",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "way/1089031375",
+    "wongnai": null,
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": "watphrathatkhaonoi"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "blog",
+      "tier": "F",
+      "publisher": "thaiholidayguide",
+      "url": "https://www.thaiholidayguide.com/attraction/wat-phrathat-khao-noi/",
+      "seenAt": "2026-12-03",
+      "quote": "Entry is free, daily around 06:00-18:00, reached by 303 naga-staircase steps or a paved road",
+      "supports": [
+        "hours",
+        "price",
+        "visit"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "blog",
+      "tier": "F",
+      "publisher": "lovethailand",
+      "url": "https://www.lovethailand.org/travel/fr/6-น่าน/410-วัดพระธาตุเขาน้อย.html",
+      "seenAt": "2026-12-03",
+      "quote": "Operating day: Daily Operating time: 08.00 - 17.00",
+      "supports": [
+        "hours"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/way/1089031375",
+      "seenAt": "2026-12-03",
+      "quote": "amenity=place_of_worship name=วัดพระธาตุเขาน้อย",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

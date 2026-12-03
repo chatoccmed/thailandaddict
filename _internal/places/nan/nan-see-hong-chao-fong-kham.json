@@ -1,0 +1,202 @@
+{
+  "schema": "place/1",
+  "id": "nan-see-hong-chao-fong-kham",
+  "category": "see",
+  "subcategory": "museum",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ในเวียง)",
+    "en": "Nan Old Town (Nai Wiang)"
+  },
+  "name": {
+    "th": "โฮงเจ้าฟองคำ",
+    "en": "Hong Chao Fong Kham",
+    "local": null
+  },
+  "address": {
+    "th": "ซอย 2 ถนนสุมนเทวราช ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน",
+    "en": "Soi 2, Sumon Thewarat Road, Nai Wiang, Mueang Nan, Nan"
+  },
+  "pages": {
+    "th": "attraction-hong-chao-fong-kham-nan",
+    "en": "attraction-hong-chao-fong-kham-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "unknown"
+  },
+  "geo": {
+    "lat": 18.7896035,
+    "lng": 100.7856744,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/4361394200",
+    "src": [
+      "s4"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "09:00",
+        "close": "17:00"
+      }
+    ],
+    "closedDays": [
+      "mon",
+      "tue"
+    ],
+    "note": {
+      "th": "ปิดวันจันทร์–อังคาร (ตรงกันทุกแหล่ง) ยังไม่พบโพสต์ล่าสุดจากบ้านเอง",
+      "en": "Closed Mon–Tue (every source agrees). No recent post from the house itself"
+    },
+    "src": [
+      "s1",
+      "s2",
+      "s4"
+    ]
+  },
+  "price": {
+    "level": 1,
+    "entry": {
+      "thai": 20,
+      "foreigner": null,
+      "child": 0,
+      "note": {
+        "th": "ส่วนใหญ่เขียน 20 บาท · หน้าข้อมูลเทศบาลเขียน 30 บาท (ไม่ลงวันที่) · ยังไม่พบอัตราแยกคนไทย/ต่างชาติ",
+        "en": "Most sources say 20 baht; the municipality page (undated) says 30. No Thai/foreigner split found"
+      }
+    },
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "visit": {
+    "minutes": 40,
+    "bestTime": {
+      "th": "ช่วงสาย วันพุธ–อาทิตย์",
+      "en": "Late morning, Wednesday to Sunday"
+    },
+    "src": [
+      "s1"
+    ]
+  },
+  "contact": {
+    "phone": null,
+    "website": null,
+    "facebook": null,
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/4361394200",
+    "wongnai": null,
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "blog",
+      "tier": "F",
+      "publisher": "thaiholidayguide",
+      "url": "https://www.thaiholidayguide.com/attraction/hong-chao-fong-kham/",
+      "seenAt": "2026-12-03",
+      "quote": "open Wednesday to Sunday, 09:00-17:00, entry is 20 THB",
+      "supports": [
+        "hours",
+        "price",
+        "visit"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/attractions/343767Tb",
+      "seenAt": "2026-12-03",
+      "quote": "ผู้ใหญ่ ฿ 20 ต่อคน เด็ก ไม่มีค่าเข้าชม เวลาเปิดทำการ พุธ - อาทิตย์ 09:00 - 17:00 ที่จอดรถ ( มีที่จอดรถ )",
+      "supports": [
+        "hours",
+        "price",
+        "practical.parking"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/4361394200",
+      "seenAt": "2026-12-03",
+      "quote": "tourism=museum opening_hours=We-Su 09:00-17:00",
+      "supports": [
+        "geo",
+        "hours"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

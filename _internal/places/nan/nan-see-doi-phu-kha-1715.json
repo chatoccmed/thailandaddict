@@ -1,0 +1,199 @@
+{
+  "schema": "place/1",
+  "id": "nan-see-doi-phu-kha-1715",
+  "category": "see",
+  "subcategory": "viewpoint",
+  "province": "nan",
+  "district": {
+    "th": "ปัว / บ่อเกลือ",
+    "en": "Pua / Bo Kluea"
+  },
+  "zone": {
+    "th": "อุทยานแห่งชาติดอยภูคา ทางหลวง 1256",
+    "en": "Doi Phu Kha National Park, Route 1256"
+  },
+  "name": {
+    "th": "จุดชมวิว 1715 (อุทยานแห่งชาติดอยภูคา)",
+    "en": "Viewpoint 1715 (Doi Phu Kha National Park)",
+    "local": null
+  },
+  "address": {
+    "th": "ทางหลวงหมายเลข 1256 ปัว–บ่อเกลือ จังหวัดน่าน",
+    "en": "Route 1256 Pua–Bo Kluea, Nan"
+  },
+  "pages": {
+    "th": "doi-phu-kha-national-park",
+    "en": "doi-phu-kha-national-park"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1"
+    ]
+  },
+  "geo": {
+    "lat": 19.1747821,
+    "lng": 101.1064438,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/11212153256",
+    "src": [
+      "s4"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "06:00",
+        "close": "18:00"
+      }
+    ],
+    "note": {
+      "th": "เวลาของอุทยาน 06:00–18:00 · รีวิวหนึ่งบอกจุดชมวิว 1715 เข้าได้ตลอด · ทางหลวง 1256 เคยปิดจากดินถล่ม (ก.ค.–ส.ค. 2026) และเปิดชั่วคราวบางช่วงเมื่อ 7 ต.ค. 2026 ยังไม่พบสถานะล่าสุด",
+      "en": "Park hours 06:00–18:00. One review says viewpoint 1715 is open round the clock. Route 1256 closed after landslides (Jul–Aug 2026) and was only temporarily reopened in places on 7 Oct 2026; no later status found"
+    },
+    "src": [
+      "s2",
+      "s3"
+    ]
+  },
+  "price": {
+    "level": 3,
+    "entry": {
+      "thai": 40,
+      "foreigner": 200,
+      "child": 20,
+      "note": {
+        "th": "อัตราอุทยาน: คนไทยผู้ใหญ่ 40 เด็ก 20 · ต่างชาติผู้ใหญ่ 200 เด็ก 100 · รถยนต์ 30 รถจักรยานยนต์ 20 · ผู้สูงอายุไทยฟรี",
+        "en": "Park rates: Thai adult 40, child 20; foreigner adult 200, child 100; car 30, motorbike 20; Thai seniors free"
+      }
+    },
+    "src": [
+      "s2",
+      "s3"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "unknown"
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "contact": {
+    "phone": null,
+    "website": null,
+    "facebook": null,
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/11212153256",
+    "wongnai": null,
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "news",
+      "tier": "F",
+      "publisher": "siamrath",
+      "url": "https://www.siamrath.co.th/government-service/338490",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-11-28",
+      "quote": "นักท่องเที่ยวเดินทางไปสัมผัสธรรมชาติและพักแรมในอุทยานแห่งชาติดอยภูคาเพิ่มขึ้น",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "blog",
+      "tier": "F",
+      "publisher": "thaiholidayguide",
+      "url": "https://www.thaiholidayguide.com/attraction/doi-phu-kha-national-park/",
+      "seenAt": "2026-12-03",
+      "quote": "Entry is 200 THB for foreign adults, 100 THB for foreign children (40/20 THB for Thai nationals)",
+      "supports": [
+        "hours",
+        "price"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/attractions/324263pJ",
+      "seenAt": "2026-12-03",
+      "quote": "ผู้ใหญ่ 40 บาท เด็ก 20 บาท ผู้สูงอายุฟรี ชาวต่างชาติ: ผู้ใหญ่ 200 บาท เด็ก 100 บาท มีค่าธรรมเนียมรถยนต์ 30 บาท",
+      "supports": [
+        "price",
+        "hours"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/11212153256",
+      "seenAt": "2026-12-03",
+      "quote": "tourism=viewpoint",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}
