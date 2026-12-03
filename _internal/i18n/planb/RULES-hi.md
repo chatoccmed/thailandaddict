@@ -52,7 +52,7 @@ Touch no other file. Do not spawn sub-agents. Do the translation yourself.
 
 ## Facts
 - Translate what the source says; add no facts, prices, opinions, urgency or scarcity ("अभी बुक करें!" etc.) not in it.
-- Never claim that we visited in person ("हम खुद गए थे" etc.) unless the source does.
+- Never claim that we visited in person ("हम खुद गए थे", "we walked it", "spots we visited" etc.) — even when the English source says so: the site never claims visits, so drop that claim and keep the rest of the sentence.
 - Visa / entry: Indian passport holders get **30 days visa-free** (tourism), extendable once by up to 30 days at an
   immigration office (฿1,900). If a source sentence states a different visa-free stay for travellers in general
   (e.g. 60 days), write it for an Indian reader as 30 days instead. Do not add visa content where the source has none.

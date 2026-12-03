@@ -92,6 +92,7 @@ export function checkValue(id, en, tr) {
   const probs = [];
   if (typeof tr !== 'string' || !tr.trim()) return [`${id}: empty or not a string`];
   if (tagsOf(en) !== tagsOf(tr)) probs.push(`${id}: HTML tags/attributes differ from the source (every <tag ...> must be copied exactly, same count)`);
+  if (/\uFFFD/.test(tr)) probs.push(`${id}: contains the broken-character mark U+FFFD — rewrite this value`);
   if (THAI.test(tr) && !THAI.test(en)) probs.push(`${id}: contains Thai script`);
   if (THAI.test(en)) {
     const want = (en.match(/[฀-฾เ-๿][฀-๿\s.]*/g) || []).map((x) => x.trim());
@@ -101,7 +102,7 @@ export function checkValue(id, en, tr) {
   const lostClocks = unmatched(a.clocks, b.clocks);
   const lostNums = unmatched(a.nums, b.nums).filter((n) => Number(n) >= 32);
   if (lostClocks.length || lostNums.length) probs.push(`${id}: figures missing from the translation [${[...lostClocks, ...lostNums].join(', ')}] — keep every price/time/number from the source, in Western digits 0-9`);
-  const stripped = tr.replace(/<[^>]+>/g, ' ').replace(BRANDS, ' ').replace(/https?:\/\/\S+/g, ' ');
+  const stripped = tr.replace(/<[^>]+>/g, ' ').replace(BRANDS, ' ').replace(/https?:\/\/\S+/g, ' ').replace(/\b[\w-]+(?:\.[\w-]+)+\/[^\s<"]*/g, ' ');
   const run = stripped.match(/(?:\b[A-Za-z][A-Za-z'’-]{2,}\b[^\p{L}]{0,3}){5,}/u);
   if (run) {
     const lower = (run[0].match(/\b[a-z][a-z'’-]{2,}\b/g) || []).filter((w) => !/^(the|and|for|with|from|near|into|onto|de|la|le|by|at|of)$/.test(w));

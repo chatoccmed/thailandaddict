@@ -21,7 +21,9 @@ const slugsIn = (loc) => {
   if (fs.existsSync(pub)) for (const f of fs.readdirSync(pub)) if (f.endsWith('.html')) set.add(f.slice(0, -5));
   return set;
 };
-const MINE = slugsIn(LOC); for (const s of pending) MINE.add(s);     // every pending article will exist under /<loc>/
+// a pending article counts as a /<loc>/ twin only once its unit passes — so a partial assemble never links to a page that is not there yet.
+// Re-run `assemble <loc> all` at the end: it rebuilds every file from EN, so early files then get their /<loc>/ links.
+const MINE = slugsIn(LOC); for (const s of pending) if (fs.existsSync(unitOut(s)) && checkUnit(s).ok) MINE.add(s);
 const EN = slugsIn('en');
 const ROOT_ONLY = new Set(['trip', 'my-list', 'font-compare']);
 const link = (href) => {
