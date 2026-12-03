@@ -36,7 +36,18 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import v8 from 'node:v8';
+
+// A locale corpus (~7k pages with shingle indexes) needs ~4.5 GB; node's default
+// heap on this Mac is ~4 GB and the gate died with "heap out of memory" on the
+// first real batch (2026-12-03). Re-run ourselves once with an 8 GB heap — the
+// same figure astro/package.json gives the production build.
+if (v8.getHeapStatistics().heap_size_limit < 6 * 1024 ** 3 && !process.env.TA_BQ_REEXEC) {
+  const r = spawnSync(process.execPath, ['--max-old-space-size=8192', ...process.execArgv, ...process.argv.slice(1)],
+    { stdio: 'inherit', env: { ...process.env, TA_BQ_REEXEC: '1' } });
+  process.exit(r.status ?? 1);
+}
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const CONTENT = path.join(ROOT, 'astro/src/content');
@@ -201,7 +212,11 @@ function makeDoc(coll, slug, json, file) {
 }
 
 const corpusCache = new Map();
-function corpus(loc) {
+// lean = the corpus is only compared against (batch mode): drop the parsed JSON and
+// full text, keeping shingles, segments, titles, links and entity keys. Without this
+// one locale alone peaked at ~4.4 GB RSS — over the default heap once a batch held
+// TH + EN. --all keeps everything, because there the corpus IS the batch.
+function corpus(loc, lean = false) {
   if (corpusCache.has(loc)) return corpusCache.get(loc);
   const docs = [], skipped = [];
   for (const c of COLLS) {
@@ -210,7 +225,9 @@ function corpus(loc) {
     for (const f of fs.readdirSync(dir)) {
       if (!f.endsWith('.json')) continue;
       const d = readDoc(path.join(dir, f));
-      if (d.error) skipped.push(d.error); else docs.push(d);
+      if (d.error) { skipped.push(d.error); continue; }
+      if (lean) { d.json = null; d.parts = null; d.body = null; d.rawLinks = null; }
+      docs.push(d);
     }
   }
   const c = { loc, docs, skipped, index: null };
@@ -352,8 +369,14 @@ function filesSince(rev) {
 function runBatch(docs) {
   const batchSlugs = new Set(docs.map(d => d.slug));
   const results = [];
-  for (const d of docs) {
-    const c = prepare(corpus(d.loc));
+  // One locale at a time, releasing the previous corpus: holding th + en (7k docs
+  // each, with shingle indexes) in one process passed the 4 GB default heap and
+  // crashed on the first real two-language batch (Nan pilot, 2026-12-03).
+  let held = null;
+  for (const d of [...docs].sort((a, b) => a.loc.localeCompare(b.loc))) {
+    if (held && held !== d.loc) corpusCache.delete(held);
+    held = d.loc;
+    const c = prepare(corpus(d.loc, true));
     // a batch file that is new (not yet in the committed tree on disk) still competes with the corpus
     results.push(evaluate(d, c, batchSlugs));
   }

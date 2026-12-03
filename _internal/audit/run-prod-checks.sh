@@ -20,6 +20,19 @@ run() {
   fi
   echo
 }
+# --- cache preflight (Stream 9 B3, 2026-12-03) -------------------------------
+# cache/ is gitignored, so a fresh clone or another machine has none of it, and
+# the eat / areas / hotels checks then compare against an EMPTY "before" map and
+# pass with fewer checks (2026-09-16: eat 292→260, areas 252→216). Silence was
+# the bug: say it, and count it as a failure. TA_AUDIT_ALLOW_NO_CACHE=1 turns it
+# into a printed warning for a run where you knowingly accept the smaller suite.
+for f in hub-maps-before.json hub-maps-before-eat.json hub-maps-before-hotels.json; do
+  if [ ! -s "$S/cache/$f" ]; then
+    echo "!!! missing _internal/audit/cache/$f — eat/areas/hotels will check LESS and still say pass"
+    if [ "${TA_AUDIT_ALLOW_NO_CACHE:-}" != "1" ]; then failed="$failed cache-missing($f)"; fi
+  fi
+done
+[ -n "$failed" ] && echo "    (set TA_AUDIT_ALLOW_NO_CACHE=1 to accept the reduced suite for one run)" && echo
 run redirects      live-verify-redirects.mjs
 run hub-counts     live-verify-hub-counts.mjs
 run hub-counts-en  live-verify-hub-counts.mjs --loc en

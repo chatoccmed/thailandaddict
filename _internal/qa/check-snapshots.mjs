@@ -39,11 +39,22 @@
    the right answer. Snapshots are compared on mtime either way, since they are
    the artefacts and being rewritten is precisely what they are for.
 
+   SAME-COMMIT RESCUE (2026-12-03, Stream 9 B2). The usual way a generator
+   change lands is: edit the generator, regenerate, commit BOTH. Every snapshot
+   is then written ~seconds before the commit that changed its generator, so a
+   bare "snapshot mtime < generator commit time" went red on every page (646
+   files "0.0 h older" in the shared checkout) while the pages were exactly what
+   the generator produces. So a page that LOOKS older is still accepted when it
+   is clean in git AND was itself committed in the generator's last commit or a
+   later one: git then proves its content post-dates the generator change.
+   A dirty page, or one last committed before the generator, stays red.
+   `--selftest` builds a throwaway repo and proves all three cases.
+
    TA_QA_SKIP_SNAPSHOT_MTIME=1 turns section 1 off for a run, for the case where
    git is unavailable and the tree has just been unpacked. The gate says so in
    its own failure text rather than leaving you to work it out.
 
-   Usage:  node _internal/qa/check-snapshots.mjs [--strict] [--list]
+   Usage:  node _internal/qa/check-snapshots.mjs [--strict] [--list] [--selftest]
              --strict  promote section 3 from warning to failure
              --list    print every offending file instead of the first 20
    ========================================================================== */
@@ -54,7 +65,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '..', '..');
+/* TA_QA_ROOT exists only so --selftest can point the gate at a throwaway repo. */
+const ROOT = process.env.TA_QA_ROOT ? path.resolve(process.env.TA_QA_ROOT) : path.resolve(HERE, '..', '..');
 const PUB = path.join(ROOT, 'astro', 'public');
 const STRICT = process.argv.includes('--strict');
 const LIST = process.argv.includes('--list');
@@ -136,6 +148,68 @@ const OWNERS = [
    commit); gen-shell.mjs syncs the bundle hash into it, which section 2 covers. */
 const UNOWNED_IGNORE = [/^_proto\//];
 
+/* ---------------------------------------------------------------------------
+   --selftest — prove the gate still goes red, and that the same-commit rescue
+   only rescues what git can vouch for. Builds a throwaway repo in the OS temp
+   dir, runs this very file against it via TA_QA_ROOT, deletes the repo.
+   ------------------------------------------------------------------------ */
+if (process.argv.includes('--selftest')) {
+  const os = await import('node:os');
+  const { spawnSync } = await import('node:child_process');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'snapshots-selftest-'));
+  const W = (rel, body) => { fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true }); fs.writeFileSync(path.join(tmp, rel), body); };
+  const T = Math.floor(Date.now() / 1000) - 3600;                 // generator commit time (s)
+  const git = (args, date) => execFileSync('git', ['-c', 'user.name=selftest', '-c', 'user.email=selftest@example.invalid', ...args],
+    { cwd: tmp, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, ...(date ? { GIT_AUTHOR_DATE: date + ' +0000', GIT_COMMITTER_DATE: date + ' +0000' } : {}) } });
+  const age = (rel, sec) => fs.utimesSync(path.join(tmp, rel), sec, sec);
+  const run = () => spawnSync(process.execPath, [fileURLToPath(import.meta.url)],
+    { env: { ...process.env, TA_QA_ROOT: tmp, TA_QA_SKIP_SNAPSHOT_MTIME: '' }, encoding: 'utf8' });
+  const SNAP = ['astro/public/city-a.html', 'astro/public/en/city-a.html'];
+  const results = [];
+  const expect = (name, r, wantExit, mustSay) => {
+    const out = (r.stdout || '') + (r.stderr || '');
+    const ok = r.status === wantExit && (!mustSay || out.includes(mustSay));
+    results.push({ name, ok, got: r.status, want: wantExit });
+    if (!ok) console.error('---- ' + name + ' ----\n' + out);
+  };
+  try {
+    git(['init', '-q']);
+    W('_internal/gen-hubs.mjs', '// v1\n');
+    W('_internal/i18n/localize.mjs', '// v1\n');
+    W('_internal/shell/build/gen-proto-home.mjs', '// v1\n');
+    for (const p of SNAP) W(p, '<p>v1</p>\n');
+    git(['add', '-A']); git(['commit', '-qm', 'v1'], T - 7200);
+
+    // A — the false red B2 fixes: generator edited, pages regenerated ~30 s
+    //     before the commit that carries BOTH. Must PASS, via the git rescue.
+    W('_internal/gen-hubs.mjs', '// v2\n');
+    for (const p of SNAP) { W(p, '<p>v2</p>\n'); age(p, T - 30); }
+    git(['add', '-A']); git(['commit', '-qm', 'gen v2 + output'], T);
+    for (const p of SNAP) age(p, T - 30);
+    expect('A same-commit regenerate → pass', run(), 0, 'by git');
+
+    // C — a page with uncommitted edits written before the generator commit:
+    //     git cannot vouch for it → RED.
+    W(SNAP[0], '<p>hand edit</p>\n'); age(SNAP[0], T - 30);
+    expect('C dirty page older than generator → fail', run(), 1, 'older than _internal/gen-hubs.mjs');
+    git(['checkout', '--', SNAP[0]]); age(SNAP[0], T - 30);
+
+    // B — the real thing: generator edited and committed later, pages never
+    //     regenerated → RED.
+    W('_internal/gen-hubs.mjs', '// v3\n');
+    git(['add', '-A']); git(['commit', '-qm', 'gen v3 only'], T + 100);
+    for (const p of SNAP) age(p, T - 30);
+    expect('B generator changed after pages → fail', run(), 1, '2 snapshot(s) are older than _internal/gen-hubs.mjs');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  for (const r of results) console.log(`  ${r.ok ? '✓' : '✗'} ${r.name}${r.ok ? '' : `  (exit ${r.got}, want ${r.want})`}`);
+  const bad = results.filter(r => !r.ok).length;
+  console.log(bad ? `check-snapshots --selftest: ${bad} FAILED` : `check-snapshots --selftest: ALL ${results.length} PASS`);
+  process.exit(bad ? 1 : 0);
+}
+
 const failures = [];
 const warnings = [];
 const fail = (headline, detail) => failures.push({ headline, detail });
@@ -156,11 +230,34 @@ function generatorTime(relPath) {
     const dirty = execFileSync('git', ['status', '--porcelain', '--', relPath],
       { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     if (dirty) return { t: fsT, basis: 'uncommitted edits (mtime)' };
-    const ct = execFileSync('git', ['log', '-1', '--format=%ct', '--', relPath],
-      { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    if (/^\d+$/.test(ct)) return { t: Number(ct) * 1000, basis: 'last commit that changed it' };
+    const [ct, hash] = execFileSync('git', ['log', '-1', '--format=%ct %H', '--', relPath],
+      { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split(' ');
+    if (/^\d+$/.test(ct || '')) return { t: Number(ct) * 1000, basis: 'last commit that changed it', commit: hash };
   } catch { /* git absent or not a repo */ }
   return { t: fsT, basis: 'mtime (git unavailable)' };
+}
+/** Snapshots (paths relative to astro/public) that git proves were committed in
+ *  `commit` or later and are clean now — see SAME-COMMIT RESCUE above.
+ *  Returns null when git cannot answer, so the caller keeps the plain verdict. */
+const _rescueCache = new Map();
+function committedSince(commit) {
+  if (_rescueCache.has(commit)) return _rescueCache.get(commit);
+  let out = null;
+  try {
+    const git = args => execFileSync('git', args,
+      { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
+    let hasParent = true;
+    try { git(['rev-parse', '--verify', '--quiet', commit + '^']); } catch { hasParent = false; }
+    const range = hasParent ? [commit + '^..HEAD'] : ['HEAD'];
+    const touched = git(['-c', 'core.quotepath=off', 'log', '--format=', '--name-only', '--no-renames',
+      ...range, '--', 'astro/public']).split('\n').filter(Boolean);
+    const dirty = new Set(git(['-c', 'core.quotepath=off', 'status', '--porcelain', '--', 'astro/public'])
+      .split('\n').filter(Boolean).map(l => l.slice(3)));
+    out = new Set();
+    for (const p of touched) if (!dirty.has(p)) out.add(p.replace(/^astro\/public\//, ''));
+  } catch { out = null; }
+  _rescueCache.set(commit, out);
+  return out;
 }
 function walkHtml(dir, base = '') {
   const out = [];
@@ -198,7 +295,7 @@ if (SKIP_MTIME) {
   }
 } else {
   for (const o of OWNERS) {
-    const { t: genT, basis } = generatorTime(o.generator);
+    const { t: genT, basis, commit } = generatorTime(o.generator);
     if (genT === null) {
       fail(`generator not found: ${o.generator}`, [
         '  A snapshot owner that does not exist cannot be compared against, so',
@@ -210,7 +307,8 @@ if (SKIP_MTIME) {
     }
     const res = o.files.map(globToRe);
     const stale = [];
-    let counted = 0;
+    let counted = 0, rescued = 0;
+    const since = commit ? committedSince(commit) : null;
     for (const rel of allHtml) {
       const parts = rel.split('/');
       const name = parts[parts.length - 1];
@@ -221,7 +319,10 @@ if (SKIP_MTIME) {
       owned.add(rel);
       counted++;
       const t = mtime(path.join(PUB, rel));
-      if (t !== null && t < genT) stale.push({ rel, age: Math.round((genT - t) / 1000) });
+      if (t !== null && t < genT) {
+        if (since && since.has(rel)) { rescued++; continue; }
+        stale.push({ rel, age: Math.round((genT - t) / 1000) });
+      }
     }
     if (stale.length) {
       stale.sort((a, b) => b.age - a.age);
@@ -254,7 +355,8 @@ if (SKIP_MTIME) {
       detail.push('    TA_QA_SKIP_SNAPSHOT_MTIME=1 bash _internal/build-test.sh');
       fail(`${stale.length} snapshot(s) are older than ${o.generator}`, detail);
     } else {
-      console.log(`  ✓ ${counted} page(s) owned by ${o.generator} are newer than it (${basis})`);
+      console.log(`  ✓ ${counted} page(s) owned by ${o.generator} are newer than it (${basis})`
+        + (rescued ? ` — ${rescued} by git: committed with/after it, clean` : ''));
     }
   }
 }

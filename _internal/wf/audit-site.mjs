@@ -2,12 +2,17 @@
 // 1) dead internal links  2) link graph → orphan pages  3) affiliate params
 // 4) images: local-missing, per-page duplicates, cross-city duplicate photos
 // Output: _internal/wf/site-audit-report.json (+ console summary)
+// Options (Stream 9 B7 — so a check run never dirties the shared checkout):
+//   --dist <dir>  audit this build instead of astro/dist (e.g. ~/tl-build-ta/astro/dist)
+//   --out <dir>   write site-audit-report.json + external-imgs.json there instead of _internal/wf/
 // External URL liveness (images/affiliates) is a separate wave: audit-site-live.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const DIST = path.join(ROOT, 'astro/dist');
+const _arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const DIST = _arg('--dist') ? path.resolve(_arg('--dist')) : path.join(ROOT, 'astro/dist');
+const OUT = _arg('--out') ? path.resolve(_arg('--out')) : path.join(ROOT, '_internal/wf');
 
 // ---------- collect valid internal targets ----------
 const allFiles = [];
@@ -175,8 +180,9 @@ const report = {
     externalUnique: externalImgs.length,
   },
 };
-fs.writeFileSync(path.join(ROOT, '_internal/wf/site-audit-report.json'), JSON.stringify(report, null, 1));
-fs.writeFileSync(path.join(ROOT, '_internal/wf/external-imgs.json'), JSON.stringify(externalImgs, null, 0));
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, 'site-audit-report.json'), JSON.stringify(report, null, 1));
+fs.writeFileSync(path.join(OUT, 'external-imgs.json'), JSON.stringify(externalImgs, null, 0));
 
 console.log(`pages scanned        : ${htmlFiles.length}`);
 console.log(`dead internal links  : ${report.deadLinks.total} on ${report.deadLinks.pages} pages`);

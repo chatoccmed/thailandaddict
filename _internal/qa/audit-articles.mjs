@@ -2,13 +2,20 @@
 // Article integrity audit (script, no web) across all articles.
 // Checks: valid JSON · no ban-words · heroImg present · EN twin (exists, zero raw-Thai, block-count parity)
 //         · related[] href resolves (article/roundup/review/public hub) · crumbCityHref resolves.
-// Usage: node _internal/qa/audit-articles.mjs
+// Usage: node _internal/qa/audit-articles.mjs [--out <file>]
+//   --out  write the report there instead of _internal/qa/ARTICLE-AUDIT.txt (tracked in git —
+//          use --out when you only want to look, so the shared checkout stays clean)
 import fs from 'node:fs';
 const ROOT = 'astro/src/content', PUB = 'astro/public';
 const artDir = `${ROOT}/articles`, artEnDir = `${ROOT}/articles-en`;
 const BAN = ['ตอบโจทย์', 'โดดเด่น', 'ครบครัน', 'ระดับโลก', 'สุดยอด', 'อันซีน'];
 const RAWTHAI = /[ก-ฺเ-๛]/;
-const hasRawThai = o => { let n = 0; (function s(x){ if (typeof x === 'string') { if (RAWTHAI.test(x.replace(/฿/g, '')) && !/%[0-9A-F]{2}/i.test(x)) n++; } else if (Array.isArray(x)) x.forEach(s); else if (x && typeof x === 'object') Object.values(x).forEach(s); })(o); return n; };
+// Credit fields are skipped: a CC BY-SA credit must carry the author's name as the
+// author gives it ("Photo: กสิณธร ราชโอรส · CC BY-SA 4.0"), so Thai there is correct,
+// not a leak. Counting them made this report show 48 "leaking" EN files on
+// 2026-12-03 when only 2 strings outside credits were Thai (Stream 9 B4).
+const CREDIT_KEY = /credit/i;
+const hasRawThai = o => { let n = 0; (function s(x, k){ if (typeof x === 'string') { if (!CREDIT_KEY.test(k || '') && RAWTHAI.test(x.replace(/฿/g, '')) && !/%[0-9A-F]{2}/i.test(x)) n++; } else if (Array.isArray(x)) x.forEach(y => s(y, k)); else if (x && typeof x === 'object') for (const [kk, v] of Object.entries(x)) s(v, kk); })(o, ''); return n; };
 // build resolvable-slug sets
 const artSlugs = new Set(fs.readdirSync(artDir).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')));
 const rdSlugs = new Set(fs.existsSync(`${ROOT}/roundups`) ? fs.readdirSync(`${ROOT}/roundups`).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')) : []);
@@ -36,6 +43,8 @@ const groups = {};
 for (const i of issues) { const k = i.split('::')[1].trim().split(/[ :]/)[0]; groups[k] = (groups[k] || 0) + 1; }
 console.log(`articles: ${n} · issues: ${issues.length}`);
 console.log('by type:', JSON.stringify(groups));
-fs.writeFileSync('_internal/qa/ARTICLE-AUDIT.txt', issues.join('\n') + '\n');
+const _oi = process.argv.indexOf('--out');
+const OUT_FILE = _oi > 0 && process.argv[_oi + 1] ? process.argv[_oi + 1] : '_internal/qa/ARTICLE-AUDIT.txt';
+fs.writeFileSync(OUT_FILE, issues.join('\n') + '\n');
 if (issues.length) { console.log('\nfirst 40:'); issues.slice(0, 40).forEach(i => console.log('  ' + i)); }
-console.log('\nwrote _internal/qa/ARTICLE-AUDIT.txt');
+console.log('\nwrote ' + OUT_FILE);
