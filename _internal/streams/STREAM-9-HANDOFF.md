@@ -91,6 +91,7 @@
 - **eat check ล่มบน build b90e3606** (ห้องควบคุมเจอ): `live-verify-eat.mjs` ใช้ `git diff --name-only <BASE>` แล้วอ่านทั้งไฟล์ที่ถูกลบ (หน้าที่รวมไปแล้ว → ENOENT) และไฟล์ใหม่ (`git show` fatal) → ตัวช่วยใหม่ `_internal/audit/changed-since.mjs` อ่านตัวอักษรสถานะของ git (D ข้าม · A before={} · M อ่านจาก base) ใช้ทั้ง eat และ hotels (hotels เดิมใช้ try/catch กลืน error ทุกชนิด) · selftest 7 กรณี + ต่อเข้า run-local-checks · areas อ่านไฟล์เดียว ไม่โดน · รันกับ build ในโฟลเดอร์ร่วม: eat 261 · hotels 2,516 · areas 221 ผ่าน
 - ต่อด่านสาย 7 เข้า `build-test.sh`: `ranking` exit 16 + `placeholders` exit 17 (ห้องควบคุมตอบ yes) · ทั้งคู่ผ่านกับข้อมูลวันนี้ · ข้ามได้ด้วย `TA_SKIP_GATES=ranking,placeholders`
 - `check-batch-quality.mjs` heap เต็มตั้งแต่ไฟล์แรก (corpus ไทยใช้ ~4.4 GB) → แก้: ทีละภาษา + corpus เบา + รันตัวเองซ้ำด้วย heap 8 GB อัตโนมัติ · selftest ผ่าน
+- **B10** รายงานสุขภาพฉบับแรก → `s9-reports/2026-12-03-health-report.md` (🟡 · ทำตามรูปแบบข้อ 4 ของ `STREAM-9-quality.md` · ตัวเลขทุกตัวมาจากคำสั่งที่รันจริง · ที่มาอยู่ท้ายไฟล์) · ฉบับถัดไปให้เทียบกับฉบับนี้
 
 ---
 
@@ -117,7 +118,7 @@
 4. ✅ **B3** (เสร็จ — ทาง B: รายการ commit ใน git แทน cache) ให้ `_internal/audit/run-*-checks.sh` แดงเมื่อไม่มี `cache/` + หาวิธีสร้าง cache คืน (ถามห้องควบคุมก่อนดาวน์โหลดอะไร)
 5. ✅ **B4–B7** (เสร็จ 2026-12-03 — B4 กลายเป็นแก้ตัว audit · B5 ส่งสาย 3) (เล็ก): ยก "ไทยหลุดใน EN" เป็น gate · แยก twins ผิดจริง vs กติกาเข้มเกิน ส่งสาย 3 · แก้ `llms.txt` · `--out` ให้สคริปต์ที่เขียนลง repo
 6. (ด่านสาย 7 ต่อแล้ว 2026-12-03 ค่ำ) ใส่ check-batch-quality เข้า `build-test.sh` แบบ `--since` (เฉพาะไฟล์ที่เปลี่ยน — ไม่ให้ของเก่าทำแดง) · ต้องจอง + ห้องควบคุมตกลง · **ทำพร้อมกัน:** สาย 7 เขียนด่าน `_internal/qa/check-ranking-independence.mjs` (อันดับไม่ขึ้นกับค่าคอม) ไว้แล้ว รอสาย 9 ต่อเข้า build-test (ดู `_internal/streams/STREAM-7-HANDOFF.md`) — ตรวจว่ามี selftest/แดงได้จริงก่อนต่อ
-7. **B8** sitemap index (ไฟล์กลาง `gen-sitemap.mjs` — ต้องจอง) · **B9** จับคู่ 50 คำถามกับหน้าที่มี → ส่งช่องว่างให้สาย 1 · **B10** รายงานสุขภาพฉบับแรก (รูปแบบอยู่ใน backlog ข้อ 4) ส่งทุกวันจันทร์
+7. **B8** sitemap index (ไฟล์กลาง `gen-sitemap.mjs` — ต้องจอง) · ✅ **B9** จับคู่ 50 คำถามแล้ว · ✅ **B10** ฉบับแรก 2026-12-03 — ฉบับต่อไปทุกวันจันทร์ (รูปแบบข้อ 4 · เทียบกับฉบับก่อน)
 8. ภายหลัง: ASO หน้าร้านแอป 9 ภาษา (ขั้น C) · โซเชียล/วิดีโอ (รอ owner ตอบ N.5)
 
 ---
