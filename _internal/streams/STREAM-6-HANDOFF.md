@@ -40,10 +40,10 @@
 **ยังค้างกับคนอื่น:**
 - ใคร resize รูป 3 ขนาด → ห้องควบคุม/owner (ระหว่างนี้ 3 ขนาดอาจเป็นรูปเดียวกัน)
 - ใครสร้างไทล์แผนที่ PMTiles → ตัดสินหลัง SPIKE-1 · ต้องรันบน CI ไม่ใช่เครื่องนี้
-- DDL `db/schema/0100_user.sql` → สาย 2
+- ~~DDL `db/schema/0100_user.sql` → สาย 2~~ ร่างตาราง MVP ครบแล้ว (`becc2b7c`) · endpoint จริงยังไม่มี
 - เงื่อนไขการใช้อัตรา ธปท./ECB → สาย 2
 - รูปร่างข้อมูลแผนสำเร็จรูป (itinerary) อาจเปลี่ยน → สาย 4
-- รายงานสถานะ: **สาย 8 รับ R1–R5 แล้ว** (§6.5 v3 · `5914f87e`) รวม R4 ไม่ส่งพิกัดดิบ (owner ยืนยันพร้อมอนุมัติประกาศความเป็นส่วนตัว) · **เหลือสาย 2** แก้ `db/API-v1.md` §6.9 + `0100_user.sql`: `GET /reports/:id` · `clientReportId` · `sentAt` · `proximity` แทน `lat/lng` · เพดานแอป/เว็บ · รายละเอียด `STREAM-6-app.md` §4.5 · ไม่ขวางการเริ่ม S6-2r บน mock
+- ~~รายงานสถานะ R1–R6~~ → **ปิดหมดแล้ว**: สาย 8 (§6.5 v3) + สาย 2 (`db/API-v1.md` §6.11 · `becc2b7c`) · เหลือแค่ owner ยืนยันเรื่องไม่ส่งพิกัดตอนอนุมัติประกาศความเป็นส่วนตัว · เดิม: สาย 8 รับ R1–R5 แล้ว (§6.5 v3 · `5914f87e`) รวม R4 ไม่ส่งพิกัดดิบ (owner ยืนยันพร้อมอนุมัติประกาศความเป็นส่วนตัว) · **เหลือสาย 2** แก้ `db/API-v1.md` §6.9 + `0100_user.sql`: `GET /reports/:id` · `clientReportId` · `sentAt` · `proximity` แทน `lat/lng` · เพดานแอป/เว็บ · รายละเอียด `STREAM-6-app.md` §4.5 · ไม่ขวางการเริ่ม S6-2r บน mock
 - Grab/Bolt ลิงก์เปิดแอปพร้อมปลายทาง ไม่มีเอกสารสาธารณะ → ถ้าต้องการ ต้องคุยพาร์ตเนอร์ (owner/สาย 7)
 
 ---
@@ -99,8 +99,8 @@
 3. 5 แท็บว่าง: สำรวจ · ทริป · กระเป๋า · ผู้ช่วย · ฉัน
 4. i18n 9 ภาษา (TH/EN มีข้อความจริง ที่เหลือใช้ key เดียวกัน) + RTL สำหรับ he/ar
 5. design tokens แปลงจาก `_internal/shell/tokens.css` (Andaman Deck · Sarabun + Outfit · ภาษาไทย line-height ≥1.75 ห้าม letter-spacing)
-6. คัดลอก type จาก `db/API-v1.md` @ `c19d9609` ลง `api/types.ts` พร้อมอ้าง commit · adapter `EXPO_PUBLIC_API_MODE=mock|staging|prod` · production build ต้องล้มถ้าเป็น mock
-7. fixture จากข้อมูลจริงของ น่าน · กรุงเทพฯ · เชียงใหม่ (สคริปต์อ่านจากรีโปนี้ ไม่แก้ไฟล์ในรีโปนี้)
+6. คัดลอก type จาก `db/API-v1.md` **ฉบับล่าสุด** (ล่าสุดที่สาย 6 อ่าน = `becc2b7c` · รวม §6.10–6.13) ลง `api/types.ts` พร้อมอ้าง commit · adapter `EXPO_PUBLIC_API_MODE=mock|staging|prod` · production build ต้องล้มถ้าเป็น mock
+7. fixture น่าน = **คัดลอก `db/mock/nan/` ของสาย 2 ได้เลย** (ข้อมูลจริง 29 แห่ง th+en · `index.json` แมป endpoint → ไฟล์) · กรุงเทพฯ/เชียงใหม่ยังไม่มี mock → ขอสาย 2 หรือเริ่มที่น่านอย่างเดียว · ห้ามแก้ไฟล์ในรีโปนี้
 8. EAS project + build `development` ลงเครื่องจริง (ต้องมีบัญชี Expo ของ owner)
 
 **ขั้น C — ต่อจากนั้น** ทำตาม backlog `STREAM-6-app.md` §7: SPIKE-1 (แผนที่ออฟไลน์ MapLibre + PMTiles น่าน) · SPIKE-2 (offline pack + FTS5 trigram ใน expo-sqlite) · S6-2 · **S6-2r รายงานสถานะ (owner ให้มาก่อนรีวิวข้อความ — เช็คคำตอบ R1–R6 ใน `STREAM-8-community.md` / `STREAM-2-data.md` ก่อนทำ)** · S6-3 … S6-14 จนถึง TestFlight + Play internal testing
