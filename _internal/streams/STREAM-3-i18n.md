@@ -259,3 +259,9 @@ for l in zh ru ko ja hi he ar; do node _internal/i18n/tm-tool.mjs status $l; don
   - ตัวตรวจบทความเท่าเดิม (zh 788 · ru 623 · ko 479 · ja 378) · ตัวตรวจรีวิวผ่าน 6 ภาษา (zh ตกที่ parentCrumbUrl ซึ่งเป็นปัญหาเดิมของรีวิว zh ทุกไฟล์ = B4)
 - ⚠️ **พบระหว่าง batch 5 (ยังไม่แก้ — เสนอเป็น batch ถัดไป):** รีวิวภาษาอาหรับแปล "walking street" (ถนนคนเดิน) เป็น「الشارع المشوي」= "ถนนย่าง" · 26 ไฟล์ 141 จุด (น่าน · เกาะหมาก · พะงัน ฯลฯ) · คำที่ถูก =「شارع المشاة」· ต้องเทียบกับ EN ทีละช่องเหมือน batch 3
 - ข้อสังเกต (ยังไม่แก้): `articles-zh/doi-phu-kha-national-park` เรียกแม่น้ำน่านว่า「南河」(hub ใช้「楠河」) และปัวว่า「北阿」(glossary ใช้「普阿」) · บ่อเกลือ「博格罗」(glossary「波格鲁阿」)
+- 2026-12-03 · **batch 6** (คำสั่งห้องควบคุม): ชื่อจีนของน่านให้เป็น「楠府」ทุกที่ → `2d399a29` (112 จุด 3 ไฟล์)
+  - 「难府」: nan-national-museum 31 · nan-northern-cuisine 49 ·「南府」: wat-phrathat-chae-haeng 32 (เช่น 南府柴函佛塔) — เทียบ EN ทุกช่อง (พูดถึงน่าน) · ไม่แตะ「武里南府」(บุรีรัมย์)
+  - หน้าเมือง `city-nan.html` ได้ผลตอน build เอง: คำผิดในนั้นมาจาก h1 ของสองบทความนี้ (tm.zh และ province-data-zh ไม่มี 难府/南府 ของน่าน)
+  - ตัวตรวจบทความเท่าเดิม (zh 788)
+  - **เหตุผลที่ใช้ 楠府 (ห้องควบคุม):** zh ใช้อยู่แล้ว 853 ครั้งใน 25 ไฟล์ + 168 ครั้งใน tm.zh · ททท.ไทเป (todo.tattpe.org.tw "AmazingThailandhappytraveling.pdf") และ The News Lens (thenewslens.com/article/39378) เขียน 楠府 · **ชื่ออื่นที่รู้: Wikipedia จีนใช้「难府/難府」— บันทึกไว้เท่านั้น ห้ามใส่ในหน้าเว็บ**
+- ข้อสังเกต (ยังไม่แก้ ไม่อยู่ในคำสั่ง): แม่น้ำน่านในบทความจีนเขียน「南河」ไม่ตรงกับ hub「楠河」— doi-phu-kha-national-park 1 · doi-samer-dao-guide 10 · nan-local-restaurants 11 · nan-viewpoints-mist 1 · wat-phrathat-chae-haeng 4 · ระวัง「湄南河」= เจ้าพระยา ห้ามแตะ
