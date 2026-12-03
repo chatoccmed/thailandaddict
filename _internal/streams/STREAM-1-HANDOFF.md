@@ -155,7 +155,7 @@
    - **ต้องทำ แต่ไม่ด่วน (ห้องควบคุมตัดสิน 2026-12-03 · ทำต่อจากจังหวัดรอบ 1):** `chiang-mai-getting-around` (TH 7 / EN 27) · `wat-mahathat-sukhothai` (6/23) · `wat-phra-that-lampang-luang` (6/25) — TH เป็นหน้าเชิงลึกแบบใหม่ ส่วน EN ยังเป็นบทความยาวแบบเดิม · กติกาคือ TH/EN ต้อง 1:1 → แปล EN ใหม่จาก TH
      - ก่อนแปล: เทียบข้อเท็จจริงสองฝั่ง · **ถ้า EN มีตัวเลขที่ TH ไม่มี ห้ามย้ายเข้าไปถ้ายังไม่ได้ตรวจ**
      - หลังแปล: เช็กว่า 3 หน้ายังอยู่ใน activity hub และ staycta/cta/experiences ที่ 1bbc8106 ใส่ไว้ไม่หาย
-   - **คงไว้แบบนี้ (ห้องควบคุมตัดสิน 2026-12-03):** ban-hat-lek-border · betong-first-timer-guide · hat-yai-getting-around · khlong-luek-poipet-border · getting-around-{koh-lipe,mukdahan,nakhon-phanom,nong-khai} มี tip ลิงก์ wherebest เฉพาะ TH (de3ff6d3) · ไม่ใส่ใน EN เพราะลิงก์ไปเนื้อหาภาษาไทย · แจ้ง s9 ให้ใส่เป็นข้อยกเว้นของด่านนับ block แล้ว
+   - **คงไว้แบบนี้ (ห้องควบคุมตัดสิน 2026-12-03):** ban-hat-lek-border · betong-first-timer-guide · hat-yai-getting-around · khlong-luek-poipet-border · getting-around-{koh-lipe,mukdahan,nakhon-phanom,nong-khai} มี tip ลิงก์ wherebest เฉพาะ TH (de3ff6d3) · ไม่ใส่ใน EN เพราะลิงก์ไปเนื้อหาภาษาไทย · s9 ใส่ข้อยกเว้นแบบมีเงื่อนไขใน `audit-articles.mjs` แล้ว (8f491f07 · TH เกิน 1 block ที่มีลิงก์ wherebest และลำดับที่เหลือตรงกับ EN) → ด่านนี้เหลือ 3 หน้าข้างบน
 8. **4 คำถามที่ยังไม่มีหน้าตอบ** (`s9-reports/2026-12-03-ai-question-map.md`) → บทความใหม่ TH+EN · ลง backlog ไว้ก่อน ยังไม่เปิดงาน (ห้องควบคุม 2026-12-03)
    - Q37 ลันตา vs พีพี · Q43 จังหวัดที่คนไม่ค่อยไป → ทำได้เมื่อว่างจากงานจังหวัด
    - Q3 ตั๋วออกนอกประเทศ (onward ticket) · Q5 ของห้ามนำเข้า/บุหรี่ไฟฟ้า/ยา → **หัวข้อเสี่ยง รอเจ้าของอนุมัติกติกาตรวจข้อมูล (A4) ก่อน** · ต้องอ้าง `entry-rules.json` และใช้แหล่งทางการ
