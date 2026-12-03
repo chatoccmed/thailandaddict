@@ -1,0 +1,254 @@
+{
+  "schema": "place/1",
+  "id": "nan-cafe-huan-hung-tor",
+  "category": "cafe",
+  "subcategory": "specialty-coffee",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ในเวียง)",
+    "en": "Nan Old Town (Nai Wiang)"
+  },
+  "name": {
+    "th": "เฮือนฮังต่อ กาแฟน่าน",
+    "en": "Huan Hung Tor Nan Coffee",
+    "local": null
+  },
+  "address": {
+    "th": "149/2 ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน",
+    "en": "149/2 Nai Wiang, Mueang Nan, Nan"
+  },
+  "pages": {
+    "th": "cafe-huan-hung-tor-nan",
+    "en": "cafe-huan-hung-tor-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "07:30",
+        "close": "17:00"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว รีวิวปี 2025 เขียน 08:00–17:30 และเพจร้านไม่ลงเวลา ควรเช็คก่อนไป",
+      "en": "From Wongnai only. A 2025 review says 08:00–17:30 and the café page lists no hours, so check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 2,
+    "src": [
+      "s7"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "yes",
+      "src": [
+        "s6"
+      ]
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "yes",
+      "src": [
+        "s6"
+      ]
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "กาแฟเมล็ดน่าน เบเกอรี่ เค้ก และขนมจีนน้ำเงี้ยว",
+      "en": "Nan-grown coffee, bakery, cakes and khanom jeen nam ngiao"
+    },
+    "foodType": "ร้านกาแฟ-คาเฟ่",
+    "mustOrder": [
+      {
+        "th": "อเมริกาโน่เย็น",
+        "en": "Iced Americano"
+      },
+      {
+        "th": "ชีสเค้กหน้าไหม้",
+        "en": "Burnt-top cheesecake"
+      },
+      {
+        "th": "ทิรามิสุ",
+        "en": "Tiramisu"
+      }
+    ],
+    "src": [
+      "s3",
+      "s4",
+      "s5"
+    ]
+  },
+  "contact": {
+    "phone": "+66 90 330 0887",
+    "website": null,
+    "facebook": "https://www.facebook.com/huan.hung.tor",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": null,
+    "wongnai": "301118eW",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": "https://www.facebook.com/huan.hung.tor"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "huan-hung-tor-fb",
+      "url": "https://www.facebook.com/huan.hung.tor/posts/pfbid0YtUrMjYkzz27xUoJ8rbQPMMgrPeSZb7tGqaKBvaXiurUXFCtEaEx8NMJ3UEtX8Swl",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-11-22",
+      "quote": "แล้วพบกันอีกครั้งในวันอังคารที่ 24 พฤศจิกายนนี้นะคะ",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/301118eW",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 07:30 - 17:00 ที่จอดรถ ( มีที่จอดรถ )",
+      "supports": [
+        "status",
+        "hours",
+        "practical.parking"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/301118eW",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-12-11",
+      "quote": "ร้านกาแฟชื่อดังแห่งเมืองน่านที่ส่งเสริมกาแฟสายพันธุ์ มณีพฤกษ์",
+      "supports": [
+        "food"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/301118eW",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-03-08",
+      "quote": "นอกจากกาแฟ Bakery แล้วยังมี ขนมจีนน้ำเงี้ยว บริการ",
+      "supports": [
+        "food"
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/301118eW",
+      "seenAt": "2026-12-03",
+      "postedAt": "2024-10-27",
+      "quote": "เมนูเด็ด: ชีสเค้กหน้าไหม้, เฮือนฮังต่อ signature",
+      "supports": [
+        "food"
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/301118eW",
+      "seenAt": "2026-12-03",
+      "quote": "สัตว์เลี้ยงเข้าได้ รับบัตรเครดิต เดลิเวอรี เหมาะสำหรับเด็กๆ เหมาะสำหรับมาเป็นกลุ่ม",
+      "supports": [
+        "filters.petFriendly",
+        "filters.kidFriendly"
+      ]
+    },
+    {
+      "id": "s7",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/301118eW",
+      "seenAt": "2026-12-03",
+      "quote": "ช่วงราคา ฿฿ ( 101 - 250 บาท ) จำนวนที่นั่ง 41 - 80 ที่นั่ง",
+      "supports": [
+        "price"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

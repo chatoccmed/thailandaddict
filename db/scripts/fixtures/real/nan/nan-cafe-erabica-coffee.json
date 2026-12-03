@@ -1,0 +1,251 @@
+{
+  "schema": "place/1",
+  "id": "nan-cafe-erabica-coffee",
+  "category": "cafe",
+  "subcategory": "specialty-coffee",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ในเวียง)",
+    "en": "Nan Old Town (Nai Wiang)"
+  },
+  "name": {
+    "th": "เอราบิก้า คอฟฟี่ น่าน",
+    "en": "Erabica Coffee Nan",
+    "local": null
+  },
+  "address": {
+    "th": "36/1 ถนนรังษีเกษม ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน 55000",
+    "en": "36/1 Rangsi Kasem Road, Nai Wiang, Mueang Nan, Nan 55000"
+  },
+  "pages": {
+    "th": "cafe-erabica-coffee-nan",
+    "en": "cafe-erabica-coffee-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "geo": {
+    "lat": 18.7871057,
+    "lng": 100.784603,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/5589854922",
+    "src": [
+      "s4"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "07:00",
+        "close": "21:00"
+      }
+    ],
+    "note": {
+      "th": "เพจร้านและ Wongnai ตรงกัน บล็อกท่องเที่ยวเก่าเขียน 07:00–18:00 จึงให้ถือเวลาของเพจร้านเป็นหลัก",
+      "en": "The café's own page and Wongnai agree; an older travel blog says 07:00–18:00, so the café's own page is taken as current"
+    },
+    "src": [
+      "s6",
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 2,
+    "min": 80,
+    "max": 200,
+    "currency": "THB",
+    "per": "drink",
+    "src": [
+      "s2",
+      "s3"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "กาแฟจากเมล็ดน่าน เครื่องดื่ม ของหวาน และอาหาร",
+      "en": "Nan-grown coffee, drinks, desserts and food"
+    },
+    "foodType": "ร้านกาแฟ-คาเฟ่",
+    "mustOrder": [
+      {
+        "th": "Erabica Signature (กาแฟผสมมะไฟจีน)",
+        "en": "Erabica Signature (coffee with Chinese plum)"
+      },
+      {
+        "th": "Dirty",
+        "en": "Dirty"
+      },
+      {
+        "th": "ไอซ์เอสเปรสโซเสิร์ฟในกระป๋อง",
+        "en": "Iced espresso served in a sealed can"
+      }
+    ],
+    "src": [
+      "s3",
+      "s5"
+    ]
+  },
+  "contact": {
+    "phone": "+66 62 559 9044",
+    "website": null,
+    "facebook": "https://www.facebook.com/erabicacoffeenan",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/5589854922",
+    "wongnai": "307230tK",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": "https://www.facebook.com/erabicacoffeenan"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "erabicacoffeenan-fb",
+      "url": "https://www.facebook.com/erabicacoffeenan/posts/pfbid0saHKK1YA97EMHVH5VZvTkBoBBqPD75yPE9CG23KG3ecCedr2VgPmCyjW6g3NFGpVl",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-11-28",
+      "quote": "แพเสร็จแล้ว แต่งานเรายังไม่เสร็จ",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/307230tK-%E0%B9%80%E0%B8%AD%E0%B8%A3%E0%B8%B2%E0%B8%9A%E0%B8%B4%E0%B8%81%E0%B9%89%E0%B8%B2%E0%B8%84%E0%B8%AD%E0%B8%9F%E0%B8%9F%E0%B8%B5%E0%B9%88-%E0%B9%80%E0%B8%AD%E0%B8%A3%E0%B8%B2%E0%B8%9A%E0%B8%B4%E0%B8%81%E0%B9%89%E0%B8%B2%E0%B8%84%E0%B8%AD%E0%B8%9F%E0%B8%9F%E0%B8%B5%E0%B9%88",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 07:00 - 21:00 ที่จอดรถ ( มีที่จอดรถ )",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/307230tK-%E0%B9%80%E0%B8%AD%E0%B8%A3%E0%B8%B2%E0%B8%9A%E0%B8%B4%E0%B8%81%E0%B9%89%E0%B8%B2%E0%B8%84%E0%B8%AD%E0%B8%9F%E0%B8%9F%E0%B8%B5%E0%B9%88-%E0%B9%80%E0%B8%AD%E0%B8%A3%E0%B8%B2%E0%B8%9A%E0%B8%B4%E0%B8%81%E0%B9%89%E0%B8%B2%E0%B8%84%E0%B8%AD%E0%B8%9F%E0%B8%9F%E0%B8%B5%E0%B9%88",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-07-10",
+      "quote": "Erabica Signature ราคา 190 บาท เป็นเมนูที่เรา Recommend มากๆ จะเป็นกาแฟกับมะไฟจีน",
+      "supports": [
+        "price",
+        "food"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/5589854922",
+      "seenAt": "2026-12-03",
+      "quote": "amenity=cafe name:en=Erabica Nan Coffee",
+      "supports": [
+        "geo"
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "blog",
+      "tier": "F",
+      "publisher": "little-elephant-travelogue",
+      "url": "https://little-elephant-travelogue.blogspot.com/2020/03/eating-dutch-pancakes-at-erabica-coffee.html",
+      "seenAt": "2026-12-03",
+      "postedAt": "2023-01-29",
+      "quote": "The coffee shop itself is downstair and upstairs is a small art gallery.",
+      "supports": [
+        "food"
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "erabicacoffeenan-fb",
+      "url": "https://www.facebook.com/erabicacoffeenan",
+      "seenAt": "2026-12-03",
+      "quote": "ร้านเปิดทุกวัน 07.00-21.00 น. ขอให้มีความสุขกับกาแฟน่านครับ",
+      "supports": [
+        "hours"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

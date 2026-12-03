@@ -1,0 +1,108 @@
+{
+  "_comment": "Snapshot of check-place.mjs results on the first real Nan place files (s1-content commit 60f82614), frozen 2026-12-03 and checked with --today 2026-12-03. If a checker change moves any value, the test fails: decide whether the change is intended, then update this file in the same commit.",
+  "today": "2026-12-03",
+  "sourceCommit": "60f82614",
+  "expected": {
+    "nan-cafe-ban-tai-lue": {
+      "confidence": "low",
+      "fieldConfidence": {
+        "status": "high",
+        "geo": "low",
+        "hours": "low",
+        "price": "low",
+        "practical.parking": "low",
+        "food": "low"
+      }
+    },
+    "nan-cafe-cocoa-valley": {
+      "confidence": "low",
+      "fieldConfidence": {
+        "status": "high",
+        "geo": "low",
+        "hours": "low",
+        "price": "low",
+        "filters.kidFriendly": "low",
+        "practical.parking": "low",
+        "food": "low"
+      }
+    },
+    "nan-cafe-comla-bakery": {
+      "confidence": "low",
+      "fieldConfidence": {
+        "status": "high",
+        "hours": "low",
+        "price": "low",
+        "filters.kidFriendly": "low",
+        "filters.petFriendly": "low",
+        "practical.parking": "low",
+        "food": "high"
+      }
+    },
+    "nan-cafe-erabica-coffee": {
+      "confidence": "low",
+      "fieldConfidence": {
+        "status": "high",
+        "geo": "low",
+        "hours": "high",
+        "price": "low",
+        "practical.parking": "low",
+        "food": "low"
+      }
+    },
+    "nan-cafe-huan-hung-tor": {
+      "confidence": "low",
+      "fieldConfidence": {
+        "status": "high",
+        "hours": "low",
+        "price": "low",
+        "filters.kidFriendly": "low",
+        "filters.petFriendly": "low",
+        "practical.parking": "low",
+        "food": "low"
+      }
+    },
+    "nan-cafe-inlamai-coffee": {
+      "confidence": "low",
+      "fieldConfidence": {
+        "status": "high",
+        "hours": "medium",
+        "price": "low",
+        "filters.kidFriendly": "low",
+        "practical.parking": "low",
+        "food": "low"
+      }
+    },
+    "nan-cafe-nor-nan-roastery": {
+      "confidence": "low",
+      "fieldConfidence": {
+        "status": "high",
+        "geo": "low",
+        "hours": "low",
+        "price": "low",
+        "food": "low"
+      }
+    },
+    "nan-cafe-workboxes": {
+      "confidence": "low",
+      "fieldConfidence": {
+        "status": "high",
+        "hours": "low",
+        "price": "low",
+        "filters.kidFriendly": "low",
+        "practical.parking": "low",
+        "food": "low"
+      }
+    },
+    "nan-cafe-yut-wela": {
+      "confidence": "low",
+      "fieldConfidence": {
+        "status": "high",
+        "geo": "low",
+        "hours": "medium",
+        "price": "low",
+        "practical.parking": "low",
+        "food": "low"
+      }
+    }
+  }
+}

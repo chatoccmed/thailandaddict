@@ -68,5 +68,6 @@
 - s6-app: ต้องการอะไรใน `ta_user` (บัญชี, saved, trip sync) เพื่อออกแบบ PDPA ให้ตรงหน้าจอ
 
 ## 8. Done log
+- 2026-12-03 — ไฟล์สถานที่จริงชุดแรก: คาเฟ่น่าน 9 ร้าน (s1 commit 60f82614) ผ่านตัวตรวจ 0 error · การ์ดใน top10 คาเฟ่น่านมี placeId ครบ 9/9 ทั้ง TH/EN · ทุกหน้าได้ confidence **low** เพราะราคามีแหล่งเดียว (Wongnai) · สถานะ high ทั้ง 9 · แช่แข็งเป็น fixture + snapshot ผลไว้ (`db/scripts/fixtures/real/`, `real-nan-expected.json`) · เทส 65 กรณีผ่าน
 - 2026-12-03 — s1-content ยอมรับ PLACE-SCHEMA v1 · s6-app ส่งความต้องการ API → API-v1 §6 · check-place.mjs + เทส 46 กรณีผ่าน (TTL ของ filters/practical/food/visit = 365 วันชั่วคราว รอ owner กำหนด)
 - 2026-12-03 — เปิดห้อง · ร่าง PLACE-SCHEMA v1, D1 DDL (ทดสอบ SQLite 3.51 ผ่าน), API v1 · ส่ง s1-content และ s6-app แล้ว

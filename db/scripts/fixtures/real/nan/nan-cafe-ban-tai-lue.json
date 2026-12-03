@@ -1,0 +1,234 @@
+{
+  "schema": "place/1",
+  "id": "nan-cafe-ban-tai-lue",
+  "category": "cafe",
+  "subcategory": "garden-cafe",
+  "province": "nan",
+  "district": {
+    "th": "ปัว",
+    "en": "Pua"
+  },
+  "zone": {
+    "th": "ปัว (ศิลาแลง)",
+    "en": "Pua (Sila Laeng)"
+  },
+  "name": {
+    "th": "กาแฟบ้านไทลื้อ",
+    "en": "Ban Tai Lue Café",
+    "local": null
+  },
+  "address": {
+    "th": "164 หมู่ 4 ตำบลศิลาแลง อำเภอปัว จังหวัดน่าน 55120 (ถนนสาย 1081 ติดร้านลำดวนผ้าทอ)",
+    "en": "164 Moo 4, Sila Laeng, Pua, Nan 55120 (Road 1081, next to the Lamduan weaving shop)"
+  },
+  "pages": {
+    "th": "cafe-ban-tai-lue-nan",
+    "en": "cafe-ban-tai-lue-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2",
+      "s3"
+    ]
+  },
+  "geo": {
+    "lat": 19.1458361,
+    "lng": 100.9404234,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/4662881190",
+    "src": [
+      "s5"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "07:00",
+        "close": "18:00"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว และมีรายการซ้ำของร้านเดียวกันใน Wongnai ที่เขียนเปิด 10:00 ควรเช็คก่อนไป",
+      "en": "From Wongnai only, and a duplicate Wongnai listing of the same café says it opens at 10:00. Check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 1,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2",
+        "s4"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "กาแฟ ชา เครื่องดื่มเย็น ไอศกรีมและเค้ก",
+      "en": "Coffee, tea, cold drinks, ice cream and cake"
+    },
+    "foodType": "ร้านกาแฟ-คาเฟ่",
+    "mustOrder": [
+      {
+        "th": "น้ำผึ้งมะนาว",
+        "en": "Honey lemon"
+      },
+      {
+        "th": "ชาเขียวนม",
+        "en": "Green tea latte"
+      },
+      {
+        "th": "คาปูชิโนเย็น",
+        "en": "Iced cappuccino"
+      }
+    ],
+    "src": [
+      "s2"
+    ]
+  },
+  "contact": {
+    "phone": "+66 89 264 6058",
+    "website": null,
+    "facebook": "https://www.facebook.com/profile.php?id=100063602107449",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/4662881190",
+    "wongnai": "221755Xe",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "bantailue-cafe-fb",
+      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0Ydr54aQxbbivEhk1MhMynuXgEfzyNz3KqwiVVmAa7fAGk9sqjwRDPfLHL6j6J3Yol&id=100063602107449",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-11-04",
+      "quote": "ปล่อยความมันส์ ท้าความเร็ว แล้วพบกันเร็วๆนี้",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/221755Xe-%E0%B8%81%E0%B8%B2%E0%B9%81%E0%B8%9F%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B9%84%E0%B8%97%E0%B8%A5%E0%B8%B7%E0%B9%89%E0%B8%AD",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 07:00 - 18:00 ที่จอดรถ ( มีที่จอดรถ ) ช่วงราคา ฿ ( ต่ำกว่า 100 บาท )",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking",
+        "food"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/221755Xe-%E0%B8%81%E0%B8%B2%E0%B9%81%E0%B8%9F%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B9%84%E0%B8%97%E0%B8%A5%E0%B8%B7%E0%B9%89%E0%B8%AD",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-03-15",
+      "quote": "ร้านกาแฟวิวดี รสชาติเฉยๆ หนึ่งในร้านที่ห้ามพลาดถ้ามาปัวก็คงเป็นร้านกาแฟบ้านไทลื้อ",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/221755Xe-%E0%B8%81%E0%B8%B2%E0%B9%81%E0%B8%9F%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B9%84%E0%B8%97%E0%B8%A5%E0%B8%B7%E0%B9%89%E0%B8%AD",
+      "seenAt": "2026-12-03",
+      "postedAt": "2024-10-17",
+      "quote": "ถ้าเอารถมาที่ร้านมีที่จอดรถเพียบ",
+      "supports": [
+        "practical.parking"
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/4662881190",
+      "seenAt": "2026-12-03",
+      "quote": "amenity=cafe name=กาแฟบ้านไทลื้อ name:en=Bantailue Cafe",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

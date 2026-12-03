@@ -110,6 +110,20 @@ console.log('freshness from postedAt + social posts');
   ok(!warns(one(q)).includes('social-url-not-post'), 'instagram /p/ link → no warning'); }
 { const p = clone(); p.sources[1].type = 'blog'; ok(one(p).report.errors === 0, 'type blog is accepted'); }
 
+console.log('real Nan files (frozen snapshot)');
+{ const realDir = path.join(HERE, 'fixtures/real');
+  const snap = JSON.parse(fs.readFileSync(path.join(HERE, 'real-nan-expected.json'), 'utf8'));
+  let out, status = 0;
+  try { out = execFileSync(process.execPath, [CHECK, realDir, '--no-pages', '--json', '--today', snap.today], { encoding: 'utf8' }); }
+  catch (e) { out = e.stdout; status = e.status; }
+  const rep = JSON.parse(out);
+  ok(status === 0 && rep.errors === 0, `${rep.files.length} real files pass with 0 errors`, JSON.stringify(rep.files.flatMap((x) => x.errors)));
+  for (const fr of rep.files) {
+    const want = snap.expected[fr.id];
+    ok(want && JSON.stringify(want) === JSON.stringify({ confidence: fr.computed.confidence, fieldConfidence: fr.computed.fieldConfidence }), `${fr.id} confidence unchanged`, JSON.stringify(fr.computed.fieldConfidence));
+  }
+}
+
 console.log('must fail');
 for (const [label, code, mutate, place] of mustFail) {
   let files;
