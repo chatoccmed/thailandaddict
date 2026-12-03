@@ -20,19 +20,22 @@ run() {
   fi
   echo
 }
-# --- cache preflight (Stream 9 B3, 2026-12-03) -------------------------------
-# cache/ is gitignored, so a fresh clone or another machine has none of it, and
-# the eat / areas / hotels checks then compare against an EMPTY "before" map and
-# pass with fewer checks (2026-09-16: eat 292→260, areas 252→216). Silence was
-# the bug: say it, and count it as a failure. TA_AUDIT_ALLOW_NO_CACHE=1 turns it
-# into a printed warning for a run where you knowingly accept the smaller suite.
+# --- map coverage (Stream 9 B3, 2026-12-03) ---------------------------------
+# The eat / areas / hotels checks also compare against "before" snapshots in
+# cache/, which is gitignored: a fresh clone has none and those checks then
+# check less while still passing. The guarantee that matters — every page that
+# had a map still shows one — now comes from hub-maps-required.mjs, whose list
+# is COMMITTED (hub-maps-required.json), so it is the same on every machine.
+# A missing cache is therefore only a note now. Regenerate the list when pages
+# gain or lose maps on purpose (see the header of hub-maps-required.mjs).
 for f in hub-maps-before.json hub-maps-before-eat.json hub-maps-before-hotels.json; do
-  if [ ! -s "$S/cache/$f" ]; then
-    echo "!!! missing _internal/audit/cache/$f — eat/areas/hotels will check LESS and still say pass"
-    if [ "${TA_AUDIT_ALLOW_NO_CACHE:-}" != "1" ]; then failed="$failed cache-missing($f)"; fi
-  fi
+  [ -s "$S/cache/$f" ] || echo "note: no _internal/audit/cache/$f — eat/areas/hotels skip their before/after comparison; map coverage is checked by maps-required"
 done
-[ -n "$failed" ] && echo "    (set TA_AUDIT_ALLOW_NO_CACHE=1 to accept the reduced suite for one run)" && echo
+if [ ! -s "$S/hub-maps-required.json" ]; then
+  echo "!!! _internal/audit/hub-maps-required.json is missing — it is committed to git; restore it (git checkout -- it) or regenerate it"
+  failed="$failed maps-list-missing"
+fi
+echo
 # redirects now live in worker-redirects.js; this also gates _redirects at <=100 rules
 run redirects   "$S" check-duplicate-redirects.mjs
 run sweep       "$S" sweep-merged-links.mjs
@@ -58,6 +61,7 @@ run dark-pattern "$R" _internal/lint-dark-patterns.mjs
 run booking-cj  "$R" _internal/qa/check-booking-cj.mjs
 # Province names fused into other words (Saphan Taksin → "Saphan 来兴sin") — the
 # 2026-09-26 canonicaliser shipped that for five days past every check above.
+run maps-required "$S" hub-maps-required.mjs
 run place-names "$S" live-verify-place-names.mjs --local
 run locale-home "$S" live-verify-locale-homepages.mjs --local
 run ota-labels  "$S" live-verify-ota-labels.mjs --local
