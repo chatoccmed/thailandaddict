@@ -338,7 +338,7 @@ function buildIndex(loc){
       // blurb/readTime/nItems drive the activity-hub cards (activityHub); harmless elsewhere.
       const _blurb=String(a.intro||a.metaDesc||'').replace(/<[^>]+>/g,'').trim();
       const _nItems=Array.isArray(a.blocks)?a.blocks.filter(b=>b&&b.kind==='restaurant').length:0;
-      (ARTS[a.cluster] ||= []).push({slug:a.slug,type:a.type,title:(a.h1||a.title||a.slug),heroImg:imgUrl(a.heroImg||''),blurb:_blurb.length>140?_blurb.slice(0,138)+'…':_blurb,readTime:a.readTime||'',nItems:_nItems});
+      (ARTS[a.cluster] ||= []).push({slug:a.slug,type:a.type,title:(a.h1||a.title||a.slug),heroImg:imgUrl(a.heroImg||''),blurb:_blurb.length>140?_blurb.slice(0,138)+'…':_blurb,readTime:a.readTime||'',nItems:_nItems,deep:!!a.placeId});
       if(a.type==='attraction' && !THEME_GUIDE_HUB.test(a.slug)) bumpTot(a.cluster,'a',1);
       if(a.type==='attraction'){ const pc=PLACE_COORDS['https://thailandaddict.com/'+a.slug]; if(pc&&pc.lat) addPoi(a.cluster,{t:'a',n:cleanName(a.h1||a.title||a.slug),la:pc.lat,ln:pc.lng,u:a.slug}); }
       /* Denominator = blocks that are PLACES. `kind:'restaurant'` is the
@@ -942,9 +942,13 @@ ${extraJS||''}
 function crumb(parts){
   return `<div class="crumb">`+parts.map((p,i)=> i<parts.length-1 ? `<a href="${p.href}">${esc(p.t)}</a> › ` : `<span>${esc(p.t)}</span>`).join('')+`</div>`;
 }
+/* Per-place deep pages (top-level placeId, one per ranked café/restaurant/attraction) are reached from
+   their ranked list, so the hub grid shows the lists instead of dozens of single-place cards.
+   Ranked top10-* lists go first; the rest keep their order. */
 function artCards(cluster, types, excludeRe){
-  let list=(ARTS[cluster]||[]).filter(a=>types.includes(a.type));
+  let list=(ARTS[cluster]||[]).filter(a=>types.includes(a.type) && !a.deep);
   if(excludeRe) list=list.filter(a=>!excludeRe.test(a.slug));
+  list=[...list.filter(a=>/^top10-/.test(a.slug)), ...list.filter(a=>!/^top10-/.test(a.slug))];
   if(!list.length) return '';
   return `<div class="dgrid">`+list.map(a=>`<a class="dcard" href="${a.slug}.html"><div class="dphoto">${a.heroImg?`<img src="${a.heroImg}" alt="${esc(stripTags(a.title))}" loading="lazy" onerror="this.style.opacity=0">`:''}</div><div class="dbody"><h3>${esc(stripTags(a.title))}</h3><span class="go">${tx('อ่านบทความ →','Read article →')}</span></div></a>`).join('')+`</div>`;
 }
@@ -1056,7 +1060,7 @@ function provinceHub(slug, th, r, d){
     : (fs.existsSync(path.join(PUB,'images/cities',slug+'.jpg')) ? imgUrl(`/images/cities/${slug}.jpg`) : '');
   const arts = ARTS[slug]||[];
   const wtsArt = arts.find(a=>a.slug==='where-to-stay-'+slug);   // "where to stay" neighborhood guide, if it exists
-  const cSee=arts.filter(a=>a.type==='attraction').length, cEat=arts.filter(a=>['food','eat-ranking'].includes(a.type)).length, cPlan=arts.filter(a=>a.type==='itinerary').length, cStay=(REVS[slug]||[]).length;
+  const cSee=arts.filter(a=>a.type==='attraction'&&!a.deep).length, cEat=arts.filter(a=>['food','eat-ranking'].includes(a.type)&&!a.deep).length, cPlan=arts.filter(a=>a.type==='itinerary').length, cStay=(REVS[slug]||[]).length;
   const hi=(d.highlights||[]).map(h=>`<div class="hlc"><h3>${esc(h.name)}</h3><p>${esc(h.blurb)}</p></div>`).join('');
   const food=(d.foodScene||[]).map(f=>`<div class="fc"><h4>${esc(f.name)}</h4><p>${esc(f.note)}</p></div>`).join('');
   const arrow=tx(' →',' →');

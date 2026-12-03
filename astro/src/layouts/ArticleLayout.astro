@@ -61,7 +61,7 @@ const hasWebp = (p: string) => !!(p && (webpManifest as Record<string, number>)[
 const webpOf = (p: string) => p.replace(/\.(jpg|jpeg|png)$/i, '.webp');
 const STRINGS: Record<string, any> = {
   en: { home: 'Home', th: 'Thailand', nav: ['Destinations','Stays','See','Eat','About'], cta: 'Find a hotel', faqH: 'FAQ', relH: 'Related', ftTag: 'Thailand, Done Right',
-      priceLabel: 'Approx. price', sigLabel: 'Signature', mustLabel: 'Must-try', stayDefault: 'Stay nearby', mapLabel: 'View map', fbLabel: 'Facebook page',
+      priceLabel: 'Approx. price', sigLabel: 'Signature', mustLabel: 'Must-try', stayDefault: 'Stay nearby', mapLabel: 'View map', fbLabel: 'Facebook page', fullLabel: 'Read full review',
       hoursL: 'Hours', halalL: 'Halal', vegL: 'Veg options', enMenuL: 'English menu', spiceL: 'Spice', usdL: '≈',
       mapTitle: 'All restaurants on the map', mapSub: 'Tap a pin for the spot + nearby stays', mapStay: 'Stays near here', railH: 'Where to stay nearby', railFoodH: 'Food tours & classes', railFoodSub: 'Guided tastings & hands-on classes · via Klook', railFoodAll: 'See all experiences', quickAnswerEyebrow: 'Quick answer',
       copyTitle: 'Copyright & Image Takedown Policy', copyA: 'Thailandaddict is created to review and share travel experiences. Where an image is sourced from elsewhere, we credit the source. If you are the copyright owner and prefer that your image not appear on this site, please ', copyLink: 'contact us', copyB: ' and we will gladly remove the image or correct the information.',
@@ -73,7 +73,7 @@ const STRINGS: Record<string, any> = {
       save: 'Save to plan', saveSm: 'Save', savedFull: 'Saved', savedSm: '✓ Saved', saveEatAria: 'Save this place to your trip plan', lbClose: 'Close', lbPrev: 'Previous', lbNext: 'Next',
       fabAria: 'My trip plan', fabLabel: 'My plan', viewPlan: 'View my trip →', thisPlace: 'this place', toastAdded: '✓ Saved “{n}” to your plan ({c} saved)', toastRemoved: 'Removed “{n}” from your plan' },
   th: { home: 'หน้าแรก', th: 'ประเทศไทย', nav: ['จุดหมาย','ที่พัก','ที่เที่ยว','ของกิน','เกี่ยวกับเรา'], cta: 'ค้นหาที่พัก', faqH: 'คำถามที่พบบ่อย', relH: 'อ่านต่อ', ftTag: 'Thailand, Done Right',
-      priceLabel: 'ราคาโดยประมาณ', sigLabel: 'ซิกเนเจอร์', mustLabel: 'ต้องลอง', stayDefault: 'ที่พักใกล้ร้านนี้', mapLabel: 'ดูแผนที่', fbLabel: 'เพจร้าน',
+      priceLabel: 'ราคาโดยประมาณ', sigLabel: 'ซิกเนเจอร์', mustLabel: 'ต้องลอง', stayDefault: 'ที่พักใกล้ร้านนี้', mapLabel: 'ดูแผนที่', fbLabel: 'เพจร้าน', fullLabel: 'อ่านรีวิวเต็ม',
       hoursL: 'เวลาเปิด', halalL: 'ฮาลาล', vegL: 'มีเมนูเจ/มังสวิรัติ', enMenuL: 'เมนูอังกฤษ', spiceL: 'ความเผ็ด', usdL: '≈',
       mapTitle: 'แผนที่ร้านทั้งหมด', mapSub: 'แตะหมุดเพื่อดูร้าน + ที่พักย่านนั้น', mapStay: 'ที่พักย่านนี้', railH: 'รีวิวที่พักน่าสนใจแถวนี้', railFoodH: 'ฟู้ดทัวร์ & คลาสทำอาหาร', railFoodSub: 'มีไกด์พาไป / ลงมือทำเอง · จองผ่าน Klook', railFoodAll: 'ดูประสบการณ์ทั้งหมด', quickAnswerEyebrow: 'คำตอบสั้น ๆ',
       copyTitle: 'นโยบายลิขสิทธิ์และการแจ้งลบภาพ', copyA: 'เว็บไซต์ Thailandaddict จัดทำขึ้นเพื่อรีวิวและแบ่งปันประสบการณ์ หากภาพใดนำมาจากแหล่งข้อมูลอื่น เราได้ระบุแหล่งที่มาไว้แล้ว หากท่านเป็นเจ้าของลิขสิทธิ์และไม่ประสงค์ให้ปรากฏภาพบนเว็บไซต์ โปรด', copyLink: 'ติดต่อเรา', copyB: 'ได้ทันที ทางเรายินดีดำเนินการลบภาพหรือแก้ไขข้อมูลให้ถูกต้องครับ',
@@ -85,7 +85,7 @@ const STRINGS: Record<string, any> = {
       save: 'เก็บลงแผน', saveSm: 'เก็บแผน', savedFull: 'เก็บแล้ว', savedSm: '✓ เก็บแล้ว', saveEatAria: 'เก็บร้านนี้ลงแผนการเดินทาง', lbClose: 'ปิด', lbPrev: 'ก่อนหน้า', lbNext: 'ถัดไป',
       fabAria: 'แผนการเดินทางของฉัน', fabLabel: 'แผนของฉัน', viewPlan: 'ดูแผนเที่ยว →', thisPlace: 'ร้านนี้', toastAdded: '✓ เก็บ “{n}” ลงแผนแล้ว ({c} ที่)', toastRemoved: 'เอา “{n}” ออกจากแผนแล้ว' },
   zh: { home: '首页', th: '泰国', nav: ['目的地','住宿','景点','美食','关于'], cta: '查找酒店', faqH: '常见问题', relH: '相关阅读', ftTag: 'Thailand, Done Right',
-      priceLabel: '大致价格', sigLabel: '招牌', mustLabel: '必点', stayDefault: '附近住宿', mapLabel: '查看地图', fbLabel: 'Facebook 主页',
+      priceLabel: '大致价格', sigLabel: '招牌', mustLabel: '必点', stayDefault: '附近住宿', mapLabel: '查看地图', fbLabel: 'Facebook 主页', fullLabel: '阅读完整评测',
       hoursL: '营业时间', halalL: '清真', vegL: '素食选择', enMenuL: '英文菜单', spiceL: '辣度', usdL: '≈',
       mapTitle: '所有餐厅地图', mapSub: '点击图钉查看餐厅和附近住宿', mapStay: '附近住宿', railH: '附近推荐住宿', railFoodH: '美食之旅与烹饪课', railFoodSub: '有导览／亲手体验 · 通过 Klook 预订', railFoodAll: '查看所有体验', quickAnswerEyebrow: '快速解答',
       copyTitle: '版权与图片撤除政策', copyA: 'Thailandaddict 旨在分享旅行体验与评测。若图片来自其他来源，我们已注明出处。如果您是版权所有者，不希望图片出现在本站，请', copyLink: '联系我们', copyB: '，我们会尽快删除图片或更正信息。',
@@ -97,7 +97,7 @@ const STRINGS: Record<string, any> = {
       save: '加入行程', saveSm: '收藏', savedFull: '已加入', savedSm: '✓ 已加入', saveEatAria: '把这个地点加入我的行程', lbClose: '关闭', lbPrev: '上一张', lbNext: '下一张',
       fabAria: '我的行程', fabLabel: '我的行程', viewPlan: '查看我的行程 →', thisPlace: '这个地点', toastAdded: '✓ 已把“{n}”加入行程（已收藏 {c} 个）', toastRemoved: '已把“{n}”移出行程' },
   ru: { home: 'Главная', th: 'Таиланд', nav: ['Направления','Отели','Развлечения','Еда','О нас'], cta: 'Найти отель', faqH: 'Частые вопросы', relH: 'Похожее', ftTag: 'Thailand, Done Right',
-      priceLabel: 'Примерная цена', sigLabel: 'Фирменное блюдо', mustLabel: 'Обязательно попробуйте', stayDefault: 'Жильё поблизости', mapLabel: 'Открыть карту', fbLabel: 'Страница в Facebook',
+      priceLabel: 'Примерная цена', sigLabel: 'Фирменное блюдо', mustLabel: 'Обязательно попробуйте', stayDefault: 'Жильё поблизости', mapLabel: 'Открыть карту', fbLabel: 'Страница в Facebook', fullLabel: 'Читать полный обзор',
       hoursL: 'Часы работы', halalL: 'Халяль', vegL: 'Веган/вегетарианские блюда', enMenuL: 'Меню на английском', spiceL: 'Острота', usdL: '≈',
       mapTitle: 'Все рестораны на карте', mapSub: 'Нажмите на метку — ресторан и жильё рядом', mapStay: 'Жильё рядом', railH: 'Где остановиться поблизости', railFoodH: 'Гастротуры и кулинарные классы', railFoodSub: 'С гидом или своими руками · через Klook', railFoodAll: 'Все впечатления', quickAnswerEyebrow: 'Кратко',
       copyTitle: 'Авторские права и удаление изображений', copyA: 'Thailandaddict создан, чтобы делиться впечатлениями о путешествиях. Если изображение взято из другого источника, мы указываем его. Если вы правообладатель и не хотите, чтобы оно было на сайте, ', copyLink: 'свяжитесь с нами', copyB: ' — мы удалим изображение или исправим информацию.',
@@ -109,7 +109,7 @@ const STRINGS: Record<string, any> = {
       save: 'Сохранить в план', saveSm: 'Сохранить', savedFull: 'Сохранено', savedSm: '✓ Сохранено', saveEatAria: 'Сохранить это место в план поездки', lbClose: 'Закрыть', lbPrev: 'Назад', lbNext: 'Далее',
       fabAria: 'Мой план поездки', fabLabel: 'Мой план', viewPlan: 'Смотреть мой план →', thisPlace: 'это место', toastAdded: '✓ «{n}» сохранено в план ({c})', toastRemoved: '«{n}» удалено из плана' },
   ko: { home: '홈', th: '태국', nav: ['여행지','숙소','볼거리','먹거리','소개'], cta: '호텔 찾기', faqH: '자주 묻는 질문', relH: '관련 글', ftTag: 'Thailand, Done Right',
-      priceLabel: '대략 가격', sigLabel: '대표 메뉴', mustLabel: '꼭 먹어보기', stayDefault: '근처 숙소', mapLabel: '지도 보기', fbLabel: '페이스북 페이지',
+      priceLabel: '대략 가격', sigLabel: '대표 메뉴', mustLabel: '꼭 먹어보기', stayDefault: '근처 숙소', mapLabel: '지도 보기', fbLabel: '페이스북 페이지', fullLabel: '전체 리뷰 읽기',
       hoursL: '영업시간', halalL: '할랄', vegL: '채식 옵션', enMenuL: '영어 메뉴', spiceL: '맵기', usdL: '≈',
       mapTitle: '전체 식당 지도', mapSub: '핀을 누르면 식당과 근처 숙소가 나와요', mapStay: '근처 숙소', railH: '근처 추천 숙소', railFoodH: '푸드 투어 & 쿠킹 클래스', railFoodSub: '가이드 투어 / 직접 체험 · Klook 예약', railFoodAll: '모든 체험 보기', quickAnswerEyebrow: '빠른 답변',
       copyTitle: '저작권 및 이미지 삭제 정책', copyA: 'Thailandaddict는 여행 경험을 공유하기 위해 만들어졌습니다. 다른 출처의 이미지는 출처를 표기합니다. 저작권자이며 이미지 게재를 원치 않으시면 ', copyLink: '문의해 주세요', copyB: '. 이미지를 삭제하거나 정보를 수정하겠습니다.',
@@ -121,7 +121,7 @@ const STRINGS: Record<string, any> = {
       save: '일정에 저장', saveSm: '저장', savedFull: '저장됨', savedSm: '✓ 저장됨', saveEatAria: '이 장소를 여행 일정에 저장', lbClose: '닫기', lbPrev: '이전', lbNext: '다음',
       fabAria: '내 여행 일정', fabLabel: '내 일정', viewPlan: '내 일정 보기 →', thisPlace: '이 장소', toastAdded: '✓ “{n}” 일정에 저장했어요 ({c}곳)', toastRemoved: '“{n}” 일정에서 뺐어요' },
   ja: { home: 'ホーム', th: 'タイ', nav: ['行き先','宿泊','観光','グルメ','About'], cta: 'ホテルを探す', faqH: 'よくある質問', relH: '関連記事', ftTag: 'Thailand, Done Right',
-      priceLabel: 'おおよその料金', sigLabel: '看板メニュー', mustLabel: '必食', stayDefault: '近くの宿', mapLabel: '地図を見る', fbLabel: 'Facebookページ',
+      priceLabel: 'おおよその料金', sigLabel: '看板メニュー', mustLabel: '必食', stayDefault: '近くの宿', mapLabel: '地図を見る', fbLabel: 'Facebookページ', fullLabel: 'レビューを全部読む',
       hoursL: '営業時間', halalL: 'ハラル', vegL: 'ベジ対応', enMenuL: '英語メニュー', spiceL: '辛さ', usdL: '≈',
       mapTitle: '全店舗マップ', mapSub: 'ピンをタップで店舗と周辺の宿を表示', mapStay: '周辺の宿', railH: '近くのおすすめ宿', railFoodH: 'フードツアー＆料理教室', railFoodSub: 'ガイド付き／自分で体験 · Klookで予約', railFoodAll: 'すべての体験を見る', quickAnswerEyebrow: 'かんたん回答',
       copyTitle: '著作権と画像削除ポリシー', copyA: 'Thailandaddictは旅の体験を共有するために作られています。他所からの画像は出典を明記しています。著作権者で掲載を望まない場合は', copyLink: 'お問い合わせ', copyB: 'ください。画像の削除や情報の修正を行います。',
@@ -133,7 +133,7 @@ const STRINGS: Record<string, any> = {
       save: 'プランに保存', saveSm: '保存', savedFull: '保存済み', savedSm: '✓ 保存済み', saveEatAria: 'このスポットを旅のプランに保存', lbClose: '閉じる', lbPrev: '前へ', lbNext: '次へ',
       fabAria: '私の旅プラン', fabLabel: 'マイプラン', viewPlan: 'プランを見る →', thisPlace: 'このスポット', toastAdded: '✓「{n}」をプランに保存しました（{c}件）', toastRemoved: '「{n}」をプランから削除しました' },
   hi: { home: 'होम', th: 'थाईलैंड', nav: ['गंतव्य','ठहरने की जगह','घूमने की जगह','खाना','परिचय'], cta: 'होटल खोजें', faqH: 'सामान्य प्रश्न', relH: 'संबंधित लेख', ftTag: 'Thailand, Done Right',
-      priceLabel: 'अनुमानित कीमत', sigLabel: 'सिग्नेचर डिश', mustLabel: 'ज़रूर आज़माएँ', stayDefault: 'पास ठहरने की जगह', mapLabel: 'मानचित्र देखें', fbLabel: 'फेसबुक पेज',
+      priceLabel: 'अनुमानित कीमत', sigLabel: 'सिग्नेचर डिश', mustLabel: 'ज़रूर आज़माएँ', stayDefault: 'पास ठहरने की जगह', mapLabel: 'मानचित्र देखें', fbLabel: 'फेसबुक पेज', fullLabel: 'पूरी समीक्षा पढ़ें',
       hoursL: 'खुलने का समय', halalL: 'हलाल', vegL: 'शाकाहारी विकल्प', enMenuL: 'अंग्रेज़ी मेन्यू', spiceL: 'तीखापन', usdL: '≈',
       mapTitle: 'सभी रेस्तराँ मानचित्र पर', mapSub: 'पिन दबाएँ — रेस्तराँ और पास ठहरने की जगह', mapStay: 'पास ठहरने की जगह', railH: 'पास ठहरने की सुझाई जगहें', railFoodH: 'फ़ूड टूर और कुकिंग क्लास', railFoodSub: 'गाइडेड / खुद बनाएँ · Klook से बुक करें', railFoodAll: 'सभी अनुभव देखें', quickAnswerEyebrow: 'त्वरित उत्तर',
       copyTitle: 'कॉपीराइट और छवि हटाने की नीति', copyA: 'Thailandaddict यात्रा अनुभव साझा करने के लिए बनाया गया है। जहाँ छवि किसी अन्य स्रोत से है, हम स्रोत का उल्लेख करते हैं। यदि आप कॉपीराइट स्वामी हैं और नहीं चाहते कि छवि यहाँ दिखे, तो ', copyLink: 'हमसे संपर्क करें', copyB: ' — हम छवि हटा देंगे या जानकारी ठीक कर देंगे।',
@@ -145,7 +145,7 @@ const STRINGS: Record<string, any> = {
       save: 'प्लान में सेव करें', saveSm: 'सेव', savedFull: 'सेव हो गया', savedSm: '✓ सेव हो गया', saveEatAria: 'इस जगह को अपने ट्रिप प्लान में सेव करें', lbClose: 'बंद करें', lbPrev: 'पिछला', lbNext: 'अगला',
       fabAria: 'मेरा ट्रिप प्लान', fabLabel: 'मेरा प्लान', viewPlan: 'मेरा प्लान देखें →', thisPlace: 'यह जगह', toastAdded: '✓ “{n}” आपके प्लान में सेव हो गया ({c} सेव)', toastRemoved: '“{n}” को प्लान से हटा दिया' },
   he: { home: 'בית', th: 'תאילנד', nav: ['יעדים','לינה','אטרקציות','אוכל','אודות'], cta: 'מצא מלון', faqH: 'שאלות נפוצות', relH: 'קשור', ftTag: 'Thailand, Done Right',
-      priceLabel: 'מחיר משוער', sigLabel: 'מנת דגל', mustLabel: 'חובה לטעום', stayDefault: 'לינה בקרבת מקום', mapLabel: 'הצג מפה', fbLabel: 'עמוד פייסבוק',
+      priceLabel: 'מחיר משוער', sigLabel: 'מנת דגל', mustLabel: 'חובה לטעום', stayDefault: 'לינה בקרבת מקום', mapLabel: 'הצג מפה', fbLabel: 'עמוד פייסבוק', fullLabel: 'לקריאת הסקירה המלאה',
       hoursL: 'שעות פתיחה', halalL: 'חלאל', vegL: 'אפשרויות צמחוניות', enMenuL: 'תפריט באנגלית', spiceL: 'חריפות', usdL: '≈',
       mapTitle: 'כל המסעדות על המפה', mapSub: 'הקש על סיכה למסעדה וללינה בסביבה', mapStay: 'לינה בקרבת מקום', railH: 'לינה מומלצת בסביבה', railFoodH: 'סיורי אוכל וסדנאות בישול', railFoodSub: 'עם מדריך / התנסות עצמית · הזמנה דרך Klook', railFoodAll: 'כל החוויות', quickAnswerEyebrow: 'תשובה מהירה',
       copyTitle: 'זכויות יוצרים ומדיניות הסרת תמונות', copyA: 'Thailandaddict נוצר כדי לשתף חוויות טיול. כאשר תמונה מגיעה ממקור אחר, אנו מציינים את המקור. אם אתם בעלי הזכויות ואינכם רוצים שהתמונה תופיע כאן, ', copyLink: 'צרו קשר', copyB: ' ונשמח להסיר את התמונה או לתקן את המידע.',
@@ -157,7 +157,7 @@ const STRINGS: Record<string, any> = {
       save: 'שמירה לתכנון', saveSm: 'שמירה', savedFull: 'נשמר', savedSm: '✓ נשמר', saveEatAria: 'שמרו את המקום הזה לתכנון הטיול', lbClose: 'סגירה', lbPrev: 'הקודם', lbNext: 'הבא',
       fabAria: 'תכנון הטיול שלי', fabLabel: 'התוכנית שלי', viewPlan: 'לתוכנית שלי →', thisPlace: 'המקום הזה', toastAdded: '✓ “{n}” נשמר לתוכנית ({c} שמורים)', toastRemoved: '“{n}” הוסר מהתוכנית' },
   ar: { home: 'الرئيسية', th: 'تايلاند', nav: ['الوجهات','الإقامة','المعالم','الطعام','عن الموقع'], cta: 'ابحث عن فندق', faqH: 'الأسئلة الشائعة', relH: 'ذات صلة', ftTag: 'Thailand, Done Right',
-      priceLabel: 'السعر التقريبي', sigLabel: 'الطبق المميز', mustLabel: 'يجب تجربته', stayDefault: 'إقامة قريبة', mapLabel: 'عرض الخريطة', fbLabel: 'صفحة فيسبوك',
+      priceLabel: 'السعر التقريبي', sigLabel: 'الطبق المميز', mustLabel: 'يجب تجربته', stayDefault: 'إقامة قريبة', mapLabel: 'عرض الخريطة', fbLabel: 'صفحة فيسبوك', fullLabel: 'اقرأ المراجعة الكاملة',
       hoursL: 'ساعات العمل', halalL: 'حلال', vegL: 'خيارات نباتية', enMenuL: 'قائمة بالإنجليزية', spiceL: 'الحرارة', usdL: '≈',
       mapTitle: 'جميع المطاعم على الخريطة', mapSub: 'اضغط على الدبوس لعرض المطعم والإقامة القريبة', mapStay: 'إقامة قريبة', railH: 'أماكن إقامة موصى بها قريبة', railFoodH: 'جولات الطعام ودروس الطبخ', railFoodSub: 'مع مرشد / تجربة بنفسك · الحجز عبر Klook', railFoodAll: 'جميع التجارب', quickAnswerEyebrow: 'إجابة سريعة',
       copyTitle: 'حقوق النشر وسياسة إزالة الصور', copyA: 'أُنشئ Thailandaddict لمشاركة تجارب السفر. عندما تكون الصورة من مصدر آخر، نذكر المصدر. إذا كنت صاحب الحقوق ولا ترغب في ظهور الصورة هنا، ', copyLink: 'تواصل معنا', copyB: ' وسنقوم بإزالة الصورة أو تصحيح المعلومات.',
@@ -206,7 +206,9 @@ const restos = (data.blocks ?? []).filter((b) => b.kind === 'restaurant');
 const isResto = restos.length > 0;
 // Attraction-ranking pages (top10-attractions-*) reuse the restaurant block structure for temples/landmarks,
 // so their ItemList must emit TouristAttraction (not Restaurant) items — otherwise a temple gets Restaurant schema.
-const isAttractionList = isResto && /^top10-attractions-/.test(data.slug);
+const isAttractionList = isResto && /^top10-(kids-)?attractions-/.test(data.slug);
+// Café lists and café deep pages are cafés, not restaurants, in the ItemList graph.
+const isCafeList = isResto && /^(top10-(popular-)?cafes-|cafe-)/.test(data.slug);
 // Activity mode (type: activity | activity-ranking | activity-compare): the same rich card engine, but each
 // "place" is a bookable experience (tour / ticket / class) rather than a restaurant. Swap the food-flavoured
 // labels + schema type so nothing reads "ร้าน", and supply the wide book-button copy (no card sets bookLabel).
@@ -344,7 +346,7 @@ const jsonld = {
     // Honest ItemList + Restaurant graph (no fabricated ratings) → rich results + AI answer-engine citations.
     ...(isResto ? [{ '@type': 'ItemList', name: strip(data.title), numberOfItems: restos.length,
       itemListElement: restos.map((b) => ({ '@type': 'ListItem', position: Number(b.rank),
-        item: { '@type': (isAttractionList || isActivity) ? 'TouristAttraction' : 'Restaurant', name: strip(b.name),
+        item: { '@type': (isAttractionList || isActivity) ? 'TouristAttraction' : isCafeList ? 'CafeOrCoffeeShop' : 'Restaurant', name: strip(b.name),
           ...(b.cuisine && !isAttractionList && !isActivity ? { servesCuisine: strip(b.cuisine) } : {}),
           ...(b.priceRange ? { priceRange: strip(b.priceRange) } : {}),
           ...(b.lat && b.lng ? { geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng } } : {}),
@@ -629,6 +631,7 @@ html body{padding-block-end:calc(var(--floor) + var(--cta-h) + var(--sp-4))}
 .rbtn.stay{background:linear-gradient(135deg,var(--coral),var(--coral-dk));color:#fff;box-shadow:0 6px 16px rgba(244,63,94,.32)}
 .rbtn.map{background:linear-gradient(135deg,var(--teal),var(--teal-dk));color:#fff;box-shadow:0 6px 16px rgba(6,182,212,.3)}
 .rbtn.fb{background:#fff;border:2px solid var(--bdr);color:var(--ink)}
+.rbtn.full{background:var(--ink);color:#fff}
 .rbtn.book{background:linear-gradient(135deg,#ff7a00,#ff5b00);color:#fff;box-shadow:0 6px 16px rgba(255,91,0,.34)}
 .rbtn:hover{transform:translateY(-2px)}
 .resto-content{padding:20px 24px 22px;min-width:0}
@@ -1044,8 +1047,8 @@ html[dir="rtl"] .resto-book .bk-klook:hover .kl-arr{transform:scaleX(-1) transla
             {b.duration && <div class="resto-price"><span class="pl">{S.durationL}</span><span class="pv" set:html={b.duration} /></div>}
             {b.priceRange && <div class="resto-price"><span class="pl">{S.priceLabel}</span><span class="pv" set:html={b.priceRange} /></div>}
             {/* when the card has a book button, the stay link moves into the wide .resto-book row below — don't render it twice */}
-            {((b.stayHref && !b.bookHref) || b.mapHref || b.fbHref) &&
-              <div class="resto-act">{b.stayHref && !b.bookHref && <a class="rbtn stay" href={link(b.stayHref)} set:html={'🏨 ' + (b.stayLabel || S.stayDefault)} />}{b.mapHref && <a class="rbtn map" href={b.mapHref} target="_blank" rel="nofollow noopener">{'📍 ' + S.mapLabel}</a>}{b.fbHref && <a class="rbtn fb" href={b.fbHref} target="_blank" rel="nofollow noopener">{S.fbLabel}</a>}</div>}
+            {(b.pageHref || (b.stayHref && !b.bookHref) || b.mapHref || b.fbHref) &&
+              <div class="resto-act">{b.pageHref && <a class="rbtn full" href={link(b.pageHref)}>{'📖 ' + S.fullLabel}</a>}{b.stayHref && !b.bookHref && <a class="rbtn stay" href={link(b.stayHref)} set:html={'🏨 ' + (b.stayLabel || S.stayDefault)} />}{b.mapHref && <a class="rbtn map" href={b.mapHref} target="_blank" rel="nofollow noopener">{'📍 ' + S.mapLabel}</a>}{b.fbHref && <a class="rbtn fb" href={b.fbHref} target="_blank" rel="nofollow noopener">{S.fbLabel}</a>}</div>}
           </div>
         </div>
         <div class="resto-content">

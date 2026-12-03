@@ -256,6 +256,8 @@ const articleBlock = z.discriminatedUnion('kind', [
     mapHref: z.string().optional(), fbHref: z.string().optional(), fbPage: z.string().optional(), igPost: z.string().optional(),
     libImg: z.string().optional(), libCredit: z.string().optional(), libCreditHref: z.string().optional(),
     stayHref: z.string().optional(), stayLabel: z.string().optional(),
+    // Deep page for this item (own review page) + its place/1 id. Additive · back-compat.
+    pageHref: z.string().optional(), placeId: z.string().optional(),
     // Global-tourist info layer (badges) + geo for the map. All optional · back-compat.
     hours: z.string().optional(), priceUsd: z.string().optional(), spice: z.string().optional(),
     halal: z.boolean().optional(), veg: z.boolean().optional(), englishMenu: z.boolean().optional(),
