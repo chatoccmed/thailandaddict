@@ -1,6 +1,7 @@
 # สาย 2 · ข้อมูลและการตรวจสอบ (Data Platform & Verification) — แฟ้มงานสด
 
 > ห้องหลัก: s2-data · เริ่ม 2026-12-03 · แผนแม่ = `DEVELOPMENT-PLAN-v5-travel-app.md` §D §E §H Phase 1 · การแบ่งสาย = `WORKSTREAMS-PLAN-2026-12.md`
+> 👉 **คนมาทำต่อ (Claude คนละบัญชี) อ่าน `STREAM-2-HANDOFF.md` ก่อน** — บันทึกงาน · แนวทาง · แผนถัดไป
 > กฎ: `VERIFICATION-POLICY.md` (แหล่ง/confidence) · `MAP-DATA-POLICY.md` (พิกัด) · `CLAUDE.md`
 
 ## 1. หน้าที่ (charter)
@@ -12,12 +13,12 @@
 ## 2. Backlog Phase 1 (เรียงตามลำดับทำ)
 | # | งาน | ผลงาน | ขึ้นกับ | สถานะ |
 |---|---|---|---|---|
-| 1 | PLACE-SCHEMA v1 — ตกลงกับสาย 1 ก่อนนำร่องน่าน | `_internal/streams/PLACE-SCHEMA-v1.md` (sidecar `_internal/places/<prov>/<id>.json`) | — | ✅ v1 รวมข้อเสนอสาย 1 แล้ว (รอ s1 รับทราบ) |
+| 1 | PLACE-SCHEMA v1 — ตกลงกับสาย 1 ก่อนนำร่องน่าน | `_internal/streams/PLACE-SCHEMA-v1.md` (sidecar `_internal/places/<prov>/<id>.json`) | — | ✅ s1 ยอมรับแล้ว (§11) |
 | 2 | D1 DDL ร่าง (content DB) | `db/schema/0001_init.sql` (ทดสอบกับ SQLite 3.51 ในเครื่องแล้ว) | — | ✅ ร่าง |
 | 3 | API v1 สัญญา + shapes ให้แอปทำ mock | `db/API-v1.md` | — | ✅ s6-app ยืนยันว่าครอบคลุมครบ (รวม §6 · c19d9609) |
 | 4 | `check-place.mjs` — ตัวตรวจบล็อก `place` + คำนวณ confidence แบบ deterministic · พิสูจน์ว่าแดงด้วยตัวอย่างผิด | `db/scripts/check-place.mjs` + `test-check-place.mjs` (46 cases: 36 must-fail + confidence arithmetic) | #1 | ✅ 2026-12-03 · ยังไม่อยู่ใน build gate (ต้องให้ห้องควบคุมใส่ใน build-test.sh เมื่อมีไฟล์จริง) |
 | 5 | zod schema ของ `place` (optional) เพิ่มใน `astro/src/lib/schemas.mjs` | patch + claim | #1, ห้องควบคุม | ⏳ |
-| 6 | ingest v0: repo JSON → ไฟล์ SQLite ในเครื่อง (ไม่แตะ Cloudflare) — reviews→stay places, restaurant blocks→eat places (legacy-unsourced), hotel-coords/pin-fixes/pin-keeps→geo facts+events, entry-rules→country_rules, lists/list_items | `db/scripts/ingest.mjs` → `db/out/content.sqlite` (gitignored) + รายงานจำนวน | #2 | ⏳ |
+| 6 | ingest v0: repo JSON → ไฟล์ SQLite ในเครื่อง (ไม่แตะ Cloudflare) — reviews→stay places, restaurant blocks→eat places (legacy-unsourced), hotel-coords/pin-fixes/pin-keeps→geo facts+events, entry-rules→country_rules, lists/list_items | `db/scripts/ingest.mjs` → `db/out/ta_content.sqlite` (gitignored) + `test-ingest.mjs` (21 กรณี) | #2 | 🟡 2026-12-03 ส่วนแรกเสร็จ: `_internal/places` (น่าน 29 ที่) + รายการจัดอันดับที่มี placeId · ที่เหลือ (โรงแรม, pin-fixes, entry-rules, moves, ชื่อ 7 ภาษา) = HANDOFF §3 ลำดับ 4 |
 | 7 | mock fixture จาก ingest จริง (น่าน) ให้ s6-app — ข้อมูลจริงจาก repo ไม่ใช่ข้อมูลแต่ง | `db/mock/nan/*.json` | #6 | ⏳ |
 | 8 | gate รอบอายุ (hours 90 วัน · status 180 · ราคา 90 · เรือ/ฤดู 30) แบบเดียวกับ check-entry-rules — เตือนก่อน แดงเมื่อสาย 1 ใช้บล็อก place แล้ว | `db/scripts/check-freshness.mjs` | #4 | ⏳ |
 | 9 | Worker API v1 (1a) — โค้ดเป็นโมดูลแยก `db/worker/api-v1.js` ให้ `worker.js` import แค่บรรทัดเดียว (ลดการชนไฟล์ core) | โมดูล + เทส local (`wrangler dev` ไม่ต้อง deploy — ถามห้องควบคุมก่อนรัน) | #6, D1 สร้างแล้ว | ⏳ |
@@ -64,10 +65,10 @@
 - เรื่อง KV อีเมลไม่มี TTL (ข้อ 4) ส่งต่อให้คนที่ถือ `worker.js`
 
 ## 7. คำถามค้าง
-- s1-content: 4 คำถามใน PLACE-SCHEMA §9 (collection ไหน · ฟิลด์ที่ขาด · การ์ด→placeId · ฟิลด์ที่หาได้จริงในน่าน)
-- s6-app: ต้องการอะไรใน `ta_user` (บัญชี, saved, trip sync) เพื่อออกแบบ PDPA ให้ตรงหน้าจอ
+- (ไม่มี — s1 ตอบ 4 คำถามแล้ว · s6 ส่งความต้องการ `ta_user` แล้วใน `STREAM-6-app.md` §4.4)
 
 ## 8. Done log
+- 2026-12-03 — `ingest.mjs` ส่วนแรก: น่าน 29 สถานที่ · 161 ข้อเท็จจริง · 114 แหล่ง · 3 รายการ (การ์ดผูก placeId 29/29) → SQLite 636 KB · confidence มาจากตัวตรวจ ไม่คำนวณซ้ำ · ตัวตรวจเจอ error = ไม่เขียนไฟล์ · ตาราง `place_moves` (0002) · เขียน `STREAM-2-HANDOFF.md` ให้คนทำต่อ
 - 2026-12-03 — ไฟล์สถานที่จริงชุดแรก: คาเฟ่น่าน 9 ร้าน (s1 commit 60f82614) ผ่านตัวตรวจ 0 error · การ์ดใน top10 คาเฟ่น่านมี placeId ครบ 9/9 ทั้ง TH/EN · ทุกหน้าได้ confidence **low** เพราะราคามีแหล่งเดียว (Wongnai) · สถานะ high ทั้ง 9 · แช่แข็งเป็น fixture + snapshot ผลไว้ (`db/scripts/fixtures/real/`, `real-nan-expected.json`) · เทส 65 กรณีผ่าน
 - 2026-12-03 — s1-content ยอมรับ PLACE-SCHEMA v1 · s6-app ส่งความต้องการ API → API-v1 §6 · check-place.mjs + เทส 46 กรณีผ่าน (TTL ของ filters/practical/food/visit = 365 วันชั่วคราว รอ owner กำหนด)
 - 2026-12-03 — เปิดห้อง · ร่าง PLACE-SCHEMA v1, D1 DDL (ทดสอบ SQLite 3.51 ผ่าน), API v1 · ส่ง s1-content และ s6-app แล้ว

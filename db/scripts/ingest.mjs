@@ -1,0 +1,293 @@
+#!/usr/bin/env node
+// ingest.mjs — build the local ta_content SQLite from the repo (Stream 2 · backlog #6).
+//
+//   node db/scripts/ingest.mjs [--province nan ...] [--out db/out/ta_content.sqlite] [--today YYYY-MM-DD]
+//                              [--places-root _internal/places] [--content-root astro/src/content] [--json]
+//
+// What it does, in order:
+//   1. runs db/scripts/check-place.mjs on the chosen province folders. Any error → stop, write nothing
+//      (exit 1). Confidence is NOT computed here: it is taken from the checker's output, so the checker
+//      stays the one place that decides confidence (PLACE-SCHEMA §7).
+//   2. creates a fresh database from db/schema/00*.sql (01xx = ta_user, never mixed in).
+//   3. loads provinces, places, i18n (th/en), ids, contacts, images, sources, facts (+ fact_sources),
+//      hours, search rows, ranked lists (cards with placeId), meta.
+//   4. checks the result: PRAGMA foreign_key_check, every place row has a fact for status.
+//
+// The output (db/out/) is gitignored: it is rebuilt from the repo, never edited by hand. Nothing is sent to
+// Cloudflare — creating D1 and loading it there is a separate, owner-approved step (backlog #10).
+// Needs Node ≥ 22.13 (node:sqlite, built in). Exit 0 = ok · 1 = checker or load error · 2 = bad usage.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
+
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const args = process.argv.slice(2);
+const opts = (f) => args.flatMap((a, i) => (a === f && args[i + 1] ? [args[i + 1]] : []));
+const opt = (f, d) => opts(f)[0] ?? d;
+const JSON_OUT = args.includes('--json');
+const TODAY = opt('--today', new Date().toISOString().slice(0, 10));
+const PLACES_ROOT = path.resolve(ROOT, opt('--places-root', '_internal/places'));
+const CONTENT_ROOT = path.resolve(ROOT, opt('--content-root', 'astro/src/content'));
+const OUT = path.resolve(ROOT, opt('--out', 'db/out/ta_content.sqlite'));
+const LOCALES = ['th', 'en', 'zh', 'ru', 'ko', 'ja', 'hi', 'he', 'ar'];
+if (!/^\d{4}-\d{2}-\d{2}$/.test(TODAY)) { console.error('--today must be YYYY-MM-DD'); process.exit(2); }
+if (!fs.existsSync(PLACES_ROOT)) { console.error(`places root not found: ${PLACES_ROOT}`); process.exit(2); }
+
+let provinces = opts('--province');
+if (!provinces.length) provinces = fs.readdirSync(PLACES_ROOT).filter((d) => fs.statSync(path.join(PLACES_ROOT, d)).isDirectory()).sort();
+for (const p of provinces) if (!fs.existsSync(path.join(PLACES_ROOT, p))) { console.error(`no folder ${path.join(PLACES_ROOT, p)}`); process.exit(2); }
+
+const log = (...a) => { if (!JSON_OUT) console.log(...a); };
+const rel = (p) => path.relative(ROOT, p);
+
+// ── 1. checker gate ─────────────────────────────────────────────────────────────────
+// --no-pages only when the places root is not the repo's own (tests); the real run also checks that
+// every page named in pages.th/en carries the same placeId.
+const checkArgs = [path.join(import.meta.dirname, 'check-place.mjs'), ...provinces.map((p) => path.join(PLACES_ROOT, p)), '--json', '--today', TODAY];
+if (PLACES_ROOT !== path.join(ROOT, '_internal/places')) checkArgs.push('--no-pages');
+let report;
+try { report = JSON.parse(execFileSync(process.execPath, checkArgs, { encoding: 'utf8', maxBuffer: 64 << 20 })); }
+catch (e) {
+  try { report = JSON.parse(e.stdout); } catch { console.error('check-place.mjs did not run:', e.message); process.exit(1); }
+}
+if (report.errors > 0) {
+  console.error(`check-place.mjs found ${report.errors} error(s) — nothing ingested. Fix them first:`);
+  for (const f of report.files) for (const e of f.errors) console.error(`  ${f.file}: [${e.code}] ${e.msg}`);
+  for (const g of report.global) console.error(`  [${g.code}] ${g.msg}`);
+  process.exit(1);
+}
+const computedById = new Map(report.files.map((f) => [f.id, f.computed]));
+
+// ── helpers ─────────────────────────────────────────────────────────────────────────
+const TTL = { status: 180, hours: 90, price: 90, geo: null, filters: 365, practical: 365, food: 730, visit: 730 };  // = check-place.mjs
+const DOW = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, sun: 7 };
+const METHOD = { desk: 'page-sourced', 'owner-reply': 'venue-reply', field: 'field-check', 'user-report': 'user-report' };
+const FILTER_COL = { halal: 'f_halal', vegetarian: 'f_vegetarian', vegan: 'f_vegan', kidFriendly: 'f_kids', accessible: 'f_accessible', petFriendly: 'f_pets' };
+const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
+const without = (o, ...keys) => { const c = { ...o }; for (const k of keys) delete c[k]; return c; };
+const locDir = (type, loc) => (loc === 'th' ? type : `${type}-${loc}`);
+const urlPath = (loc, slug) => (loc === 'th' ? `/${slug}` : `/${loc}/${slug}`);
+function findPage(loc, slug) {
+  for (const t of ['articles', 'reviews', 'roundups']) {
+    const p = path.join(CONTENT_ROOT, locDir(t, loc), slug + '.json');
+    if (fs.existsSync(p)) return { file: p, json: readJson(p) };
+  }
+  return null;
+}
+// next re-check date = the first day one of the sources that still counts today drops out
+// ((postedAt || seenAt) + TTL, the same freshness rule as check-place.mjs). Sources already expired do not
+// count, so they do not set the date; if every source has expired, the date is the last one (in the past).
+function expiresAt(field, srcIds, sourcesById) {
+  const ttl = TTL[field.split('.')[0]];
+  if (ttl == null) return null;
+  const ends = (srcIds || []).map((id) => sourcesById.get(id)).filter((s) => s && s.tier !== 'E')
+    .map((s) => addDays(s.postedAt || s.seenAt, ttl)).sort();
+  if (!ends.length) return null;
+  const live = ends.filter((d) => d > TODAY);
+  return live.length ? live[0] : ends[ends.length - 1];
+}
+
+// ── 2. fresh database ───────────────────────────────────────────────────────────────
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+for (const ext of ['', '-wal', '-shm', '-journal']) fs.rmSync(OUT + ext, { force: true });
+const db = new DatabaseSync(OUT);
+const schemaDir = path.join(ROOT, 'db/schema');
+const ddl = fs.readdirSync(schemaDir).filter((f) => /^00\d\d_.*\.sql$/.test(f)).sort();   // 01xx = ta_user: never here
+for (const f of ddl) db.exec(fs.readFileSync(path.join(schemaDir, f), 'utf8'));
+db.exec('PRAGMA foreign_keys = ON');
+
+const ins = (table, cols) => db.prepare(`INSERT INTO ${table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`);
+const q = {
+  province: ins('provinces', ['slug', 'kind', 'lat', 'lng']),
+  name: ins('i18n_names', ['entity', 'key', 'locale', 'name']),
+  place: ins('places', ['id', 'category', 'subcategory', 'province', 'status', 'lat', 'lng', 'price_level', 'f_halal', 'f_vegetarian', 'f_kids', 'f_accessible', 'f_vegan', 'f_pets', 'confidence', 'source_count', 'verified_at', 'hero_img', 'content_ref', 'schema_ver', 'updated_at']),
+  i18n: ins('place_i18n', ['place_id', 'locale', 'name', 'address', 'district', 'zone', 'summary', 'url_path']),
+  ext: ins('place_external_ids', ['place_id', 'system', 'ext_id']),
+  contact: ins('place_contacts', ['place_id', 'phone', 'website', 'facebook', 'instagram', 'line']),
+  image: ins('place_images', ['place_id', 'pos', 'src', 'alt', 'credit', 'credit_href', 'license']),
+  source: ins('sources', ['id', 'type', 'tier', 'publisher', 'url', 'seen_at', 'posted_at', 'quote']),
+  fact: db.prepare('INSERT INTO facts (place_id, field, value, method, confidence, verified_at, expires_at) VALUES (?,?,?,?,?,?,?) RETURNING id'),
+  factSrc: ins('fact_sources', ['fact_id', 'source_id']),
+  hours: db.prepare('INSERT OR IGNORE INTO hours (place_id, dow, open_min, close_min) VALUES (?,?,?,?)'),
+  search: ins('place_search', ['place_id', 'locale', 'name', 'address', 'summary']),
+  list: ins('lists', ['id', 'province', 'kind', 'updated_at']),
+  listI18n: ins('list_i18n', ['list_id', 'locale', 'title', 'url_path']),
+  listItem: ins('list_items', ['list_id', 'rank', 'place_id', 'card_name']),
+  meta: ins('meta', ['k', 'v']),
+};
+
+// category labels (small, fixed; the app shows these as filter chips)
+const CAT_NAMES = { eat: ['ร้านอาหาร', 'Restaurants'], cafe: ['คาเฟ่', 'Cafés'], see: ['ที่เที่ยว', 'Things to see'], shop: ['ช้อปปิ้ง', 'Shopping'], stay: ['ที่พัก', 'Places to stay'], kids: ['เที่ยวกับเด็ก', 'With kids'] };
+
+const stats = { provinces: 0, places: 0, facts: 0, sources: 0, hours: 0, lists: 0, listItems: 0, listItemsLinked: 0, search: 0 };
+const warnings = [];
+const provinceCoords = readJson(path.join(ROOT, '_internal/province-coords.json')) || {};
+
+db.exec('BEGIN');
+try {
+  for (const [k, [th, en]] of Object.entries(CAT_NAMES)) { q.name.run('category', k, 'th', th); q.name.run('category', k, 'en', en); }
+
+  // ── 3a. provinces (town centre is for distance only — never copied onto a place) ──
+  for (const p of provinces) {
+    const c = provinceCoords[p];
+    q.province.run(p, 'province', c?.lat ?? null, c?.lng ?? null);
+    stats.provinces++;
+  }
+
+  // ── 3b. places ──
+  const placeIds = new Set();
+  for (const prov of provinces) {
+    const dir = path.join(PLACES_ROOT, prov);
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
+      const p = readJson(path.join(dir, f));
+      const comp = computedById.get(p.id);
+      if (!comp) throw new Error(`${f}: checker returned no computed confidence`);
+      const fc = comp.fieldConfidence || {}, fv = comp.fieldVerifiedAt || {};
+      const sourcesById = new Map((p.sources || []).map((s) => [s.id, s]));
+      const publishers = new Set((p.sources || []).filter((s) => s.tier !== 'E').map((s) => s.publisher));
+
+      // pages: TH page gives summary + hero image for both locales' cards
+      const pages = {};
+      for (const loc of ['th', 'en']) if (p.pages?.[loc]) pages[loc] = findPage(loc, p.pages[loc]);
+      const thPage = pages.th?.json;
+      const geoOk = p.geo && ['poi', 'site'].includes(p.geo.precision);   // checker already enforces; belt and braces
+      const fval = (k) => p.filters?.[k]?.v || 'unknown';
+
+      q.place.run(p.id, p.category, p.subcategory ?? null, prov, p.status?.v || 'unknown',
+        geoOk ? p.geo.lat : null, geoOk ? p.geo.lng : null, p.price?.level ?? null,
+        fval('halal'), fval('vegetarian'), fval('kidFriendly'), fval('accessible'), fval('vegan'), fval('petFriendly'),
+        comp.confidence, publishers.size, p.verifiedAt ?? null, thPage?.heroImg ?? null,
+        rel(path.join(dir, f)), p.schema, p.verifiedAt || TODAY);
+      placeIds.add(p.id);
+      stats.places++;
+
+      for (const loc of ['th', 'en']) {
+        const name = p.name?.[loc];
+        if (!name) continue;
+        const page = pages[loc]?.json;
+        const summary = page?.metaDesc ?? null;
+        q.i18n.run(p.id, loc, name, p.address?.[loc] ?? null, p.district?.[loc] ?? null, p.zone?.[loc] ?? null, summary,
+          pages[loc] ? urlPath(loc, p.pages[loc]) : null);
+        q.search.run(p.id, loc, [name, loc === 'th' ? p.name?.local : null].filter(Boolean).join(' · '), p.address?.[loc] ?? '', summary ?? '');
+        stats.search++;
+      }
+
+      const ext = { ...(p.externalIds || {}) };
+      if (p.bookable?.agodaHid) ext.agoda_hid = p.bookable.agodaHid;
+      const SYS = { googlePlaceId: 'google_place_id' };
+      for (const [k, v] of Object.entries(ext)) if (v != null && v !== '') q.ext.run(p.id, SYS[k] || k, String(v));
+
+      if (isObj(p.contact) && Object.values(p.contact).some(Boolean)) {
+        const c = p.contact;
+        q.contact.run(p.id, c.phone ?? null, c.website ?? null, c.facebook ?? null, c.instagram ?? null, c.line ?? null);
+      }
+      let pos = 0;
+      if (thPage?.heroImg) q.image.run(p.id, pos++, thPage.heroImg, thPage.h1 ?? null, thPage.heroCredit ?? null, thPage.heroCreditHref ?? null, null);
+      for (const m of p.media || []) {
+        if (!m?.src || m.src === thPage?.heroImg) continue;
+        q.image.run(p.id, pos++, m.src, m.alt ?? null, m.credit ?? null, m.creditHref ?? null, m.license ?? null);
+      }
+
+      for (const s of p.sources || []) {
+        q.source.run(`${p.id}#${s.id}`, s.type, s.tier, s.publisher, s.url ?? null, s.seenAt, s.postedAt ?? null, s.quote ?? null);
+        stats.sources++;
+      }
+
+      // facts: one row per field that has a value (a block whose only content is v:'unknown' and no src is skipped)
+      const facts = [];
+      for (const k of ['status', 'geo', 'hours', 'price', 'food', 'visit']) if (isObj(p[k])) facts.push([k, p[k]]);
+      for (const grp of ['filters', 'practical']) for (const [k, v] of Object.entries(p[grp] || {})) {
+        if (isObj(v) && (v.v !== 'unknown' || v.src?.length)) facts.push([`${grp}.${k}`, v]);
+      }
+      const method = METHOD[p.method] || 'page-sourced';
+      for (const [field, block] of facts) {
+        const src = block.src || [];
+        const { id } = q.fact.get(p.id, field, JSON.stringify(without(block, 'src')), src.length ? method : 'legacy-unsourced',
+          fc[field] || 'unknown', fv[field] ?? null, expiresAt(field, src, sourcesById));
+        for (const s of new Set(src)) q.factSrc.run(id, `${p.id}#${s}`);
+        stats.facts++;
+      }
+
+      for (const row of p.hours?.weekly || []) {
+        for (const d of row.d) { q.hours.run(p.id, DOW[d], toMin(row.open), toMin(row.close)); stats.hours++; }
+      }
+    }
+  }
+
+  // ── 3c. ranked lists: TH articles/roundups whose blocks carry placeId + rank ──
+  const KIND = [[/cafes?/, 'cafes'], [/restaurants?/, 'restaurants'], [/attractions?|things-to-do/, 'attractions'], [/kids|family/, 'kids'], [/activit/, 'activities'], [/hotels?/, 'hotels-popular']];
+  for (const type of ['articles', 'roundups']) {
+    const dir = path.join(CONTENT_ROOT, type);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+      const raw = fs.readFileSync(path.join(dir, f), 'utf8');
+      if (!raw.includes('"placeId"')) continue;
+      const j = JSON.parse(raw);
+      const cards = (j.blocks || []).filter((b) => isObj(b) && b.rank != null && b.name);
+      const linked = cards.filter((b) => b.placeId);
+      if (!linked.length) continue;
+      // the list belongs to the province of its linked places; skip lists outside this ingest
+      const provs = new Set(linked.map((b) => b.placeId.split('-')[0]));
+      const prov = [...provs].find((x) => provinces.includes(x));
+      if (!prov) continue;
+      const slug = f.replace(/\.json$/, '');
+      const kind = (KIND.find(([re]) => re.test(slug)) || [null, 'other'])[1];
+      q.list.run(slug, prov, kind, j.modifiedDate || j.publishedDate || null);
+      stats.lists++;
+      for (const loc of LOCALES) {
+        const tj = loc === 'th' ? j : readJson(path.join(CONTENT_ROOT, locDir(type, loc), f));
+        if (tj?.h1 || tj?.title) q.listI18n.run(slug, loc, tj.h1 || tj.title, urlPath(loc, slug));
+      }
+      const seen = new Set();
+      for (const b of cards) {
+        const rank = Number(b.rank);
+        if (seen.has(rank)) { warnings.push(`${slug}: rank ${rank} appears twice — second card skipped`); continue; }
+        seen.add(rank);
+        let pid = b.placeId || null;
+        if (pid && !placeIds.has(pid)) { warnings.push(`${slug} rank ${rank}: placeId ${pid} has no place file in this ingest → stored as unlinked`); pid = null; }
+        q.listItem.run(slug, rank, pid, String(b.name));
+        stats.listItems++; if (pid) stats.listItemsLinked++;
+      }
+    }
+  }
+
+  // ── 3d. meta ──
+  let sha = 'unknown';
+  try { sha = execFileSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
+  const dataVersion = `${TODAY}+${sha}`;
+  for (const [k, v] of Object.entries({ data_version: dataVersion, ingested_at: new Date().toISOString(), git_sha: sha, today: TODAY, provinces: JSON.stringify(provinces), schema_files: JSON.stringify(ddl) })) q.meta.run(k, v);
+  stats.dataVersion = dataVersion;
+  db.exec('COMMIT');
+} catch (e) {
+  db.exec('ROLLBACK');
+  db.close();
+  for (const ext of ['', '-wal', '-shm', '-journal']) fs.rmSync(OUT + ext, { force: true });
+  console.error('ingest failed, nothing written:', e.message);
+  process.exit(1);
+}
+
+// ── 4. self-check ───────────────────────────────────────────────────────────────────
+const problems = [];
+const fk = db.prepare('PRAGMA foreign_key_check').all();
+if (fk.length) problems.push(`foreign_key_check: ${fk.length} broken reference(s) ${JSON.stringify(fk.slice(0, 3))}`);
+const noStatus = db.prepare("SELECT id FROM places WHERE id NOT IN (SELECT place_id FROM facts WHERE field='status')").all();
+if (noStatus.length) problems.push(`places without a status fact: ${noStatus.map((r) => r.id).join(', ')}`);
+const sourcedNoLink = db.prepare("SELECT place_id, field FROM facts WHERE method <> 'legacy-unsourced' AND id NOT IN (SELECT fact_id FROM fact_sources)").all();
+if (sourcedNoLink.length) problems.push(`facts marked sourced but with no source rows: ${sourcedNoLink.length}`);
+db.exec('PRAGMA optimize');
+db.close();
+
+const bytes = fs.statSync(OUT).size;
+if (JSON_OUT) console.log(JSON.stringify({ out: rel(OUT), bytes, stats, warnings, problems }, null, 2));
+else {
+  log(`ingest → ${rel(OUT)} (${(bytes / 1024).toFixed(0)} KB) · data version ${stats.dataVersion}`);
+  log(`  provinces ${stats.provinces} · places ${stats.places} · facts ${stats.facts} · sources ${stats.sources} · hours rows ${stats.hours} · search rows ${stats.search}`);
+  log(`  lists ${stats.lists} · cards ${stats.listItems} (${stats.listItemsLinked} linked to a place)`);
+  for (const w of warnings) log(`  ⚠ ${w}`);
+  for (const p of problems) log(`  ✖ ${p}`);
+}
+process.exit(problems.length ? 1 : 0);
