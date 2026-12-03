@@ -14,7 +14,7 @@
 |---|---|---|---|---|
 | 1 | PLACE-SCHEMA v1 — ตกลงกับสาย 1 ก่อนนำร่องน่าน | `_internal/streams/PLACE-SCHEMA-v1.md` (sidecar `_internal/places/<prov>/<id>.json`) | — | ✅ v1 รวมข้อเสนอสาย 1 แล้ว (รอ s1 รับทราบ) |
 | 2 | D1 DDL ร่าง (content DB) | `db/schema/0001_init.sql` (ทดสอบกับ SQLite 3.51 ในเครื่องแล้ว) | — | ✅ ร่าง |
-| 3 | API v1 สัญญา + shapes ให้แอปทำ mock | `db/API-v1.md` | s6-app ตอบ | 🟡 ส่งแล้ว |
+| 3 | API v1 สัญญา + shapes ให้แอปทำ mock | `db/API-v1.md` | — | ✅ s6-app ยืนยันว่าครอบคลุมครบ (รวม §6 · c19d9609) |
 | 4 | `check-place.mjs` — ตัวตรวจบล็อก `place` + คำนวณ confidence แบบ deterministic · พิสูจน์ว่าแดงด้วยตัวอย่างผิด | `db/scripts/check-place.mjs` + `test-check-place.mjs` (46 cases: 36 must-fail + confidence arithmetic) | #1 | ✅ 2026-12-03 · ยังไม่อยู่ใน build gate (ต้องให้ห้องควบคุมใส่ใน build-test.sh เมื่อมีไฟล์จริง) |
 | 5 | zod schema ของ `place` (optional) เพิ่มใน `astro/src/lib/schemas.mjs` | patch + claim | #1, ห้องควบคุม | ⏳ |
 | 6 | ingest v0: repo JSON → ไฟล์ SQLite ในเครื่อง (ไม่แตะ Cloudflare) — reviews→stay places, restaurant blocks→eat places (legacy-unsourced), hotel-coords/pin-fixes/pin-keeps→geo facts+events, entry-rules→country_rules, lists/list_items | `db/scripts/ingest.mjs` → `db/out/content.sqlite` (gitignored) + รายงานจำนวน | #2 | ⏳ |
