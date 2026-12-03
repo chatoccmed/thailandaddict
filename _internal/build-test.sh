@@ -49,6 +49,8 @@
 #  11  check-coords — a wrong or invented map pin would ship
 #  12  check-map-attribution — OSM tiles without the ODbL credit
 #  13  check-home-copy — a homepage copy table lost a key or a {p}/%n placeholder
+#  16  check-ranking-independence — a ranking can see commission (STREAM-7 §7)
+#  17  check-affiliate-placeholders — a new __TOKEN__ affiliate link that earns nothing
 #   other = the astro build itself failed
 #   NOTE on 5: the blueprint assigns exit 5 to check-touch-targets and this
 #   script has used 5 for a lock timeout since it was written. Both are kept —
@@ -62,7 +64,8 @@
 #   TA_BUILD_LOCK_WAIT  seconds to wait for the lock (default 1800; 0 = fail now)
 #   TA_BUILD_LOCK_STALE seconds before a held lock is presumed abandoned (default 3600)
 #   TA_SKIP_GATES       comma-separated gate names to skip for one run
-#                       (i18n,rtl,snapshots,filecount,touch). Use it to unblock a
+#                       (i18n,homecopy,twins,rtl,snapshots,coords,mapattr,ranking,
+#                       placeholders,filecount,touch). Use it to unblock a
 #                       specific known-red gate, never as a habit — say which and
 #                       why in the commit message.
 #   TA_QA_CHROME        path to chrome/msedge for the touch-target gate
@@ -236,6 +239,10 @@ run_gate coords 11 "coordinate guard — no invented, swapped or road-centre map
   node _internal/qa/check-coords.mjs
 run_gate mapattr 12 "map attribution — ODbL requires the word 'contributors'" -- \
   node _internal/qa/check-map-attribution.mjs
+run_gate ranking 16 "ranking independence — rankings never see commission (STREAM-7 §7)" -- \
+  node _internal/qa/check-ranking-independence.mjs
+run_gate placeholders 17 "affiliate placeholders — no new __TOKEN__ links that earn nothing" -- \
+  node _internal/qa/check-affiliate-placeholders.mjs
 
 echo "=== astro build ==="
 # Site grew past ~3000 pages → Node's default ~2GB heap OOMs mid-build (exit 134,
