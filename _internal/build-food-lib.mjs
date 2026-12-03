@@ -15,7 +15,7 @@ fs.mkdirSync(OUTDIR, { recursive: true });
 
 // key → { search term(s), Thai+EN match keywords }
 const DISHES = [
-  { key:'khao-soi',        search:'Khao soi',                 kw:['ข้าวซอย','khao soi'] },
+  // { key:'khao-soi', search:'Khao soi' } REMOVED 2026-12-03 — that search returns a PIT VIPER (Khao Soi Dao Wildlife Sanctuary). Look at every image before adding.
   { key:'northern-thai',   search:'Sai ua',                   kw:['อาหารเหนือ','ไส้อั่ว','ลาบ','แกงฮังเล','northern thai','lanna','sai ua'] },
   { key:'dim-sum',         search:'Dim sum',                  kw:['ติ่มซำ','dim sum','ขนมจีบ','ฮะเก๋า'] },
   { key:'noodle',          search:'Kuaitiao noodle Thai',     kw:['ก๋วยเตี๋ยว','บะหมี่','เส้น','noodle','kuaitiao'] },

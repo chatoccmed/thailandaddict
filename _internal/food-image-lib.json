@@ -1,20 +1,8 @@
 {
   "note": "Reusable CC-licensed Thai-food image library. Match a restaurant foodType/cuisine against `keywords`; use `img`+`credit`+`creditHref` as a representative photo when no real IG/FB embed exists.",
   "generated": "2026-06-21",
-  "count": 19,
+  "count": 18,
   "images": [
-    {
-      "key": "khao-soi",
-      "img": "/images/food/_lib/khao-soi.jpg",
-      "credit": "ภาพประกอบ: ข้าวซอย · Rushen / Wikimedia (CC BY-SA 2.0)",
-      "creditHref": "https://commons.wikimedia.org/wiki/File%3ATrimeresurus_vogeli%2C_Vogel's_pit_viper_-_Khao_Soi_Dao_Wildlife_Sanctuary_(46361404605).jpg",
-      "license": "CC BY-SA 2.0",
-      "author": "Rushen",
-      "keywords": [
-        "ข้าวซอย",
-        "khao soi"
-      ]
-    },
     {
       "key": "northern-thai",
       "img": "/images/food/_lib/northern-thai.jpg",
@@ -263,6 +251,13 @@
         "dessert",
         "ขนมไทย"
       ]
+    }
+  ],
+  "removed": [
+    {
+      "key": "khao-soi",
+      "date": "2026-12-03",
+      "why": "Wikimedia search \"Khao soi\" returned a pit viper photo from Khao Soi Dao Wildlife Sanctuary; it was live as the khao-soi fallback on 4 restaurant pages (+MHS hero). Do not re-add without looking at the image."
     }
   ]
 }
