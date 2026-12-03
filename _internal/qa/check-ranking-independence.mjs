@@ -9,6 +9,10 @@
 //   FAIL 2  a sponsor/paid flag INSIDE a ranked list (roundup entries[], article ranking items[])
 //           — sponsored slots must live outside the ranking (§7.5)
 //   FAIL 3  ordering code (.sort( … ) / ORDER BY …) that mentions commission/payout/partner rate
+//   FAIL 4  a ranking table in db/schema (places, facts, lists, list_items) that points at the booking
+//           tables: a column named offer_id / partner_id, or REFERENCES offers|partners|offer_i18n,
+//           in CREATE TABLE or ALTER TABLE … ADD COLUMN. Offers point at their targets, never the other
+//           way (OFFERS-SPEC-DRAFT R2 · agreed by Stream 2 in db/API-v1.md §6.13 answer 4)
 //   INFO    ranked items that have NO booking link at all — proof that a place can rank without one
 //
 // Usage:  node _internal/qa/check-ranking-independence.mjs [--verbose]
@@ -36,12 +40,14 @@ if (process.argv.includes('--selftest')) {
     'astro/src/content/roundups/top3.json': roundup({}),
     'astro/src/content/articles/prose.json': JSON.stringify({ body: 'The Commonwealth War Graves Commission keeps the cemetery.' }),
     'db/schema/001.sql': 'CREATE TABLE place (\n  id TEXT,\n  name TEXT -- commission is never stored here\n);',
+    'db/schema/003.sql': 'CREATE TABLE partners (id TEXT PRIMARY KEY);\nCREATE TABLE offers (\n  id TEXT PRIMARY KEY,\n  partner_id TEXT NOT NULL REFERENCES partners(id),\n  target_id TEXT NOT NULL\n);\nCREATE TABLE list_items (list_id TEXT, place_id TEXT, rank INTEGER, PRIMARY KEY (list_id, rank));',
     'astro/src/lib/sort.ts': 'export const byRank = (a, b) => a.rank - b.rank; list.sort(byRank);',
   });
   mk(bad, {
     'astro/src/content/roundups/top3.json': roundup({ sponsored: true }),
     'astro/src/data/offers.json': JSON.stringify({ offers: [{ id: 'x', commissionRate: 0.08 }] }),
     'db/schema/001.sql': 'CREATE TABLE offer (\n  id TEXT,\n  payout_rate REAL\n);',
+    'db/schema/003.sql': 'CREATE TABLE IF NOT EXISTS list_items (\n  list_id TEXT,\n  rank INTEGER,\n  offer_id TEXT,\n  PRIMARY KEY (list_id, rank)\n);\nALTER TABLE places ADD COLUMN best_deal TEXT REFERENCES partners(id);',
     'astro/src/lib/sort.ts': 'list.sort((a, b) =>\n  b.commission - a.commission);',
   });
   const run = (root) => spawnSync(process.execPath, [self], { env: { ...process.env, TA_RI_ROOT: root }, encoding: 'utf8' });
@@ -55,12 +61,15 @@ if (process.argv.includes('--selftest')) {
     ['catches commission field in data', /\[money-field\].*commissionRate/.test(out)],
     ['catches commission column in DB schema', /\[money-column\].*payout_rate/.test(out)],
     ['catches ordering by commission (multi-line sort)', /\[money-in-order\].*sort\.ts:1/.test(out)],
+    ['catches offer_id column in a ranking table', /\[ranking-sees-offers\].*list_items: offer_id/.test(out)],
+    ['catches ALTER … REFERENCES partners on places', /\[ranking-sees-offers\].*ALTER places/.test(out)],
+    ['offers.partner_id + a clean list_items are not flagged', !/ranking-sees-offers/.test(g.stdout + g.stderr)],
   ];
   fs.rmSync(tmp, { recursive: true, force: true });
   let ok = true;
   for (const [name, pass] of checks) { console.log(`  ${pass ? '✓' : '✗'} ${name}`); ok &&= pass; }
   if (!ok) { console.error('\n✗ selftest FAILED — the gate cannot be trusted. Output of the bad run:\n' + out); process.exit(1); }
-  console.log('✓ selftest passed — the gate goes red on all three failure kinds and stays green on clean data');
+  console.log('✓ selftest passed — the gate goes red on all four failure kinds and stays green on clean data');
   process.exit(0);
 }
 
@@ -74,6 +83,9 @@ const MONEY_KEY = /^(commission(_?rate)?|commissions|payout(_?rate)?|rev_?share|
 const PAID_KEY = /^(sponsor|sponsored|is_?sponsored|sponsored_?by|paid|paid_?placement|promoted|is_?promoted|advert|advertorial|boost|boosted)$/i;
 // Words that must not drive an ordering decision.
 const MONEY_WORD = /commission|payout|rev_?share|revenue_?share|\bepc\b|\bcpa\b|affiliate_?rate|partner_?rate|kickback|take_?rate/i;
+
+// Tables that decide or hold a ranking. They may not reference offers/partners (FAIL 4).
+const RANKING_TABLES = new Set(['places', 'facts', 'lists', 'list_items']);
 
 const BOOKING_KEYS = ['agodaUrl', 'bookingUrl', 'tripUrl', 'klookUrl', 'bookHref', 'bookingHref', 'ctaHref', 'stayHref'];
 
@@ -121,6 +133,7 @@ const dataDirs = [
   path.join(ROOT, 'astro/src/content'),
   path.join(ROOT, 'astro/src/data'),
   path.join(ROOT, '_internal/places'),
+  path.join(ROOT, 'db/seed'),            // partners.json (Stream 7) · legs/constraints/terminals (Stream 4)
 ];
 for (const d of dataDirs) {
   for (const f of walkFiles(d, ['.json'])) {
@@ -144,6 +157,27 @@ for (const f of walkFiles(path.join(ROOT, 'db/schema'), ['.sql'])) {
   const sql = fs.readFileSync(f, 'utf8').replace(/--.*$/gm, '');
   for (const m of sql.matchAll(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s+(TEXT|INTEGER|REAL|NUMERIC|BLOB)\b/gim)) {
     if (MONEY_KEY.test(m[1])) fails.push(`[money-column] ${rel(f)} → ${m[1]}`);
+  }
+  // FAIL 4: a ranking table must not reference the booking tables
+  const pointsAtOffers = (def) => /^\s*(offer_id|partner_id)\b/i.test(def) || /\bREFERENCES\s+(offers|partners|offer_i18n)\b/i.test(def);
+  const flat = (s) => s.trim().replace(/\s+/g, ' ').slice(0, 90);
+  for (const m of sql.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*\(/gi)) {
+    if (!RANKING_TABLES.has(m[1].toLowerCase())) continue;
+    // body = up to the matching ")", split on top-level commas → one column / constraint per piece
+    let depth = 1, i = m.index + m[0].length;
+    const start = i;
+    for (; i < sql.length && depth; i++) { if (sql[i] === '(') depth++; else if (sql[i] === ')') depth--; }
+    const defs = [];
+    let d = 0, cur = '';
+    for (const ch of sql.slice(start, i - 1)) {
+      if (ch === '(') d++; else if (ch === ')') d--;
+      if (ch === ',' && d === 0) { defs.push(cur); cur = ''; } else cur += ch;
+    }
+    defs.push(cur);
+    for (const def of defs) if (pointsAtOffers(def)) fails.push(`[ranking-sees-offers] ${rel(f)} → ${m[1]}: ${flat(def)}`);
+  }
+  for (const m of sql.matchAll(/ALTER\s+TABLE\s+([A-Za-z_][A-Za-z0-9_]*)\s+ADD\s+(?:COLUMN\s+)?([^;]+);/gi)) {
+    if (RANKING_TABLES.has(m[1].toLowerCase()) && pointsAtOffers(m[2])) fails.push(`[ranking-sees-offers] ${rel(f)} → ALTER ${m[1]}: ${flat(m[2])}`);
   }
 }
 
@@ -174,4 +208,4 @@ if (fails.length) {
   if (fails.length > 80) console.error(`  … and ${fails.length - 80} more`);
   process.exit(16);
 }
-console.log('✓ PASS — no commission fields, no paid flags inside rankings, no ordering by money');
+console.log('✓ PASS — no commission fields, no paid flags inside rankings, no ordering by money, no ranking table pointing at offers');

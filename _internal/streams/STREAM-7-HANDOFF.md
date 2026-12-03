@@ -34,6 +34,7 @@ node _internal/qa/check-ranking-independence.mjs --selftest && node _internal/qa
 | 2026-12-03 | backlog #6: เขียน `_internal/revenue/PARTNER-DISPLAY-RULES.md` · เจอช่องว่าง: footer disclosure ไม่มีชื่อ Klook ทั้งที่ใช้อยู่ ~45,000 ลิงก์ | (commit นี้) |
 | 2026-12-03 | เขียนไฟล์นี้ (ส่งต่องาน) | `1e5b9917` |
 | 2026-12-03 รอบ 3 (Claude บัญชีใหม่) | `check-ranking-independence.mjs` ย้าย **exit 14 → 16** (14 ถูกด่าน twins ใช้ไปแล้ว · 15 = check-batch-quality ของสาย 9) + `--selftest` · gate ใหม่ `check-affiliate-placeholders.mjs` (**exit 17** · baseline `_internal/revenue/placeholder-baseline.json` = 12Go 16 หน้า · Airalo 1 · SafetyWing 1 · คำแปลของหน้าเดิมผ่าน · GYG ยกเว้น) · ทั้งสองตัวพิสูจน์แล้วว่าแดงได้ (สำเนาที่จงใจทำพังทำให้ selftest แดง) | `38b52f16` |
+| 2026-12-03 รอบ 4 | สาย 2 รับสเปก offers (`becc2b7c`: `db/schema/0003_offers.sql` + `db/API-v1.md` §6.13) · ranking gate **FAIL 4** (ตารางจัดอันดับห้ามชี้ไป offers/partners) + สแกน `db/seed/` · เขียน **`db/seed/partners.json`** (ของสาย 7 ตาม §6.13 — แก้ `status` เป็น live ได้เมื่อ owner สมัครแล้วเท่านั้น · `terms_checked_at` ใส่เมื่ออ่านข้อตกลงเต็มครบ §3.1 · `app_use` ใส่เมื่อเจอคำตอบชัดเรื่องแอป) · สาย 9 ตรวจ gate แล้ว รอห้องควบคุม OK ก่อนต่อ build-test (สาย 9 ขอ**อย่าต่อเอง**) | (commit นี้) |
 | 2026-12-03 รอบ 3 | ส่งข้อเสนอให้สาย 9 ต่อทั้งสอง gate เข้า `build-test.sh` (บรรทัด `run_gate` พร้อมใช้ อยู่ใน §3.1 ข้อ 1) · `LAWYER-BRIEF.md` จดหมายถึงทนายพร้อมส่ง (ชุดเดียวกับ `STREAM-8-lawyer-questions.md`) · `OFFERS-SPEC-DRAFT.md` ข้อเสนอสเปกถึงสาย 2 · เจอ: ปุ่ม Klook ในแถวประกันของ `trip.html` ใช้อยู่ตั้งแต่ 2026-06-23 → ถาม owner (STREAM-7 §10 ข้อ 3a) | (commit นี้) |
 
 **สิ่งที่ยังไม่ได้ทำโดยตั้งใจ:** ไม่สมัครโปรแกรมใด · ไม่เปิดบัญชี · ไม่ยอมรับเงื่อนไข · ไม่ส่งข้อความหาใคร · ไม่แก้ `affiliate.ts` / `worker.js` / `trip.html` / layout / `gen-*.mjs` · ไม่ build / deploy / push
@@ -89,7 +90,7 @@ node _internal/qa/check-ranking-independence.mjs --selftest && node _internal/qa
 ## 3. แผนการทำงานต่อ (เรียงลำดับ)
 
 ### 3.1 ทำได้เลย ไม่ต้องรอ owner
-1. **รอสาย 9 ต่อ 2 gate เข้า `build-test.sh`** (ส่งข้อเสนอแล้ว 2026-12-03 รอบ 3 · ยังไม่ตอบ ณ ตอนเขียน) — ถ้าสาย 9 ให้เราทำเอง: ลงชื่อ `build-test.sh` ใน claims ก่อน แล้วใส่ก่อน `astro build` ข้าง coords/mapattr:
+1. **รอสาย 9 ต่อ 2 gate เข้า `build-test.sh`** — สาย 9 ตรวจแล้วผ่าน (exit 16/17 ไม่ชน) และรอห้องควบคุม OK · **สาย 9 ขอให้สาย 7 อย่าต่อเอง** · ถ้าภายหลังสาย 9 ให้เราทำเอง: ลงชื่อ `build-test.sh` ใน claims ก่อน แล้วใส่ก่อน `astro build` ข้าง coords/mapattr:
    ```bash
    run_gate ranking 16 "ranking independence — rankings never see commission (STREAM-7 §7)" -- \
      node _internal/qa/check-ranking-independence.mjs
@@ -100,7 +101,7 @@ node _internal/qa/check-ranking-independence.mjs --selftest && node _internal/qa
 2. ✅ **gate กัน placeholder ใหม่** — เสร็จรอบ 3 (`check-affiliate-placeholders.mjs`) · เมื่อ owner สมัครแล้วและ placeholder หายจากเนื้อหา: **ลบ token นั้นออกจาก `placeholder-baseline.json`** (gate จะพิมพ์บอก) ห้ามเพิ่มหน้าใน baseline เพื่อให้เขียว
 3. **แก้ disclosure ให้มี Klook** (backlog #7) — ต้อง claim `astro/src/layouts/*` (ไฟล์แกน) + สาย 3 แปล 9 ภาษา + ห้องควบคุม build · ดู `ftAff` ใน `ReviewLayout.astro` (และค้นใน `RoundupLayout`/`ArticleLayout`/`gen-hubs.mjs` ด้วย)
 4. ✅ **จดหมายทนาย** `_internal/revenue/LAWYER-BRIEF.md` — owner เติม `[…]` ในสำเนาที่ส่ง (ไม่ใช่ในไฟล์) และส่งเอง · คำตอบ → `LEGAL-ANSWERS.md`
-5. 🟡 **สเปก `offers`** `_internal/revenue/OFFERS-SPEC-DRAFT.md` — ร่างแล้ว · รอสาย 2 ตอบคำถาม §6 ของไฟล์นั้น · ถ้าสาย 2 ตอบ "ใช่" ข้อ 4 → เพิ่มใน ranking gate: ตาราง `lists`/`list_items`/`places`/`facts` ห้ามมีคอลัมน์ `offer_id`/`partner_id`
+5. ✅ **สเปก `offers`** — สาย 2 รับแล้ว (DDL `0003_offers.sql`) · ranking gate ข้อ 4 เพิ่มแล้ว · seed `db/seed/partners.json` เขียนแล้ว · เหลือรอสาย 2 ตอบข้อเสนอ "ถือ offer ที่ product_kind=insurance ทุกเจ้า" (Klook มีประกัน — ดู `_notes._insurance_through_klook` ใน seed)
 6. **ปุ่ม Klook ในแถวประกันของ `trip.html`** — รอ owner ตัดสิน (STREAM-7 §10 ข้อ 3a) · ถ้าให้ปิด: ไฟล์เป็นของสาย 4 → แจ้งสาย 4/ห้องควบคุม ไม่แก้เอง
 
 ### 3.2 รอ owner (STREAM-7 §10) — แล้วค่อยทำต่อ

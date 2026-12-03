@@ -1,0 +1,39 @@
+{
+  "_what": "Seed rows for ta_content.partners (db/schema/0003_offers.sql). Owner of this file: Stream 7 (db/API-v1.md §6.13). Each row in `partners` has exactly the table's columns; `_notes` is for people and is not ingested.",
+  "_rules": [
+    "Facts about the programme only. Never a commission, payout or rate field: check-ranking-independence.mjs scans this folder and fails (exit 16).",
+    "status: live = links earn today · pending = owner has not signed up · held = blocked by a rule (insurance waits for the lawyer, STREAM-7 §5 C) · ended = programme closed.",
+    "app_use stays 'unknown' until someone reads that programme's full agreement and finds an explicit answer on mobile-app use (STREAM-7 §3.1 item 1). The API gives an offer to the app only when 'allowed'. The website is not affected.",
+    "terms_checked_at = the date the FULL agreement was read against all 11 items of STREAM-7 §3.1, not the date a rates page was looked at. Null for every row on 2026-12-03: nobody has done that read yet.",
+    "Changing status to live needs the owner's sign-up first. Claude never signs up, accepts terms or logs in to a partner dashboard."
+  ],
+  "_checkedAt": "2026-12-03",
+  "partners": [
+    { "id": "agoda", "name": "Agoda", "kind": "stay", "link_mode": "stamp", "status": "live", "app_use": "unknown", "terms_url": null, "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "booking", "name": "Booking.com", "kind": "stay", "link_mode": "go_route", "status": "live", "app_use": "unknown", "terms_url": null, "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "trip", "name": "Trip.com", "kind": "stay", "link_mode": "stamp", "status": "live", "app_use": "unknown", "terms_url": null, "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "klook", "name": "Klook", "kind": "activity", "link_mode": "stamp", "status": "live", "app_use": "unknown", "terms_url": null, "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "12go", "name": "12Go", "kind": "transport", "link_mode": "none", "status": "pending", "app_use": "unknown", "terms_url": "https://agent.12go.asia/agreement", "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "airalo", "name": "Airalo", "kind": "esim", "link_mode": "none", "status": "pending", "app_use": "unknown", "terms_url": "https://partners.airalo.com/solutions/affiliates", "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "discovercars", "name": "DiscoverCars", "kind": "car", "link_mode": "none", "status": "pending", "app_use": "unknown", "terms_url": "https://www.discovercars.com/affiliate-conditions", "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "drivehub", "name": "Drivehub", "kind": "car", "link_mode": "none", "status": "pending", "app_use": "unknown", "terms_url": null, "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "kiwitaxi", "name": "Kiwitaxi", "kind": "transfer", "link_mode": "none", "status": "pending", "app_use": "unknown", "terms_url": "https://kiwitaxi.com/en/docs/affiliate_programme_offer/", "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "safetywing", "name": "SafetyWing", "kind": "insurance", "link_mode": "none", "status": "held", "app_use": "unknown", "terms_url": "https://safetywing.com/terms-and-conditions", "terms_checked_at": null, "disclosure_key": "aff.generic" },
+    { "id": "ekta", "name": "EKTA", "kind": "insurance", "link_mode": "none", "status": "held", "app_use": "unknown", "terms_url": null, "terms_checked_at": null, "disclosure_key": "aff.generic" }
+  ],
+  "_notes": {
+    "agoda": "Id stamped at render by stampAffiliate() in astro/src/lib/affiliate.ts. terms_url left null: Stream 7 has not read Agoda's partner agreement itself (the account predates the stream).",
+    "booking": "Earns through CJ: /go/b?u=…&sid=… in worker.js 302s to the CJ deep link. Ids live in worker.js only (CLAUDE.md, Affiliate IDs).",
+    "trip": "Allianceid/SID stamped by stampAffiliate(). Trip.com also sells flights and car hire; kind is the main use (stay). Whether the agreement covers flights is [unverified] (STREAM-7 backlog #10).",
+    "klook": "aid stamped by stampAffiliate(); ~45,000 links in content. kind 'activity', but trip.html also uses Klook for eSIM, car hire, airport transfer and a travel-insurance search (since 8fed8667, 2026-06-23). See the insurance note below.",
+    "12go": "32 content links still carry __12GO_AID__ (16 pages, frozen by check-affiliate-placeholders.mjs). link_mode is 'none' until the owner signs up and Stream 7 decides between stamp (z= param) and /go/12go (STREAM-7 backlog #2). Agreement page returned 405 on 2026-12-03, so it is still unread.",
+    "airalo": "2 content links carry __AIRALO_REF__; trip.html AFF.airalo.live=false. The owner may not need it if the Klook dashboard covers eSIM (STREAM-7 §10 item 5a).",
+    "discovercars": "trip.html prepares a Travelpayouts click link (AFF.discovercars.marker empty). If it goes live through Travelpayouts, link_mode becomes go_route (/go/discovercars, backlog #4).",
+    "drivehub": "trip.html button prepared (AFF.drivehub.live=false). Programme terms not read yet.",
+    "kiwitaxi": "Recommended for airport transfers (STREAM-7 §3.0 row 3). No links in the site yet.",
+    "safetywing": "held (R9): no insurance link goes live before the lawyer answers STREAM-7 §5 group C (_internal/revenue/LAWYER-BRIEF.md). 2 content links carry __SAFETYWING_REF__. terms_url is the general T&C; the ambassador programme page is https://safetywing.com/ambassador.",
+    "ekta": "held (R9), as safetywing. trip.html button prepared (AFF.ekta.live=false). Programme not read.",
+    "_insurance_through_klook": "R9 is set per partner here, but Klook is live and has an insurance product. Proposal to Stream 2: the API and pack builder also hold offers whose product_kind is 'insurance' until the lawyer answers, whatever the partner status (owner decision 3a in STREAM-7 §10 covers the existing trip.html button).",
+    "_not_seeded": "GetYourGuide: owner parked it on 2026-07-11 (do not ask again). Travelpayouts is a network, not a partner row: its programmes are rows of their own."
+  }
+}
