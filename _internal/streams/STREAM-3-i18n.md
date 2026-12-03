@@ -280,3 +280,5 @@ for l in zh ru ko ja hi he ar; do node _internal/i18n/tm-tool.mjs status $l; don
   - ค้าง (ไม่อยู่ใน diff EN): ko guay-jub/phunisa ใช้ชื่อร้านฮันกึลใน title/h1 ปนกับชื่อละตินในช่องใหม่ · EN phunisa ยังเขียน "Tapi River prawns" ใน metaDesc/ogDesc/bestFor แต่การ์ดเขียน "local river prawns" (แจ้งสาย 1)
 - 2026-12-03 · **ตามแก้สาย 1 `e3248f75`** — noteHtml ของ top10-hotels-nan เพิ่มลิงก์ลิสต์ตามสไตล์ (พรีเมียม/คู่รัก/ประหยัด) ใน 6 ภาษา → `93b84061` · href = /en/… เพราะ 3 ลิสต์นั้นมีแค่ EN · `2d56f0ea` (where-to-go-thailand) ไม่มีฉบับแปล ไม่ต้องทำ
 - **ตัวเลขฐานใหม่ของ `val-full.sh` (หลังงานรอบนี้):** zh 565 · ru 407 · ko 287 · ja 378 · (hi เป็นของห้อง Plan-B)
+- 2026-12-03 · ตามแก้สาย 1 `c065511d` (phunisa "Tapi River prawns" → "local river prawns") zh/ru/ko/ja → `640df801`
+- 2026-12-03 · **B1 รอบ hi** หลังห้อง Plan-B ทำฮินดีเสร็จ (`b483cfda` · articles-hi 904 · reviews-hi 336) และปล่อยโฟลเดอร์คืน → 89 ช่องใน 88 ไฟล์ (mapImg 82 · ลิงก์ Agoda th-th 4 · canonicalSlug 2 · heroCreditHref 1) · `sync-from-en.mjs` รวม hi เป็นค่าเริ่มต้นแล้ว · รีวิว hi ผ่าน 330/336 · Top-N 30/30 · งานคนรวมทุกภาษา = 261 จุด + โครงสร้างไม่ตรง 198 จุด (B3)
