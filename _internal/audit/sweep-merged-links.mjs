@@ -33,8 +33,9 @@ if (fs.existsSync('_internal/merged-articles.json')) {
   for (const g of JSON.parse(fs.readFileSync('_internal/merged-articles.json', 'utf8')).groups || []) for (const m of g.merged || []) gone.add(m.from);
 }
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/* href to the slug, either URL shape, not followed by more slug characters */
-const RE = new RegExp('href="[^"]*?/(' + [...gone].map(esc).join('|') + ')(\\.html)?(?![a-z0-9-])[^"]*"', 'g');
+/* href to the slug, either URL shape, ending the path (", # or ?). Image files named after an
+   old slug (images/cm/<slug>.jpg, kept on purpose: renaming breaks the R2 object) are not pages. */
+const RE = new RegExp('href="[^"]*?/(' + [...gone].map(esc).join('|') + ')(\\.html)?(?=["#?])[^"]*"', 'g');
 
 const walk = (dir, out = []) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
