@@ -807,7 +807,7 @@ function renderChecklist(t,prefs){
     {n:'Klook', on:true, u:klookSearch('รถรับส่งสนามบิน '+mainProv,foreign), prov:'klook-transfer', cls:'klook'},
     {n:'Trip.com', on:true, u:'https://www.trip.com/carhire/?'+TRIP, prov:'trip-transfer', cls:'trip'} ]));
   if(foreign) svc.push(svcRow('🛡️ ประกันการเดินทาง','คุ้มครองสุขภาพ/อุบัติเหตุระหว่างเที่ยว',[
-    {n:'Klook', on:true, u:klookSearch('travel insurance thailand',true), prov:'klook-insurance', cls:'klook'},
+    {n:'Klook', on:false, u:klookSearch('travel insurance thailand',true), prov:'klook-insurance', cls:'klook'}, // held: STREAM-7 §5 C, owner 2026-12-03 — keep off until the lawyer answers LAWYER-BRIEF §C
     {n:'EKTA', on:AFF.ekta.live, u:AFF.ekta.url, prov:'ekta'},
     {n:'SafetyWing', on:AFF.safetywing.live, u:AFF.safetywing.url, prov:'safetywing'} ]));
   html+=grp('🎒 บริการเดินทาง · จองเพิ่ม', svc.filter(Boolean));
