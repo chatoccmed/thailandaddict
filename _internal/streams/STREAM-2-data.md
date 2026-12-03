@@ -1,0 +1,67 @@
+# สาย 2 · ข้อมูลและการตรวจสอบ (Data Platform & Verification) — แฟ้มงานสด
+
+> ห้องหลัก: s2-data · เริ่ม 2026-12-03 · แผนแม่ = `DEVELOPMENT-PLAN-v5-travel-app.md` §D §E §H Phase 1 · การแบ่งสาย = `WORKSTREAMS-PLAN-2026-12.md`
+> กฎ: `VERIFICATION-POLICY.md` (แหล่ง/confidence) · `MAP-DATA-POLICY.md` (พิกัด) · `CLAUDE.md`
+
+## 1. หน้าที่ (charter)
+ทำให้ข้อมูลทั้งหมดของ ThailandAddict **เรียกใช้ได้ด้วยโปรแกรม และพิสูจน์ได้ว่าจริง** — เพื่อให้แอป (สาย 6), planner (สาย 4) และ AI (สาย 5) อ่านจากแหล่งเดียวกัน
+- **เป็นเจ้าของ:** โครงข้อมูล place/fact/source (`PLACE-SCHEMA-v1.md`) · D1 schema + ingest (`db/`) · Worker API v1 + MCP (ออกแบบ; โค้ดใน `worker.js` ต้อง claim) · Verification Engine (ตัวตรวจ deterministic + gate รอบอายุ + คิวคน) · ข้อมูล legs / constraints / hours · offline pack ต่อจังหวัด
+- **ไม่ทำ:** เขียนเนื้อหา (สาย 1) · หน้าจอแอป (สาย 6) · build / deploy / push / wrangler (ห้องควบคุม)
+- **เส้นแดง:** เว็บต้อง render เหมือนเดิมทุกไบต์ระหว่างย้ายข้อมูลเข้า D1 · ไม่เก็บ/วิเคราะห์ข้อมูล Google · ไม่เดาพิกัด · ค่าไม่มีแหล่ง = unknown · ข้อมูลผู้ใช้แยก DB
+
+## 2. Backlog Phase 1 (เรียงตามลำดับทำ)
+| # | งาน | ผลงาน | ขึ้นกับ | สถานะ |
+|---|---|---|---|---|
+| 1 | PLACE-SCHEMA v1 — ตกลงกับสาย 1 ก่อนนำร่องน่าน | `_internal/streams/PLACE-SCHEMA-v1.md` | s1-content ตอบ | 🟡 ร่างส่งแล้ว รอตอบ |
+| 2 | D1 DDL ร่าง (content DB) | `db/schema/0001_init.sql` (ทดสอบกับ SQLite 3.51 ในเครื่องแล้ว) | — | ✅ ร่าง |
+| 3 | API v1 สัญญา + shapes ให้แอปทำ mock | `db/API-v1.md` | s6-app ตอบ | 🟡 ส่งแล้ว |
+| 4 | `check-place.mjs` — ตัวตรวจบล็อก `place` + คำนวณ confidence แบบ deterministic · พิสูจน์ว่าแดงด้วยตัวอย่างผิด | `db/scripts/check-place.mjs` + fixtures | #1 | ⏳ |
+| 5 | zod schema ของ `place` (optional) เพิ่มใน `astro/src/lib/schemas.mjs` | patch + claim | #1, ห้องควบคุม | ⏳ |
+| 6 | ingest v0: repo JSON → ไฟล์ SQLite ในเครื่อง (ไม่แตะ Cloudflare) — reviews→stay places, restaurant blocks→eat places (legacy-unsourced), hotel-coords/pin-fixes/pin-keeps→geo facts+events, entry-rules→country_rules, lists/list_items | `db/scripts/ingest.mjs` → `db/out/content.sqlite` (gitignored) + รายงานจำนวน | #2 | ⏳ |
+| 7 | mock fixture จาก ingest จริง (น่าน) ให้ s6-app — ข้อมูลจริงจาก repo ไม่ใช่ข้อมูลแต่ง | `db/mock/nan/*.json` | #6 | ⏳ |
+| 8 | gate รอบอายุ (hours 90 วัน · status 180 · ราคา 90 · เรือ/ฤดู 30) แบบเดียวกับ check-entry-rules — เตือนก่อน แดงเมื่อสาย 1 ใช้บล็อก place แล้ว | `db/scripts/check-freshness.mjs` | #4 | ⏳ |
+| 9 | Worker API v1 (1a) — โค้ดเป็นโมดูลแยก `db/worker/api-v1.js` ให้ `worker.js` import แค่บรรทัดเดียว (ลดการชนไฟล์ core) | โมดูล + เทส local (`wrangler dev` ไม่ต้อง deploy — ถามห้องควบคุมก่อนรัน) | #6, D1 สร้างแล้ว | ⏳ |
+| 10 | สร้าง D1 `ta_content` บนบัญชี chatoccmed + binding ใน `wrangler.jsonc` | — | **owner พิมพ์ OK + ห้องควบคุมทำ** | ⏳ |
+| 11 | badge "ยืนยันจาก N แหล่ง · วันที่" บนเว็บ (layout) | patch layout + claim | #4, #6 | ⏳ |
+| 12 | offline pack ต่อจังหวัด (SQLite บน R2) + `/packs` | `db/scripts/build-pack.mjs` | #6, #9 | ⏳ |
+| 13 | constraints.json (อุทยานปิด มรสุม หมอกควัน เทศกาล วันหยุด) — ทุกแถวมีแหล่งทางการ | ข้อมูล + gate | — (ทำคู่ได้ · ห้องย่อย Sonnet) | ⏳ |
+| 14 | legs ~300 ขา (รถไฟ บขส. เรือ สายการบิน) | ข้อมูล + แหล่ง | — (ห้องย่อย Sonnet) | ⏳ |
+| 15 | hours 500 จุดยอดนิยม (จากแหล่ง A เท่านั้น ไม่ใช่ Google) | facts | #4 | ⏳ |
+| 16 | MCP server (tools ตาม v5 §H) | `db/worker/mcp.js` | #9 | ⏳ |
+| 17 | คิวตรวจโดยคน (review_queue) — เริ่มเป็นไฟล์ markdown รายสัปดาห์ให้ owner/ผู้ตรวจ | รายงาน | #4 | ⏳ |
+
+ลำดับเหตุผล: #1 ปลดล็อกสาย 1 → #4 ทำให้สเปกบังคับได้ → #6 พิสูจน์ว่าข้อมูลเดิมเข้า D1 ได้โดยไม่ต้องใช้ Cloudflare → #7 ทำให้แอปมีข้อมูลจริงให้ทดสอบ → #9/#10 ขึ้นจริง
+
+## 3. ความพึ่งพา
+- **รับจาก:** สาย 1 (หน้าเจาะลึกที่มีบล็อก `place`) · ห้องควบคุม (claim ไฟล์ core, สร้าง D1, deploy) · owner (งบ, ยืนยันสร้าง resource)
+- **ส่งให้:** สาย 6 (API + pack + mock) · สาย 4 (legs/constraints/hours + `/legs` `/constraints`) · สาย 5 (MCP + facts สำหรับ validator) · สาย 3 (ข้อความที่ต้องแปลใน `place_i18n`) · สาย 9 (gate รอบอายุ) · สาย 8 (ภายหลัง: user-report เป็นแหล่ง tier B)
+
+## 4. ความเสี่ยง
+| ความเสี่ยง | ทางลด |
+|---|---|
+| **ขีดจำกัด D1** [ต้องยืนยันกับเอกสาร Cloudflare ก่อนสร้าง]: ขนาดต่อ DB (Workers Paid ~10 GB), จำนวน bound parameter ต่อ query (~100), ขนาด statement, เขียนได้ทีละ writer เดียว | ประเมินขนาด: ~25k places × 9 ภาษา + ~300k facts ≈ ไม่กี่ร้อย MB · ingest ใช้ batch · API อ่านอย่างเดียว + edge cache |
+| **ค่าใช้จ่าย** [ต้องยืนยันราคาปัจจุบัน]: D1 คิดตาม rows read/written + storage — ค่าเริ่มที่รวมใน Workers Paid น่าจะพอระยะแรก แต่ query ที่ scan ทั้งตาราง (กรองไม่มี index) เผาโควตาเร็ว | index ตาม query ใน API-v1 · `Cache-Control` + ETag · offline pack ลดการเรียกซ้ำ · วัด rows read ต่อ endpoint ตั้งแต่วันแรก |
+| **ภาษาไทยไม่มีช่องว่าง** — FTS5 ตัดคำไม่ได้ | ใช้ tokenizer `trigram` (ทดสอบในเครื่องแล้วว่า SQLite รับ) [ต้องยืนยันว่า D1 รองรับ] · ทางสำรอง: ตาราง n-gram ที่สร้างตอน ingest |
+| **PDPA/GDPR** — ทริป ตำแหน่ง ตั๋ว รายจ่าย อีเมล = ข้อมูลส่วนบุคคล | แยก `ta_user` จาก `ta_content` · v1 ไม่มีข้อมูลผู้ใช้ · ⚠️ **พบตอนนี้:** `/api/email` และ `/api/contact` ใน `worker.js` เก็บอีเมลลง KV `TRIPS` **ไม่มีวันหมดอายุ** (`put` ไม่มี `expirationTtl`) — ต้องมีนโยบายเก็บ/ลบ (แจ้งห้องควบคุม, ไม่ใช่งานที่สาย 2 แก้เอง) |
+| ingest ทำให้เว็บเปลี่ยนโดยไม่ตั้งใจ | Phase 1 ingest **อ่านอย่างเดียว** จาก repo · เว็บยัง build จาก JSON เหมือนเดิม · เปลี่ยนแหล่ง render ทีหลังพร้อม A/B diff |
+| ข้อมูลเดิมไม่มีแหล่ง → ตัวเลข "verified" ต่ำมากตอนเริ่ม | ตั้งใจ: legacy = unknown ดีกว่าโกหก · รายงานความครอบคลุมรายจังหวัด |
+| ไฟล์ core ชนกับห้องอื่น (`worker.js`) | โค้ด API อยู่ในโมดูลของสาย 2 · `worker.js` แก้แค่ import + route · claim ก่อนทุกครั้ง |
+
+## 5. ต้องให้ owner ตัดสิน
+1. **อนุญาตสร้าง D1 `ta_content` บนบัญชี chatoccmed** (ฟรี/อยู่ในค่า Workers Paid เดิม ถ้าไม่เกินโควตา) — ต้องพิมพ์ OK ในห้องควบคุม
+2. **งบข้อมูลรายเดือน** (v5 N.3): ตอนนี้แผนสาย 2 **ไม่ต้องใช้ API ที่เสียเงิน** (OSM/Mapillary/เว็บทางการ/ฟีด Agoda ที่มีอยู่) · ถ้าจะใช้ Google Places API เพื่อ*แสดงสด*ในแอป = มีค่าใช้จ่ายต่อครั้ง ต้องตัดสินภายหลัง (สาย 6)
+3. **ผู้ตรวจท้องถิ่น/ส่งข้อความถามร้าน** (แหล่ง A ที่แม่นที่สุด) — ต้องมีคนกดส่ง + งบ · ยังไม่จำเป็นในนำร่อง
+4. นิยาม halal = "รับรอง CICOT เท่านั้น" (PLACE-SCHEMA §5) — ยืนยันว่าเห็นด้วย (เป็นเรื่องเสี่ยงที่กระทบกลุ่มเป้าหมายมุสลิม)
+
+## 6. ต้องการจากห้องควบคุม
+- สร้าง D1 + binding (`d1_databases` ใน `wrangler.jsonc`) หลัง owner OK · ผมส่ง DDL ให้ (`wrangler d1 execute --file db/schema/0001_init.sql`)
+- อนุญาตรัน `wrangler dev` ในเครื่อง (local D1, ไม่แตะ production) เพื่อทดสอบ API — หรือบอกว่าห้ามแตะ wrangler แม้แต่ local
+- ตอนถึง #5/#9/#11: เปิด claim ให้ `schemas.mjs`, `worker.js`, layout
+- เรื่อง KV อีเมลไม่มี TTL (ข้อ 4) ส่งต่อให้คนที่ถือ `worker.js`
+
+## 7. คำถามค้าง
+- s1-content: 4 คำถามใน PLACE-SCHEMA §9 (collection ไหน · ฟิลด์ที่ขาด · การ์ด→placeId · ฟิลด์ที่หาได้จริงในน่าน)
+- s6-app: ต้องการอะไรใน `ta_user` (บัญชี, saved, trip sync) เพื่อออกแบบ PDPA ให้ตรงหน้าจอ
+
+## 8. Done log
+- 2026-12-03 — เปิดห้อง · ร่าง PLACE-SCHEMA v1, D1 DDL (ทดสอบ SQLite 3.51 ผ่าน), API v1 · ส่ง s1-content และ s6-app แล้ว
