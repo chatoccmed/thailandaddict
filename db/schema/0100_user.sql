@@ -146,7 +146,9 @@ CREATE INDEX trips_sync ON trips(user_id, updated_at);
 
 -- ───────────────────────── account deletion (app + web) ─────────────────────────
 CREATE TABLE deletion_requests (               -- what the user is told: received → done, and by when
-  id          TEXT PRIMARY KEY,                -- random; shown to the user as the reference
+  id          TEXT PRIMARY KEY CHECK (length(id) = 30 AND substr(id, 1, 4) = 'del_' AND NOT substr(id, 5) GLOB '*[^A-Z2-7]*'),
+                                               -- 'del_' + 26 base32 (130 random bits) · returned ONCE in the DELETE /me response
+                                               -- (API §6.14), never emailed: it is the only link to consent_archive
   user_id     TEXT REFERENCES users(id) ON DELETE SET NULL,   -- NULL once the account is gone (the request row stays as proof)
   channel     TEXT NOT NULL CHECK (channel IN ('app-ios','app-android','web')),
   requested_at TEXT NOT NULL,
@@ -154,6 +156,8 @@ CREATE TABLE deletion_requests (               -- what the user is told: receive
   completed_at TEXT,
   apple_revoked INTEGER CHECK (apple_revoked IN (0,1))   -- NULL = no Apple identity · 0 = revoke failed, user told to remove it themselves
 );
+-- one open request per user: a retry returns the same reference instead of making a second one
+CREATE UNIQUE INDEX deletion_requests_open ON deletion_requests(user_id) WHERE completed_at IS NULL AND user_id IS NOT NULL;
 CREATE TABLE deletion_log (                    -- no identifiers: proof of what a deletion removed
   request_id  TEXT NOT NULL REFERENCES deletion_requests(id),
   at          TEXT NOT NULL,

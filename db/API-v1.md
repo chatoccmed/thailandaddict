@@ -308,3 +308,23 @@ Answers to the proposal §6:
 - **R9 by product as well as by partner** (s7, 2026-12-03): Klook is live and also sells insurance, so the hold is also on the product. `0003` CHECKs: an `insurance` partner must be `held`/`ended`, and an offer with `product_kind = 'insurance'` can only be stored `hidden`, whatever the partner. There is no lawyer (owner, 2026-12-03), so the hold stays until the owner lifts it on purpose. Lifting it = a new migration that changes both CHECKs.
 - `db/seed/partners.json` (Stream 7, 11 rows) is loaded by ingest. Only the `partners` array is read; `_` keys are notes. An unknown key or a CHECK failure stops the ingest, and nothing is written.
 - The ingest of offers (from content links + `place_external_ids` + `legs.book_url`) is Stream 2 backlog. Stream 7 owns the `partners` seed rows (`db/seed/partners.json`), because only it knows sign-up state and terms.
+
+### 6.14 Account deletion: `DELETE /api/v1/me` + status by reference (2026-12-03 · asked by s8 for the privacy notice)
+The privacy notice (s8, commit 62bf571f) promises that the consent record kept after deletion (§6.8, `consent_archive`) can be linked back only by a deletion reference **shown to the user**. These endpoints make that promise true.
+
+```ts
+// DELETE /api/v1/me (signed in; the app and the web deletion page both call this) → 202
+interface DeletionReceipt {
+  deletionId: string;        // the reference: 'del_' + 26 base32 chars (130 random bits) = deletion_requests.id
+  requestedAt: string;       // ISO time
+  dueBy: string;             // YYYY-MM-DD the notice promises [days: owner, in the notice]
+  appleRevoked: boolean | null;   // null = no Apple sign-in · false = revoke failed → show "remove Thailandaddict in Apple ID settings"
+  kept: { consentRecordUntil: string };   // YYYY-MM-DD = deletion + 3 years (consent_archive.purge_after)
+}
+// GET /api/v1/deletions/:deletionId (no sign-in: the account no longer exists) → 200
+interface DeletionStatus { deletionId: string; state: 'received' | 'done'; dueBy: string; completedAt: string | null; }
+```
+- **The response is the only place the reference is given.** It is not emailed: the email is deleted with the account, and an email would tie the reference back to a person. The app (s6) and the web page (control room) must show it on the confirmation screen with **copy** and **share/save** buttons before the session ends, with one line: "keep this if you ever need to contact us about your data".
+- Asking again while a request is open returns the **same** `deletionId` (one open request per user: unique index in `0100_user.sql`), so a double tap or retry does not make a second reference.
+- `GET /deletions/:id` returns status only, no personal data. Unknown id → `404`. The id is unguessable (130 bits), and the endpoint is rate-limited per `abuse_key` like reports.
+- After the user is deleted, `consent_archive` rows carry this id; `deletion_requests` keeps it with `user_id` NULL.
