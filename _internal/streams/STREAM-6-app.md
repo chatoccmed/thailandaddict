@@ -75,6 +75,7 @@
 - **base pack ฝังมากับแอป** (เล็ก): รายชื่อปลายทาง · กฎเข้าประเทศ (จาก `entry-rules.json` พร้อมวันตรวจ) · เบอร์ฉุกเฉิน · สมุดวลี · อัตราแลกเปลี่ยนล่าสุด ณ วัน build (แสดงวันที่ชัด) → เปิดครั้งแรกแบบไม่มีเน็ตก็ใช้ได้
 - **destination pack ต่อจังหวัด/โซน** (ดาวน์โหลดเมื่อผู้ใช้กด หรือเมื่อเพิ่มปลายทางเข้าทริป + ถามก่อนถ้าไม่ใช่ Wi-Fi):
   `manifest.json` → `{ dest, version, dataVersion, bytes, sha256, minAppVersion, files: [content.db, tiles.pmtiles, thumbs/] }`
+- สาย 2 ตอบแล้ว (`db/API-v1.md` §4): pack = SQLite ต่อจังหวัดตัดจาก `ta_content` (ไม่มีวันมีข้อมูลผู้ใช้) เป้า ≤5 MB ไม่รวมรูป · ไทล์เป็นไฟล์แยก · ดาวน์โหลดผ่าน `/api/v1/packs/:province` ตรวจ sha256
 - MVP = 10 ปลายทางยอดนิยม (ตาม v5 Phase 2) + น่าน (นำร่องสาย 1) · ขนาดจริงต่อ pack ยังไม่รู้ → วัดใน SPIKE-1/2
 - ทริปทั้งทริปออฟไลน์ = trip record + pack ของทุกปลายทางในทริป + ไฟล์กระเป๋าที่ผูกกับทริป
 - หน้า "จัดการพื้นที่" ใน Me: ขนาดแต่ละ pack + ลบได้
@@ -86,14 +87,14 @@
 ```
 สำรวจ (Explore)
 ├─ หน้าแรก: ปลายทางที่เลือก/ใกล้ฉัน · "วันนี้ในทริป" (ถ้ามีทริป) · คู่มือเริ่มต้น (first-time-thailand, where-to-go)
-├─ ค้นหา: กิน · เที่ยว · ช็อป* · นอน  + ตัวกรอง "ใครเที่ยว" (ครอบครัว/ฮาลาล/มังสวิรัติ/การเข้าถึง — 3 สถานะ ยืนยัน/ไม่/ไม่ทราบ)
+├─ ค้นหา: กิน · คาเฟ่ · เที่ยว · ช็อป* · นอน · เด็ก*  (6 หมวดของ API v1) + ตัวกรอง "ใครเที่ยว" (ครอบครัว/ฮาลาล/มังสวิรัติ/การเข้าถึง — 3 สถานะ ยืนยัน/ไม่/ไม่ทราบ)
 │        ออนไลน์ = API · ออฟไลน์ = FTS ใน content.db
 ├─ ปลายทาง (จังหวัด/ย่าน/เกาะ): Top lists · การเดินทาง · ฤดู/อุทยานปิด · ดาวน์โหลดออฟไลน์
 ├─ รายละเอียดสถานที่: ชื่อ (ภาษาผู้ใช้ + ไทย) · ป้าย "ยืนยันจาก N แหล่ง · วันที่" · เวลาเปิด · ช่วงราคา · แผนที่
 │        · [เปิดในแอปแผนที่] [ยื่นให้คนขับดู] · [บันทึก] [เพิ่มเข้าทริป] · ปุ่มจอง (ลิงก์พันธมิตร) · รีวิวบรรณาธิการ
 ├─ แผนที่ (MapLibre ออฟไลน์ · หมุดเฉพาะที่มีพิกัดจริง)
 └─ ข้อมูลเดินทาง: เข้าประเทศ/วีซ่า (entry-rules) · ผู้ช่วย TDAC (ลิงก์ทางการเท่านั้น) · เบอร์ฉุกเฉิน · กลโกงที่พบบ่อย · สุขภาพโดย Doctor Chat
-   (*ช็อป แสดงเมื่อสาย 1 มีเนื้อหาจริง — ตอนนี้ยังไม่มี)
+   (*ช็อป/เด็ก แสดงเฉพาะปลายทางที่มีข้อมูลจริง — ช็อปตอนนี้ยังไม่มีเลย)
 
 ทริป (Trips)
 ├─ รายการทริป · สร้างทริป (ปลายทาง + วันที่ + กลุ่ม + งบ)
@@ -146,53 +147,67 @@
 
 ---
 
-## 4. สัญญาข้อมูลที่สาย 6 ต้องการจากสาย 2 (API v1 — ร่างให้สาย 2 เทียบ)
+## 4. สัญญาข้อมูลกับสาย 2 (API v1)
 
-> สาย 2 (`s2-data`) จะส่งรายการ endpoint v1 มา → สาย 6 ตอบกลับว่าขาดอะไร โดยใช้ตารางนี้เป็นตัวเทียบ · ตอนเขียนยังไม่ได้รับรายการจากสาย 2
+> **ต้นฉบับ = `db/API-v1.md` + `db/schema/0001_init.sql` ของสาย 2** (commit `fd69371c`, ร่าง · ยังไม่ deploy) — สาย 6 ใช้ shape TypeScript ในนั้นตรง ๆ ไม่ประดิษฐ์ field เอง · สาย 2 สัญญาว่าเปลี่ยน shape ต่อจากนี้แบบเพิ่มอย่างเดียว · ขาดอะไร = ส่งข้อความถึงสาย 2 ไม่ใส่ใน mock เอง
+> ตารางนี้ = ความต้องการของแอป เทียบกับสิ่งที่ v1 มี (ตอบสาย 2 ไปแล้ว 2026-12-03)
 
-### 4.1 หลักร่วม (ขอให้เป็นกติกาของ API ทั้งชุด)
-1. prefix `/api/v1/` · JSON · ขอ **schema ที่เครื่องอ่านได้** (OpenAPI 3.1 หรือ JSON Schema) วางในรีโปสาธารณะนี้ เช่น `_internal/api/openapi-v1.yaml` → แอป generate type + ใช้เป็น contract test
-2. `?locale=<th|en|zh|ru|ko|ja|hi|he|ar>` · ทุก object ที่มีข้อความคืน `lang` ที่ใช้จริง + `fallback: true` เมื่อไม่มีภาษานั้น
-3. `id` คงที่ไม่ใช้ซ้ำ · หน้าที่ถูกรวม/เปลี่ยนชื่อคืน `movedTo` (ตรงกับ `MOVED_PAGES` ใน `worker-redirects.js`) — แอปที่เก็บ id เก่าไว้ในเครื่องต้องตามไปได้
-4. `ETag` + `If-None-Match` + `Cache-Control` · pagination แบบ cursor · error รูปแบบเดียว `{ ok:false, error:{ code, message } }` · header จำกัดอัตรา (`Retry-After`)
-5. ทุกข้อเท็จจริงมี `confidence` (high/medium/low/unknown) + `verifiedAt` + `sourceCount` (+ รายการแหล่งในหน้ารายละเอียด) · ค่า unknown ต้องส่งเป็น unknown ไม่ใช่ตัดทิ้ง (แอปต้องแสดง "ไม่ทราบ")
-6. พิกัดมี `precision` + ไม่ส่งพิกัดที่เป็นจุดกลางจังหวัด/ถนนในฐานะตำแหน่งสถานที่
-7. รูปมี `credit` + `license` + `sourceUrl` (แอปต้องแสดงเครดิต CC) + ขนาดหลายแบบ (thumb/card/hero) ❓ ใครทำ resize (Cloudflare Images / pre-generate บน R2)
-8. ลิงก์จองส่งมาเป็น `href` ที่ผ่าน `/go/*` แล้ว + `partner` + `isAffiliate:true` · แอปไม่ประกอบ URL พันธมิตรเอง
-9. ไม่มีข้อมูลที่มาจาก Google Maps/Street View ใน payload (นอกจาก `place_id` ถ้าจำเป็น)
+### 4.1 กติกาของ v1 ที่แอปรับมาใช้
+`/api/v1` GET อย่างเดียว · `?lang=` 9 ภาษา (fallback en → th, ทุก object บอก `lang` ที่ได้จริง) · envelope `{data, meta:{dataVersion, lang, attribution[]}, next}` · `ETag` = dataVersion + `If-None-Match` · cursor (limit ≤100) · header `X-TA-Client: app-ios/<ver>` (ไม่มี device id)
+**กฎหน้าจอที่ต้องรักษา (API-v1 §3):** unknown แสดง "ไม่ทราบ" ไม่ซ่อน · ชิปตัวกรองจับเฉพาะ `yes` · badge เฉพาะ high/medium, low = "ควรเช็คก่อนไป", `stale` = "ข้อมูลอาจเก่า" · ไม่มี `geo` = ไม่ปักหมุด → "เปิดที่อยู่ในแอปแผนที่" ด้วย `addressTh` · Google แสดงสดด้วย `googlePlaceId` เท่านั้น ห้ามแคชลง pack/ส่งกลับ · แสดง `meta.attribution` ทุกที่ที่มีแผนที่
+**หมวด:** v1 มี 6 หมวด `eat · cafe · see · shop · stay · kids` → หน้าค้นหาของแอปใช้ 6 หมวดนี้ (shop/kids ซ่อนในปลายทางที่ยังไม่มีข้อมูล)
 
-### 4.2 Endpoint ที่ต้องการ (เรียงตามลำดับที่แอปจะต่อ)
+### 4.2 ความต้องการของแอป → endpoint v1
+| ความต้องการ | v1 | สถานะ |
+|---|---|---|
+| เปิดแอป: เวอร์ชันขั้นต่ำ · data version · pack index | `/meta` (1a) | ✅ · **ขอเพิ่ม** `latestAppVersion` · `flags{}` (kill switch เช่นปิดผู้ช่วย AI) · `notices[]` |
+| ปลายทาง + ปลายทางเดียว | `/provinces` · `/provinces/:slug` (1a) | ✅ |
+| รายการ/ค้นตัวกรอง/ใกล้ฉัน | `/places` (1a) · `/nearby` (1b) | ✅ |
+| รายละเอียดสถานที่ + หลักฐาน | `/places/:id` · `/places/:id/facts` (1a) | ✅ |
+| Top N | `/lists` · `/lists/:id` (1a) | ✅ (`card: null` = ยังไม่มีหน้าลึก → แอปแสดงชื่อเฉย ๆ ไม่กดได้) |
+| เปิดอยู่ไหม | `/places/:id/open` (1b) | ✅ ออนไลน์ · ออฟไลน์คำนวณจาก `hours` ใน pack (Asia/Bangkok) |
+| ค้นหาข้อความ | `/search` (1b) · FTS trigram ใน pack | ✅ · ฝั่งแอปต้องพิสูจน์ว่า SQLite ใน `expo-sqlite` รองรับ FTS5 trigram **[ต้องตรวจ]** (ใส่ใน SPIKE-2) |
+| ปุ่มจอง | `/places/:id/booking` (1b) | ✅ · **ขอ shape** (ยังไม่อยู่ใน §2): `partner` · `href` (ผ่าน `/go/*` แล้ว) · `isAffiliate` · `label` |
+| offline pack ต่อจังหวัด | `/packs` · `/packs/:province` (1b) | ✅ · **ขอ:** schema ของไฟล์ pack เป็นเอกสาร + เวอร์ชัน schema ใน `meta` ของ pack · **pack ระดับประเทศ** (รายชื่อปลายทาง, entry rules, เบอร์ฉุกเฉิน, constraints ระดับประเทศ, fx snapshot) สำหรับฝังในแอป |
+| ไทล์แผนที่ PMTiles | — (API-v1 §4: "Stream 6 + 2") | ❓ ใครสร้างไทล์: เสนอให้อยู่ใน pipeline เดียวกับ pack แต่**ต้องรันบน CI ไม่ใช่เครื่องนี้** (ข้อมูล OSM ทั้งประเทศใหญ่เกินดิสก์ 6 GB) — ตกลงหลัง SPIKE-1 |
+| กฎเข้าประเทศ | `/entry-rules` (1a) | ✅ |
+| **เบอร์ฉุกเฉิน · กลโกง · สุขภาพ (Doctor Chat)** | — (`/articles/:slug` = Phase 2) | ❌ **ขาด** — เป็น MVP · ขอ `/articles` แบบ block JSON เร็วขึ้นเฉพาะชุดข้อมูลเดินทาง หรือ endpoint `/info/emergency` แยก (เบอร์จากแหล่งทางการ + verification) |
+| **อัตราแลกเปลี่ยน** | — | ❌ **ขาด** — ขอ `/fx`: `base:"THB"` · `rates` · `asOf` · `sources[]` จาก 2 แหล่งที่อนุญาตให้ใช้ซ้ำ (เสนอ ธปท. + ECB **[ต้องอ่านเงื่อนไข]**) |
+| ขาเดินทาง · ข้อจำกัด | `/legs` · `/constraints` (1c) | ✅ (ทันก่อน S6-8) |
+| **แผนสำเร็จรูป (258 itinerary)** | — | ❌ **ขาด** — สาย 2 หรือสาย 4 เป็นเจ้าของ? ต้องเป็นข้อมูล (วัน → `placeId` + เวลา) ไม่ใช่ร้อยแก้ว |
+| **id ที่ถูกรวม/เปลี่ยนชื่อ** | — | ❌ **ขาด** — แอปเก็บ place id ไว้ในเครื่อง (บันทึก, ทริป, กระเป๋า) · ขอ `/places/:oldId` ตอบ `{error:{code:"moved", movedTo}}` (ตรงกับ `MOVED_PAGES`) + id ไม่เปลี่ยนเมื่อเปลี่ยน slug ของหน้าเว็บ |
+| **รูปหลายขนาด** | `src` = path บน R2 | ❌ **ขาด** — การ์ดในแอปต้องการรูปเล็ก · ขอ variant (thumb/card/hero) หรือกติกา URL resize |
+| แชร์ทริป `/t/:id` | `POST/GET /api/trips` เดิม (นอก v1) | ⚠️ ใช้ของเดิมได้ใน MVP แต่ payload เดิมเป็นแบบเว็บ (ชื่อ+URL ไม่ใช่ `placeId`) → คุยกับสาย 4 เรื่อง trip schema v2 |
+| Planner | `POST /api/v1/plan` (สาย 4) | รอสาย 4 |
+| ผู้ช่วย AI | `POST /api/v1/assistant` SSE (สาย 5) | รอสาย 5 |
+| บัญชี · ความยินยอม · ลบบัญชี · ส่งออก · ซิงก์ · แจ้งข้อมูลผิด · push token | ไม่อยู่ใน v1 → `ta_user` (v1.1/v2) | ❌ ต้องออกแบบร่วมกัน — ความต้องการของแอปอยู่ใน 4.4 |
+| AASA / assetlinks | — | ห้องควบคุม (ไฟล์ core) |
 
-| # | Endpoint | ใช้ที่ | ฟิลด์ที่ต้องมี (ย่อ) | เจ้าของ | รุ่น |
-|---|---|---|---|---|---|
-| 1 | `GET /api/v1/meta` | ทุกครั้งที่เปิดแอป | `minAppVersion` · `latestAppVersion` · `flags{assistant,marketplace,…}` · `dataVersion` · `packsManifestUrl` · `notices[]` | 2 | MVP |
-| 2 | `GET /api/v1/destinations` | Explore, สร้างทริป | `id` · `slug` · `name{loc}` · `type`(province/zone/area) · `parentId` · `bbox` · `hero` · `pack{version,bytes}` · `webUrl` | 2 | MVP |
-| 3 | `GET /api/v1/places?dest=&cat=eat\|see\|shop\|stay&near=lat,lng&radius=&q=&filters=&cursor=` | ค้นหา, รายการ | การ์ด: `id` · `name{loc}` · `nameTh` · `cat` · `subcat` · `coord{lat,lng,precision}\|null` · `priceRange` · `status`(open/closed/unknown) · `thumb` · `badges` · `rankInList` (ถ้ามาจาก Top N) | 2 | MVP |
-| 4 | `GET /api/v1/places/:id` | รายละเอียดสถานที่ | ทั้งหมดจากข้อ 3 + `addressTh` + `address{loc}` (สำหรับการ์ดคนขับ) · `hours[]` + `hoursConfidence` · `facts[]{field,value,confidence,verifiedAt,sources[]}` · `audience{family,halal,vegetarian,accessible: yes\|no\|unknown}` · `images[]{url,credit,license}` · `offers[]{partner,href,priceFrom?,currency}` · `editorial{reviewSlug,excerpt,author}` · `updatedAt` · `movedTo?` | 2 (+1 เนื้อหา, 7 offers) | MVP |
-| 5 | `GET /api/v1/search?q=&locale=` | ค้นหารวม | ผลรวมสถานที่ + ปลายทาง + คู่มือ (ออนไลน์) · ออฟไลน์ใช้ FTS ใน pack | 2 | MVP |
-| 6 | `GET /api/v1/guides/:slug` | คู่มือ/บทความ/ข้อมูลเดินทาง | ❓ รูปแบบเนื้อหา: **ขอเป็น block JSON** (heading/paragraph/list/table/callout/placeRef) ไม่ใช่ HTML ดิบ — render native + แปลง RTL ง่าย + ไม่มีความเสี่ยง XSS | 2 + 1 | MVP |
-| 7 | `GET /api/v1/info/entry-rules` · `/info/emergency` · `/info/scams` · `/info/health` | ข้อมูลเดินทาง | ค่า + `checkedAt` + `sources[]` (ทางการ) · entry-rules มาจาก `astro/src/data/entry-rules.json` ไฟล์เดียว · เบอร์ฉุกเฉินต้องผ่าน policy แหล่งทางการ | 2 | MVP |
-| 8 | `GET /api/v1/constraints?dest=&from=&to=` | ทริป, หน้าปลายทาง | อุทยานปิด · มรสุม · เรือเสี่ยง · เทศกาล · วันหยุด — แต่ละรายการมี `from/to` + `confidence` + `sources` | 2 | MVP |
-| 9 | `GET /api/v1/fx` | แปลงสกุลเงิน | `base:"THB"` · `rates{}` · `asOf` · `source[]` · ❓ แหล่งที่อนุญาตให้ใช้ซ้ำ (เสนอให้สาย 2 ตรวจ: ธนาคารแห่งประเทศไทย + ECB reference rates เป็น 2 แหล่ง — **[ต้องอ่านเงื่อนไขการใช้ของทั้งสอง]**) | 2 | MVP |
-| 10 | `GET /api/v1/packs/manifest` | ออฟไลน์ | ต่อปลายทาง: `version` · `bytes` · `sha256` · `url` (R2) · `minAppVersion` · `contents` · schema ของ `content.db` มีเวอร์ชัน | 2 | MVP |
-| 11 | `GET /api/v1/itineraries?dest=&days=` | แผนสำเร็จรูป | itinerary ที่คนตรวจแล้ว (258 ชิ้นเดิม) ในรูปข้อมูล: วัน → รายการ `placeId` + เวลา + ขาเดินทาง | 2 + 4 | MVP |
-| 12 | `POST /api/v1/plan` | Planner | input/output ของ Planner v2 (สาย 4) · ทุก item อ้าง `placeId` · ผลผ่าน validator แล้ว + `explain` | 4 | MVP |
-| 13 | `POST /api/v1/trips` · `GET /api/v1/trips/:id` · `POST …/:id/vote\|suggest` | แชร์ทริป | ห่อ API เดิม (`/api/trips` ใน `worker.js`, KV TTL 1 ปี) ด้วย schema ที่มีเวอร์ชัน · `shareUrl` = `/t/:id` | 2 | MVP (vote v1.1) |
-| 14 | `POST /api/v1/assistant` (สตรีม SSE) | ผู้ช่วย | ข้อความ + `citations[]{placeId\|guideSlug, verifiedAt}` · `quota{remaining,resetAt}` · `answerId` (ไว้รายงานคำตอบผิด) · `POST /api/v1/assistant/report` | 5 | MVP beta |
-| 15 | `POST /api/v1/auth/apple` · `/auth/google` · `/auth/refresh` · `/auth/logout` | บัญชี | ตรวจ ID token ฝั่งเซิร์ฟเวอร์ → access token อายุสั้น + refresh token | 2 | MVP |
-| 16 | `GET /api/v1/me` · `DELETE /api/v1/me` · `GET /api/v1/me/export` · `PUT /api/v1/me/consents` | ศูนย์ความเป็นส่วนตัว | ลบบัญชี+ข้อมูลเซิร์ฟเวอร์ (บอกระยะเวลาที่ลบจริง) · ส่งออก JSON · บันทึกความยินยอม (ประเภท, เวอร์ชันนโยบาย, เวลา) · + **หน้าเว็บขอลบบัญชี** สำหรับคนที่ลบแอปไปแล้ว | 2 (+ห้องควบคุม สำหรับหน้าเว็บ) | MVP |
-| 17 | `GET/PUT /api/v1/me/sync?since=` | ซิงก์ | saved · trips (MVP) · wallet/expenses (v1.1, เฉพาะผู้ยินยอม) · ❓ wallet ซิงก์แบบเข้ารหัสปลายทาง (เซิร์ฟเวอร์อ่านไม่ได้) หรือไม่ (คำถามข้อ 9.9) | 2 | MVP บางส่วน |
-| 18 | `POST /api/v1/reports` | แจ้งข้อมูลผิด / ปิดแล้ว | `placeId` · `field` · `note` · รูป (ไม่บังคับ) → เข้าคิวคน ไม่เปลี่ยนสถานะทันที | 2 + 8 | MVP (ข้อความ) |
-| 19 | `POST /api/v1/push/register` | remote push | expo push token + หมวดที่ยินยอม + locale | 2 | v1.1 |
-| 20 | `/.well-known/apple-app-site-association` · `/.well-known/assetlinks.json` | universal / app links | Team ID + bundle id · package + SHA-256 | ห้องควบคุม (worker/static = ไฟล์ core) | MVP |
+**ข้อสังเกตต่อสาย 2:** rate limit ต่อ IP ~120/นาที — ผู้ใช้มือถือหลายคนอยู่หลัง IP เดียวกันได้ (CGNAT ของค่ายมือถือ, Wi-Fi โรงแรม) → ขอให้ตั้งเผื่อ และแอปจะลดการยิงด้วย ETag + pack
 
 ### 4.3 ทำงานด้วยข้อมูลจำลองระหว่างรอ API
-- **schema ก่อน fixture:** ร่าง schema ของ endpoint 1–11 ด้วย zod (ฝั่งแอป) เทียบกับร่างสาย 2 · เมื่อสาย 2 ส่ง OpenAPI มา → generate type จากของสาย 2 แทน (ของสาย 2 ชนะ)
-- **fixture สร้างจากข้อมูลจริงในรีโปนี้ ไม่แต่งเอง:** สคริปต์อ่าน `astro/src/content/{reviews,roundups,articles}(-en)` ของ 3 ปลายทาง (น่าน · กรุงเทพฯ · เชียงใหม่) → แปลงเป็นรูป payload ตามสัญญา · ฟิลด์ที่ไฟล์เดิมไม่มี (เวลาเปิด, confidence) ใส่ `unknown` ตามจริง ห้ามใส่ค่าที่ดูสมจริง
+- **type มาจาก `db/API-v1.md` §2 ตรง ๆ** (คัดลอกลง `api/types.ts` ของแอปพร้อมอ้าง commit) · เมื่อสาย 2 มีไฟล์ OpenAPI/JSON Schema → generate แทน
+- **fixture สร้างจากข้อมูลจริงในรีโปนี้ ไม่แต่งเอง:** สคริปต์อ่านเนื้อหาของ 3 ปลายทาง (น่าน · กรุงเทพฯ · เชียงใหม่) → แปลงเป็น shape v1 · field ที่ไฟล์เดิมไม่มี (เวลาเปิด, confidence) ใส่ `unknown`/`null` ตามจริง ห้ามใส่ค่าที่ดูสมจริง · endpoint ที่ยัง ❌ ใน 4.2 ไม่ทำ mock จนกว่าสาย 2 ให้ shape
 - โหมด `EXPO_PUBLIC_API_MODE=mock|staging|prod` · adapter เดียว สลับได้โดยไม่แก้หน้าจอ
 - **กันหลุด:** build profile `production` ล้มทันทีถ้าโหมด = mock หรือมี fixture ใน bundle (เช็คใน CI)
-- **contract test:** เมื่อ staging ของสาย 2 ขึ้น → ยิง endpoint จริงแล้ว validate กับ schema ทุกครั้งก่อน release
-- offline pack จำลอง: สร้าง `content.db` ของน่านจาก fixture เดียวกัน เพื่อพัฒนา FTS/ออฟไลน์ก่อนสาย 2 มี pipeline pack
+- **contract test:** เมื่อ staging ของสาย 2 ขึ้น → ยิง endpoint จริงแล้ว validate กับ type ทุกครั้งก่อน release
+- offline pack จำลอง: สร้าง SQLite ของน่านตามตาราง `ta_content` ที่ pack ใช้ (จาก `0001_init.sql`) เพื่อพัฒนา FTS/ออฟไลน์ก่อนสาย 2 มี pipeline pack
+
+### 4.4 สิ่งที่แอปต้องการใน `ta_user` (ส่งให้สาย 2 แล้ว — ออกแบบร่วมกันให้ตรงกับ PDPA)
+| ตาราง/ข้อมูล | ใช้ที่ | รุ่น | หมายเหตุ |
+|---|---|---|---|
+| `users` (id ของเรา · provider apple/google + subject · อีเมลไม่บังคับ (Apple อาจเป็นอีเมล relay) · locale · createdAt) | บัญชี | MVP | ไม่เก็บชื่อ/รูปถ้าไม่จำเป็น |
+| `sessions` (refresh token เก็บแบบ hash · อุปกรณ์แบบหยาบ · หมดอายุ) | login | MVP | access token อายุสั้น |
+| token ของผู้ให้บริการที่ต้องใช้ตอนลบบัญชี | ลบบัญชี | MVP | Sign in with Apple อาจต้อง revoke token ตอนลบ **[ต้องตรวจเอกสาร Apple]** → ถ้าต้องเก็บ ต้องเข้ารหัส |
+| `consents` (user · ชนิด · granted · เวอร์ชันนโยบาย · เวลา · ช่องทาง) | ศูนย์ความเป็นส่วนตัว | MVP | ประวัติเพิ่มอย่างเดียว ไม่เขียนทับ |
+| `saved_places` (user · place_id · ชื่อรายการ · updatedAt · deleted) | ซิงก์ "บันทึก" | MVP | ซิงก์แบบ `since` + tombstone + last-write-wins |
+| `trips` (user · ข้อมูลทริปอ้าง `placeId` · updatedAt · deleted · shareId → `/t/:id`) | ซิงก์ทริป | MVP | |
+| `trip_members` | โหวต/แก้ร่วม | v1.1 | |
+| `wallet_items` · `expenses` | ซิงก์กระเป๋า/รายจ่าย | v1.1 | **MVP เก็บในเครื่องเท่านั้น** · ถ้าซิงก์ต้องเลือกแบบเข้ารหัสปลายทางหรือไม่ (คำถาม owner 9.9) |
+| `push_tokens` (user/anon · token · หมวดที่ยินยอม · locale) | remote push | v1.1 | |
+| `reports` (place_id · field · ข้อความ · รูป · ไม่ต้อง login) | แจ้งข้อมูลผิด → `review_queue` | MVP (ข้อความ) | เป็น write endpoint แรก ต้องมี rate limit + กันสแปม |
+| `deletion_requests` + บันทึกการลบ | ลบบัญชีจากแอปและจากหน้าเว็บ | MVP | บอกผู้ใช้ว่าลบจริงภายในกี่วัน |
+| write endpoints: `auth/apple` · `auth/google` · `auth/refresh` · `auth/logout` · `GET/DELETE /me` · `/me/export` · `PUT /me/consents` · `GET/PUT /me/sync?since=` · `POST /reports` | | MVP | ไม่อยู่ใน v1 (GET only) → ขอเป็น `/api/v1/me/*` แยกชุดหรือ v2 ตามที่สาย 2 เห็นควร |
 
 ---
 
@@ -368,3 +383,4 @@
 
 ## 10. Done log
 - 2026-12-03 — สร้างเอกสารนี้ (วางแผนเท่านั้น) · ตรวจเครื่อง: ไม่มี Xcode, ดิสก์ว่าง 6.0 GB · อ่าน `worker.js` (API เดิม `/api/plan` ใช้ Workers AI, `/api/trips` KV TTL 1 ปี, `/t/:id`) · `currency.js` เว็บใช้อัตราตายตัว · ยังไม่ได้รับรายการ endpoint จากสาย 2
+- 2026-12-03 — ได้สัญญา API v1 จากสาย 2 (`db/API-v1.md`, `db/schema/0001_init.sql` @ `fd69371c`) · เขียน §4 ใหม่เป็นตารางเทียบ · ตอบสาย 2 ว่าขาด 6 เรื่อง (fx · ข้อมูลฉุกเฉิน/กลโกง/สุขภาพก่อน Phase 2 · แผนสำเร็จรูป · id ที่ย้าย · รูปหลายขนาด · shape ของ booking) + ขอเพิ่มใน meta/packs + ความต้องการ `ta_user` (§4.4)
