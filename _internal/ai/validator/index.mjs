@@ -158,6 +158,21 @@ function checkText(block, i, ctx, codes) {
   return { text, drop };
 }
 
+/**
+ * Text rules alone (V3 V6 V7 V8, plus a V4 risk flag) for AI prose that cites nothing — e.g. the planner's
+ * note/title/summary/tips in worker.js /api/plan. With no cites, ANY number, time or price is unsourced.
+ *   checkFreeText('เปิด 8 โมง', { lang: 'th' }) → { ok:false, codes:['V3_UNSOURCED_NUMBER'], text }
+ * `text` is the string after V6 stripped links; callers should drop the whole string when ok is false.
+ */
+export function checkFreeText(text, { lang = 'th', allowDomains = DEFAULT_ALLOW, seen = {}, cites = [] } = {}) {
+  const codes = [];
+  const r = checkText({ text: String(text ?? ''), cites }, 0, { lang, seen, allowDomains }, codes);
+  const risk = riskTopicsIn(r.text);
+  const all = codes.map((c) => c.code);
+  if (risk.length) all.push('V4_RISK_UNGUIDED');
+  return { ok: all.length === 0, codes: [...new Set(all)], text: r.text, risk };
+}
+
 // ── main ──────────────────────────────────────────────────────────────────────
 export function validate(answer, ctxIn = {}) {
   const ctx = {

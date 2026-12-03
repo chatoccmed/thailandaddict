@@ -5,7 +5,7 @@
 // Every rule below has at least one red case with a single defect, plus green cases that must stay green.
 import fs from 'node:fs';
 import path from 'node:path';
-import { validate, CODES, RISK_TOPICS, ACTION_TYPES, LOCALES } from './index.mjs';
+import { validate, checkFreeText, CODES, RISK_TOPICS, ACTION_TYPES, LOCALES } from './index.mjs';
 import { riskTopicsIn, numberTokens, asciiDigits, DARK, VISITED, AI_WORDS, CJK_NUMERIC } from './patterns.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
@@ -153,6 +153,15 @@ const lint = fs.readFileSync(path.join(ROOT, '_internal/lint-dark-patterns.mjs')
 for (const d of DARK) check(`dark-pattern rule "${d.id}" identical to _internal/lint-dark-patterns.mjs`, lint.includes(`re: ${d.re.toString()}`));
 const lintIds = [...lint.matchAll(/\{ id: '([a-z-]+)', re:/g)].map((m) => m[1]);
 check('no lint rule missing from the copy', lintIds.length > 0 && lintIds.every((id) => DARK.some((d) => d.id === id)), lintIds.join(','));
+
+// ── checkFreeText (for planner prose that cites nothing) ──
+const ft = (t, lang = 'th') => checkFreeText(t, { lang }).codes.join(',');
+check('free text: reason without facts passes', ft('วัดเก่าสวย เหมาะกับช่วงเช้าที่แดดยังอ่อน') === '');
+check('free text: "เปิด 8 โมง" is an unsourced number', ft('ไปตอนเปิด 8 โมงคนยังน้อย') === 'V3_UNSOURCED_NUMBER');
+check('free text: English note in a Thai plan', ft('Great old temple', 'th') === 'V7_WRONG_LANG');
+check('free text: visit claim', ft('เราไปมาเองแล้วชอบมาก') === 'V8_VISITED_CLAIM');
+check('free text: visa tip is risky', ft('อย่าลืมกรอก TDAC ก่อนเดินทาง') === 'V4_RISK_UNGUIDED');
+check('free text: third-party link stripped', checkFreeText('ดูรีวิวที่ wongnai.com', { lang: 'th' }).text === 'ดูรีวิวที่');
 
 // ── answer-schema.json matches the validator's shape rules ──
 const schema = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'answer-schema.json'), 'utf8'));
