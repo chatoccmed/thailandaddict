@@ -16,11 +16,11 @@
 | 1 | PLACE-SCHEMA v1 — ตกลงกับสาย 1 ก่อนนำร่องน่าน | `_internal/streams/PLACE-SCHEMA-v1.md` (sidecar `_internal/places/<prov>/<id>.json`) | — | ✅ s1 ยอมรับแล้ว (§11) |
 | 2 | D1 DDL ร่าง (content DB) | `db/schema/0001_init.sql` (ทดสอบกับ SQLite 3.51 ในเครื่องแล้ว) | — | ✅ ร่าง |
 | 3 | API v1 สัญญา + shapes ให้แอปทำ mock | `db/API-v1.md` | — | ✅ s6-app ยืนยันว่าครอบคลุมครบ (รวม §6 · c19d9609) |
-| 4 | `check-place.mjs` — ตัวตรวจบล็อก `place` + คำนวณ confidence แบบ deterministic · พิสูจน์ว่าแดงด้วยตัวอย่างผิด | `db/scripts/check-place.mjs` + `test-check-place.mjs` (46 cases: 36 must-fail + confidence arithmetic) | #1 | ✅ 2026-12-03 · ยังไม่อยู่ใน build gate (ต้องให้ห้องควบคุมใส่ใน build-test.sh เมื่อมีไฟล์จริง) |
+| 4 | `check-place.mjs` — ตัวตรวจบล็อก `place` + คำนวณ confidence แบบ deterministic · พิสูจน์ว่าแดงด้วยตัวอย่างผิด | `db/scripts/check-place.mjs` + `test-check-place.mjs` · ตัวคำนวณ confidence/TTL/วันตรวจซ้ำ แยกเป็น `db/scripts/lib/confidence.mjs` (ใช้ร่วมกับ ingest และ gate ของสาย 4) | #1 | ✅ 2026-12-03 · เพิ่ม `hours.lastEntry` + คีย์แปลกใน hours = error (เทส 77) · ยังไม่อยู่ใน build gate |
 | 5 | zod schema ของ `place` (optional) เพิ่มใน `astro/src/lib/schemas.mjs` | patch + claim | #1, ห้องควบคุม | ⏳ |
 | 6 | ingest v0: repo JSON → ไฟล์ SQLite ในเครื่อง (ไม่แตะ Cloudflare) — reviews→stay places, restaurant blocks→eat places (legacy-unsourced), hotel-coords/pin-fixes/pin-keeps→geo facts+events, entry-rules→country_rules, lists/list_items | `db/scripts/ingest.mjs` → `db/out/ta_content.sqlite` (gitignored) + `test-ingest.mjs` (21 กรณี) | #2 | 🟡 2026-12-03 ส่วนแรกเสร็จ: `_internal/places` (น่าน 29 ที่) + รายการจัดอันดับที่มี placeId · ที่เหลือ (โรงแรม, pin-fixes, entry-rules, moves, ชื่อ 7 ภาษา) = HANDOFF §3 ลำดับ 4 |
-| 7 | mock fixture จาก ingest จริง (น่าน) ให้ s6-app — ข้อมูลจริงจาก repo ไม่ใช่ข้อมูลแต่ง | `db/mock/nan/*.json` | #6 | ⏳ |
-| 8 | gate รอบอายุ (hours 90 วัน · status 180 · ราคา 90 · เรือ/ฤดู 30) แบบเดียวกับ check-entry-rules — เตือนก่อน แดงเมื่อสาย 1 ใช้บล็อก place แล้ว | `db/scripts/check-freshness.mjs` | #4 | ⏳ |
+| 7 | mock fixture จาก ingest จริง (น่าน) ให้ s6-app — ข้อมูลจริงจาก repo ไม่ใช่ข้อมูลแต่ง | `db/scripts/export-mock.mjs` → `db/mock/nan/` (99 ไฟล์ th+en) + `test-export-mock.mjs` (ตัวตรวจรูปร่างตาม API-v1) | #6 | ✅ 2026-12-03 (`b02d0401`) |
+| 8 | gate รอบอายุ (hours 90 วัน · status 180 · ราคา 90 · เรือ/ฤดู 30) แบบเดียวกับ check-entry-rules — เตือนก่อน แดงเมื่อสาย 1 ใช้บล็อก place แล้ว | `db/scripts/check-freshness.mjs` + เทส 9 กรณี | #4 | ✅ 2026-12-03 (`b2fbac15`) เตือนอย่างเดียว · `--strict` แดงเมื่อ owner สั่ง |
 | 9 | Worker API v1 (1a) — โค้ดเป็นโมดูลแยก `db/worker/api-v1.js` ให้ `worker.js` import แค่บรรทัดเดียว (ลดการชนไฟล์ core) | โมดูล + เทส local (`wrangler dev` ไม่ต้อง deploy — ถามห้องควบคุมก่อนรัน) | #6, D1 สร้างแล้ว | ⏳ |
 | 10 | สร้าง D1 `ta_content` บนบัญชี chatoccmed + binding ใน `wrangler.jsonc` | — | **owner พิมพ์ OK + ห้องควบคุมทำ** | ⏳ |
 | 11 | badge "ยืนยันจาก N แหล่ง · วันที่" บนเว็บ (layout) | patch layout + claim | #4, #6 | ⏳ |
@@ -32,7 +32,9 @@
 | 17 | คิวตรวจโดยคน (review_queue) — เริ่มเป็นไฟล์ markdown รายสัปดาห์ให้ owner/ผู้ตรวจ | รายงาน | #4 | ⏳ |
 
 | 18 | ข้อเพิ่มจาก s6-app (API-v1 §6): `/fx` (อ่านเงื่อนไข ธปท.+ECB ก่อน) · `/info` emergency/scams/health เป็น block JSON (สาย 1 เขียน) · `/moves` + ตาราง `place_moves` · รูป `variants` (ต้องเลือกวิธี resize) · `/meta` flags/notices · pack format + country pack | API-v1 §6 | — | 🟡 สัญญาแล้ว ยังไม่ทำ |
-| 19 | DDL `ta_user` (`db/schema/0100_user.sql`) ตาม s6 §4.4 — ยังไม่เปิดใช้จนกว่า owner อนุมัตินโยบายความเป็นส่วนตัว | DDL | s6-app | 🟡 2026-12-04 ตาราง `reports` + `report_queue` + `retention_log` ร่างแล้ว (รายงานสถานะมาก่อนตามที่ owner ตัดสิน) · เหลือ: บัญชี · session · consent · saved · trips · deletion |
+| 19 | DDL `ta_user` (`db/schema/0100_user.sql`) ตาม s6 §4.4 — ยังไม่เปิดใช้จนกว่า owner อนุมัตินโยบายความเป็นส่วนตัว | DDL + `test-user-schema.mjs` (15 กรณี) | s6-app | ✅ ส่วน MVP ครบ 2026-12-03 (`3f97a572`) · v1.1 (trip_members · push_tokens · wallet/expenses) ยังไม่ทำ |
+| 21 | **planner data ตามข้อเสนอสาย 4** — terminals · leg_segments · constraint_instances ฯลฯ | DDL ใน `0001` + API-v1 §6.12 | สาย 4 | 🟡 DDL+สัญญาเสร็จ 2026-12-03 (`becc2b7c`) · รอสาย 4 เขียน seed `db/seed/*.json` → สาย 2 เขียน ingest |
+| 22 | **offers/partners ตามข้อเสนอสาย 7** | `0003_offers.sql` + API-v1 §6.13 | สาย 7 | 🟡 DDL+สัญญาเสร็จ 2026-12-03 · เหลือ ingest offers จากลิงก์ในเนื้อหา + `db/seed/partners.json` (สาย 7) |
 | 20 | ข้อมูลแผนสำเร็จรูป (itineraries) — สาย 4 เป็นเจ้าของโมเดล สาย 2 เก็บ+เสิร์ฟ+ตรวจว่าทุกจุดชี้ placeId จริง | `/itineraries` | สาย 4 | ⏳ |
 
 ลำดับเหตุผล: #1 ปลดล็อกสาย 1 → #4 ทำให้สเปกบังคับได้ → #6 พิสูจน์ว่าข้อมูลเดิมเข้า D1 ได้โดยไม่ต้องใช้ Cloudflare → #7 ทำให้แอปมีข้อมูลจริงให้ทดสอบ → #9/#10 ขึ้นจริง
@@ -65,6 +67,7 @@
 - เรื่อง KV อีเมลไม่มี TTL (ข้อ 4) ส่งต่อให้คนที่ถือ `worker.js`
 
 ## 6.1 คำตอบถึงสายอื่น (เขียนในไฟล์ เพราะคนทำต่อใช้ Claude คนละบัญชีและไม่เห็นข้อความ)
+- **2026-12-03 (บัญชีใหม่) · ตอบ 3 สายใน `db/API-v1.md`:** สาย 6 R1–R5 รายงานสถานะ → §6.11 (รับทุกข้อ · **ไม่เก็บพิกัดผู้ใช้แล้ว** เครื่องส่งแค่ "ใกล้/ไกล") · สาย 4 legs/constraints → §6.12 (รับทั้ง 5 ข้อ · ใช้ `visit.minutes` เดิม + `hours.lastEntry` ใหม่ · seed `db/seed/` สาย 4 เขียน · gate ใช้ `lib/confidence.mjs`) · สาย 7 offers → §6.13 (ไฟล์ `0003` · target แบบ polymorphic + ingest ตรวจ · pack มี offer แต่ไม่มีราคา · gate เพิ่มได้)
 - **s8-community · รายงานสถานะจากผู้ใช้ (2026-12-04):** คำตอบเต็มอยู่ใน `db/API-v1.md` §6.9 · สรุป:
   - (a) ผู้ใช้กี่คนก็นับเป็น **1 แหล่ง** (publisher `thailandaddict-user-reports`)
   - (b) รายงาน**ไม่**ทำให้ fact หมดอายุเอง · API แสดงแถบ "กำลังตรวจ" (`pendingReport`) แทน · owner สั่ง `hold-unknown` เองได้
@@ -77,6 +80,7 @@
 - (ไม่มี — s1 ตอบ 4 คำถามแล้ว · s6 ส่งความต้องการ `ta_user` แล้วใน `STREAM-6-app.md` §4.4)
 
 ## 8. Done log
+- 2026-12-03 (บัญชีใหม่) — mock จริงให้แอป `db/mock/nan/` + ตัวตรวจรูปร่าง · ingest: รูปจากการ์ดที่มีเครดิต (10 รูป), ชื่อรายการไม่มี HTML, data version = hash ของข้อมูล · `lib/confidence.mjs` · `check-freshness.mjs` · ตอบสาย 4/6/7 (DDL `0001`/`0003`/`0100` + API §6.11–6.13) · `ta_user` ส่วน MVP · commit `b02d0401` `c0f49bb9` `becc2b7c` `b2fbac15` `3f97a572`
 - 2026-12-04 — ตอบสเปกรายงานสถานะของสาย 8 (API-v1 §6.9) · `0100_user.sql` ตาราง reports/report_queue/retention_log · กฎตัวตรวจ `user-report-shape` + เทส 9 กรณีใหม่ (รวม 74)
 - 2026-12-03 — `ingest.mjs` ส่วนแรก: น่าน 29 สถานที่ · 161 ข้อเท็จจริง · 114 แหล่ง · 3 รายการ (การ์ดผูก placeId 29/29) → SQLite 636 KB · confidence มาจากตัวตรวจ ไม่คำนวณซ้ำ · ตัวตรวจเจอ error = ไม่เขียนไฟล์ · ตาราง `place_moves` (0002) · เขียน `STREAM-2-HANDOFF.md` ให้คนทำต่อ
 - 2026-12-03 — ไฟล์สถานที่จริงชุดแรก: คาเฟ่น่าน 9 ร้าน (s1 commit 60f82614) ผ่านตัวตรวจ 0 error · การ์ดใน top10 คาเฟ่น่านมี placeId ครบ 9/9 ทั้ง TH/EN · ทุกหน้าได้ confidence **low** เพราะราคามีแหล่งเดียว (Wongnai) · สถานะ high ทั้ง 9 · แช่แข็งเป็น fixture + snapshot ผลไว้ (`db/scripts/fixtures/real/`, `real-nan-expected.json`) · เทส 65 กรณีผ่าน
