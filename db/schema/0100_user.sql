@@ -10,7 +10,8 @@
 -- Report tables first (owner 2026-12-04: status reports come first), then the MVP account tables s6 asked for
 -- (STREAM-6-app.md §4.4): users · identities · sessions · provider_tokens · consents · saved_places · trips ·
 -- deletion_requests · deletion_log. v1.1 (trip_members, push_tokens, wallet_items, expenses) comes later.
--- Deleting a user = DELETE FROM users: every personal row cascades away, reports keep the place signal with
+-- Deleting a user = DELETE FROM users: every personal row cascades away (consents are first copied, unlinked, into
+-- consent_archive for 3 years: see the end of this file), reports keep the place signal with
 -- user_id set to NULL, and deletion_requests/deletion_log keep only what proves the deletion happened.
 
 PRAGMA foreign_keys = ON;
@@ -156,5 +157,41 @@ CREATE TABLE deletion_requests (               -- what the user is told: receive
 CREATE TABLE deletion_log (                    -- no identifiers: proof of what a deletion removed
   request_id  TEXT NOT NULL REFERENCES deletion_requests(id),
   at          TEXT NOT NULL,
-  rows        TEXT NOT NULL CHECK (json_valid(rows))   -- {"sessions":2,"saved_places":14,"trips":1,"reports_unlinked":3}
+  rows        TEXT NOT NULL CHECK (json_valid(rows))   -- {"sessions":2,"saved_places":14,"trips":1,"reports_unlinked":3,"consents_archived":2}
 );
+
+-- ───────────────────────── consent proof kept after the account is gone ─────────────────────────
+-- Owner 2026-12-03: no lawyer is available, so this is a reasoned default, not legal advice; change it if counsel
+-- ever says otherwise. Reasoning, from the PDPA (English translation, pdpathailand.com):
+--   §33 para 2: the erasure right does not apply "to the extent that" keeping data is necessary for legal claims
+--               or for compliance with the law → we may keep only what proves consent, nothing else.
+--   §78: a compensation claim is barred 3 years after the person knows of the damage and who the controller is
+--               (long stop 10 years after the act). A user who deletes their account knows who we are, so 3 years.
+--   §39(4): the record of processing must state the retention period → it is this column, not a guess in code.
+-- So on DELETE FROM users the consent rows are copied here WITHOUT user_id, email or provider ids. The only link
+-- back is the deletion request id, a random reference that only the user was shown: if they ever complain, they
+-- can give it to us; we cannot look anyone up by it. Rows are purged 3 years after the deletion (daily cron,
+-- retention_log rule 'consent_archive-3y').
+CREATE TABLE consent_archive (
+  id          INTEGER PRIMARY KEY,
+  request_id  TEXT REFERENCES deletion_requests(id),   -- NULL if the account was removed without a request
+  kind        TEXT NOT NULL,
+  granted     INTEGER NOT NULL CHECK (granted IN (0,1)),
+  policy_version TEXT NOT NULL,
+  channel     TEXT NOT NULL,
+  at          TEXT NOT NULL,                   -- when the user gave or withdrew it (copied as is)
+  archived_at TEXT NOT NULL,
+  purge_after TEXT NOT NULL                    -- archived_at + 3 years · DELETE: on this day (cron)
+);
+CREATE INDEX consent_archive_purge ON consent_archive(purge_after);
+CREATE TRIGGER consent_archive_no_update BEFORE UPDATE ON consent_archive
+  BEGIN SELECT RAISE(ABORT, 'consent_archive is append-only'); END;
+-- BEFORE DELETE runs before the ON DELETE CASCADE removes the consents rows
+CREATE TRIGGER users_archive_consents BEFORE DELETE ON users
+BEGIN
+  INSERT INTO consent_archive (request_id, kind, granted, policy_version, channel, at, archived_at, purge_after)
+  SELECT (SELECT id FROM deletion_requests WHERE user_id = OLD.id ORDER BY requested_at DESC LIMIT 1),
+         kind, granted, policy_version, channel, at,
+         strftime('%Y-%m-%dT%H:%M:%SZ', 'now'), strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '+3 years')
+  FROM consents WHERE user_id = OLD.id ORDER BY at, id;
+END;

@@ -24,6 +24,9 @@ run("INSERT INTO identities VALUES ('apple', 'sub-1', 'u1', ?)", T);
 run("INSERT INTO sessions (id, user_id, refresh_hash, device, created_at, expires_at) VALUES ('s1', 'u1', 'h1', 'ios', ?, '2027-01-01')", T);
 run("INSERT INTO provider_tokens VALUES ('u1', 'apple', x'00', 1, ?)", T);
 run("INSERT INTO consents (user_id, kind, granted, policy_version, channel, at) VALUES ('u1', 'privacy-notice', 1, '2026-12', 'app-ios', ?)", T);
+run("INSERT INTO consents (user_id, kind, granted, policy_version, channel, at) VALUES ('u1', 'marketing-email', 0, '2026-12', 'web', '2026-12-04T00:00:00Z')");
+run("INSERT INTO users (id, created_at) VALUES ('u2', ?)", T);
+run("INSERT INTO consents (user_id, kind, granted, policy_version, channel, at) VALUES ('u2', 'privacy-notice', 1, '2026-12', 'web', ?)", T);
 run("INSERT INTO saved_places (user_id, place_id, updated_at) VALUES ('u1', 'nan-cafe-erabica-coffee', ?)", T);
 run("INSERT INTO trips (id, user_id, data, updated_at) VALUES ('t1', 'u1', '{\"days\":[]}', ?)", T);
 run("INSERT INTO reports (id, place_id, kind, field, user_id, observed_at, received_at, weight) VALUES ('r1', 'nan-eat-wanda', 'closed', 'status', 'u1', ?, ?, 'low')", T, T);
@@ -41,9 +44,21 @@ ok(!userCols.some((c) => /name|photo|phone|birth/.test(c)), 'users has no name /
 
 console.log('delete the account');
 run("DELETE FROM users WHERE id = 'u1'");
-for (const t of ['identities', 'sessions', 'provider_tokens', 'consents', 'saved_places', 'trips']) ok(n(`SELECT count(*) n FROM ${t}`) === 0, `${t}: gone`);
+for (const t of ['identities', 'sessions', 'provider_tokens', 'consents', 'saved_places', 'trips']) ok(n(`SELECT count(*) n FROM ${t} WHERE user_id = 'u1'`) === 0, `${t}: gone`);
 ok(n("SELECT count(*) n FROM reports WHERE id = 'r1' AND user_id IS NULL") === 1, 'report kept as a place signal, link to the user removed');
 ok(n("SELECT count(*) n FROM deletion_requests WHERE id = 'd1' AND user_id IS NULL") === 1, 'deletion request kept as proof, without the user id');
+
+console.log('consent proof after deletion (PDPA §33 para 2 · §78: 3 years)');
+const arch = db.prepare('SELECT * FROM consent_archive ORDER BY at').all();
+ok(arch.length === 2 && arch.every((a) => a.request_id === 'd1'), "both of u1's consent rows archived, tied only to the request reference 'd1'", JSON.stringify(arch));
+ok(arch[0].kind === 'privacy-notice' && arch[0].granted === 1 && arch[1].kind === 'marketing-email' && arch[1].granted === 0, 'what was granted and withdrawn is kept as it was');
+const acols = db.prepare("SELECT name FROM pragma_table_info('consent_archive')").all().map((r) => r.name);
+ok(!acols.some((c) => /user|email|subject|abuse/.test(c)), 'the archive has no user id / email / provider id column', JSON.stringify(acols));
+ok(arch.every((a) => a.purge_after.slice(0, 4) - a.archived_at.slice(0, 4) === 3 && a.purge_after.slice(4) === a.archived_at.slice(4)), 'purge_after = archived_at + exactly 3 years', JSON.stringify(arch[0]));
+ok(throws(() => run("UPDATE consent_archive SET granted = 1")), 'an archived row cannot be edited');
+ok(n("SELECT count(*) n FROM consents WHERE user_id = 'u2'") === 1, "another user's consents are untouched");
+run("DELETE FROM users WHERE id = 'u2'");
+ok(n("SELECT count(*) n FROM consent_archive WHERE request_id IS NULL") === 1, 'an account removed without a request is archived with no reference at all');
 
 console.log('kept apart from ta_content');
 ok(!fs.readdirSync(SCHEMA).some((f) => /^00\d\d_/.test(f) && /CREATE TABLE (users|sessions|consents|trips)\b/.test(fs.readFileSync(path.join(SCHEMA, f), 'utf8'))), 'no account table in any 00xx (ta_content) file');

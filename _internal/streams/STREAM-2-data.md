@@ -34,7 +34,7 @@
 | 18 | ข้อเพิ่มจาก s6-app (API-v1 §6): `/fx` (อ่านเงื่อนไข ธปท.+ECB ก่อน) · `/info` emergency/scams/health เป็น block JSON (สาย 1 เขียน) · `/moves` + ตาราง `place_moves` · รูป `variants` (ต้องเลือกวิธี resize) · `/meta` flags/notices · pack format + country pack | API-v1 §6 | — | 🟡 สัญญาแล้ว ยังไม่ทำ |
 | 19 | DDL `ta_user` (`db/schema/0100_user.sql`) ตาม s6 §4.4 — ยังไม่เปิดใช้จนกว่า owner อนุมัตินโยบายความเป็นส่วนตัว | DDL + `test-user-schema.mjs` (15 กรณี) | s6-app | ✅ ส่วน MVP ครบ 2026-12-03 (`3f97a572`) · v1.1 (trip_members · push_tokens · wallet/expenses) ยังไม่ทำ |
 | 21 | **planner data ตามข้อเสนอสาย 4** — terminals · leg_segments · constraint_instances ฯลฯ | DDL ใน `0001` + API-v1 §6.12 | สาย 4 | 🟡 DDL+สัญญาเสร็จ 2026-12-03 (`becc2b7c`) · รอสาย 4 เขียน seed `db/seed/*.json` → สาย 2 เขียน ingest |
-| 22 | **offers/partners ตามข้อเสนอสาย 7** | `0003_offers.sql` + API-v1 §6.13 | สาย 7 | 🟡 DDL+สัญญาเสร็จ 2026-12-03 · เหลือ ingest offers จากลิงก์ในเนื้อหา + `db/seed/partners.json` (สาย 7) |
+| 22 | **offers/partners ตามข้อเสนอสาย 7** | `0003_offers.sql` + API-v1 §6.13 | สาย 7 | 🟡 DDL+สัญญาเสร็จ · partners โหลดแล้ว (`e84a86a9`) · เหลือ ingest offers จากลิงก์ในเนื้อหา |
 | 20 | ข้อมูลแผนสำเร็จรูป (itineraries) — สาย 4 เป็นเจ้าของโมเดล สาย 2 เก็บ+เสิร์ฟ+ตรวจว่าทุกจุดชี้ placeId จริง | `/itineraries` | สาย 4 | ⏳ |
 
 ลำดับเหตุผล: #1 ปลดล็อกสาย 1 → #4 ทำให้สเปกบังคับได้ → #6 พิสูจน์ว่าข้อมูลเดิมเข้า D1 ได้โดยไม่ต้องใช้ Cloudflare → #7 ทำให้แอปมีข้อมูลจริงให้ทดสอบ → #9/#10 ขึ้นจริง
