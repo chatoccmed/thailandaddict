@@ -1,0 +1,38 @@
+{
+  "$comment": "Concierge answer shape (STREAM-5 §3.3) for output_config.format. Strict-compatible: no length/number limits here — validator V9 enforces them in code. Keep in sync with shapeErrors() in index.mjs (test.mjs checks the key lists match).",
+  "type": "object",
+  "properties": {
+    "lang": { "type": "string", "enum": ["th", "en", "zh", "ru", "ko", "ja", "hi", "he", "ar"] },
+    "blocks": {
+      "type": "array",
+      "description": "Paragraphs of the answer. Each block cites the ids (place:, fact:, guide:, leg:, constraint:) of every tool result it relies on. A block with a number, time, price or phone must cite the fact that contains it.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "description": "Plain text, no links, no markdown. Never claim to have visited." },
+          "cites": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["text", "cites"],
+        "additionalProperties": false
+      }
+    },
+    "places": { "type": "array", "items": { "type": "string" }, "description": "Every placeId the answer mentions." },
+    "unknowns": { "type": "array", "items": { "type": "string" }, "description": "Things the user asked that our data does not know. The app shows them as Unknown." },
+    "riskTopic": { "type": "string", "enum": ["none", "entry", "health", "emergency", "scams", "money", "transport"] },
+    "actions": {
+      "type": "array",
+      "description": "Suggestions the user taps; never done automatically. Links are built by the app from placeId.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["save_to_trip", "open_map", "book"] },
+          "placeId": { "type": "string" }
+        },
+        "required": ["type", "placeId"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["lang", "blocks", "places", "unknowns", "riskTopic", "actions"],
+  "additionalProperties": false
+}
