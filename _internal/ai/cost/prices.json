@@ -1,0 +1,16 @@
+{
+  "$comment": "THE price table for Claude API cost (Stream 5). USD per 1,000,000 tokens. Source: claude-api skill 'Current Models (cached: 2026-11-03)' + shared/prompt-caching.md Economics, read 2026-12-03. Re-check the official pricing page before real money is spent and whenever Anthropic changes prices — then edit only this file. Entries with verified:false are assumptions.",
+  "checkedAt": "2026-12-03",
+  "source": "claude-api skill (cached 2026-11-03)",
+  "batchDiscount": 0.5,
+  "cacheWriteMultiplier": { "5m": 1.25, "1h": 2 },
+  "models": {
+    "claude-opus-5-5": { "input": 4, "output": 20, "cacheRead": 0.2, "verified": true },
+    "claude-sonnet-5-5": { "input": 2, "output": 10, "cacheRead": 0.1, "verified": true },
+    "claude-haiku-5-5": {
+      "input": 0.1, "output": 0.5, "cacheRead": 0.01, "verified": false,
+      "$comment": "input/output verified for prompts ≤100K tokens. cacheRead assumed 0.1x (prompt-caching.md says ~0.1x 'elsewhere'; no Haiku 5.5 figure given) — [ต้องยืนยัน].",
+      "longPrompt": { "aboveTokens": 100000, "input": 0.5, "output": 2.5, "cacheRead": 0.05 }
+    }
+  }
+}

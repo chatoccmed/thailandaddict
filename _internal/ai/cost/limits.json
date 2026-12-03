@@ -1,0 +1,18 @@
+{
+  "$comment": "Money and abuse limits for the AI gateway (STREAM-5 §5.4, §5.6). Monthly budget set by the owner 2026-12-03 ($100, 'ตั้งไว้ก่อน'). The split and the daily cap are Stream 5's proposal; quotas are a proposal waiting for the owner (§11 q3).",
+  "monthlyUsd": 100,
+  "split": { "evalUsd": 20, "liveUsd": 80 },
+  "dailyLiveUsd": 2.6,
+  "alertAt": [0.5, 0.8],
+  "failClosed": true,
+  "quotaPerUserPerDay": { "status": "proposal — owner §11 q3", "chatMessages": 10, "plans": 2, "cameraImages": 10 },
+  "maxToolRounds": 6,
+  "maxUserInputChars": 2000,
+  "routes": {
+    "concierge": { "maxTokens": 8000, "$comment": "thinking tokens count toward max_tokens on Opus/Sonnet 5.5; tune after eval" },
+    "plan": { "maxTokens": 16000 },
+    "camera": { "maxTokens": 4000 },
+    "save-from-link": { "maxTokens": 2000 }
+  },
+  "modelPerRoute": { "status": "owner decides after eval (§4, §11 q4) — none chosen yet" }
+}
