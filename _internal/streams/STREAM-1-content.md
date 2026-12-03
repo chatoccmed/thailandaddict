@@ -2,6 +2,7 @@
 
 > เริ่ม 2026-12-03 · ห้องหลักสาย 1 ภายใต้ห้องควบคุม · อ่านคู่กับ `_internal/WORKSTREAMS-PLAN-2026-12.md` · `_internal/VERIFICATION-POLICY.md` · `_internal/MAP-DATA-POLICY.md` · `CLAUDE.md`
 > ตัวเลขทุกตัวในไฟล์นี้มาจาก `node _internal/streams/stream1-gap.mjs` (อ่านไฟล์จริง ไม่ได้ประมาณ) — รันซ้ำได้ทุกเมื่อ
+> **📌 คนรับงานต่อ: อ่าน `_internal/streams/STREAM-1-HANDOFF.md` ก่อน** (บันทึกงาน · สูตรทำหนึ่งจังหวัด · แผนถัดไป)
 
 ---
 
