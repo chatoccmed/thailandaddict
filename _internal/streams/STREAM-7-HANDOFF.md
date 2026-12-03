@@ -18,7 +18,9 @@
 cd ~/Sites/thailandaddict
 git status -sb | head -1          # ตรงกับ origin ไหม
 git log --oneline -10 -- _internal/streams/STREAM-7-revenue.md _internal/revenue _internal/qa/check-ranking-independence.mjs
-node _internal/qa/check-ranking-independence.mjs   # ต้องได้ ✓ PASS (~4 วิ)
+node _internal/qa/check-ranking-independence.mjs   # ต้องได้ ✓ PASS (~4–6 วิ) · exit 16 = แดง
+node _internal/qa/check-affiliate-placeholders.mjs  # ต้องได้ ✓ PASS (~5 วิ) · exit 17 = แดง
+node _internal/qa/check-ranking-independence.mjs --selftest && node _internal/qa/check-affiliate-placeholders.mjs --selftest
 ```
 
 ---
@@ -30,7 +32,9 @@ node _internal/qa/check-ranking-independence.mjs   # ต้องได้ ✓ P
 | 2026-12-03 | เปิดสาย 7 · ตรวจจุดรายได้ในโค้ดจริง · เขียน `STREAM-7-revenue.md` (แผนที่จุดรายได้ตลอดทริป 13 ขั้น · ตารางโปรแกรมใหม่ 6 กลุ่มพร้อม URL+วันที่ที่อ่าน · มาร์เก็ตเพลส 3 ขั้น · คำถามทนาย 20 ข้อ · ตัวเลือกสมาชิก+ 4 แบบ · กติกาอันดับไม่ขึ้นกับค่าคอม 7 ข้อ · backlog 17 ข้อ) · ลงชื่อใน claims | `ceb3ede7` (push ขึ้น origin แล้วโดยห้องควบคุม) |
 | 2026-12-03 | backlog #8: เขียน `_internal/qa/check-ranking-independence.mjs` — ตรวจ (1) ฟิลด์ค่าคอมในข้อมูล/DB schema (2) ป้ายสปอนเซอร์ในรายการมีอันดับ (3) โค้ดที่เรียงตามเงิน · พิสูจน์แล้วด้วยข้อมูลตัวอย่างที่ผิดจริง (จับได้ครบ 3 แบบ exit 14) และข้อมูลจริงทั้งเว็บผ่าน (20,351 ไฟล์ JSON · 90,915 รายการมีอันดับ · 45 ไฟล์โค้ด · ~4 วิ) · **ยังไม่ต่อเข้า `build-test.sh`** | (commit นี้) |
 | 2026-12-03 | backlog #6: เขียน `_internal/revenue/PARTNER-DISPLAY-RULES.md` · เจอช่องว่าง: footer disclosure ไม่มีชื่อ Klook ทั้งที่ใช้อยู่ ~45,000 ลิงก์ | (commit นี้) |
-| 2026-12-03 | เขียนไฟล์นี้ (ส่งต่องาน) | (commit นี้) |
+| 2026-12-03 | เขียนไฟล์นี้ (ส่งต่องาน) | `1e5b9917` |
+| 2026-12-03 รอบ 3 (Claude บัญชีใหม่) | `check-ranking-independence.mjs` ย้าย **exit 14 → 16** (14 ถูกด่าน twins ใช้ไปแล้ว · 15 = check-batch-quality ของสาย 9) + `--selftest` · gate ใหม่ `check-affiliate-placeholders.mjs` (**exit 17** · baseline `_internal/revenue/placeholder-baseline.json` = 12Go 16 หน้า · Airalo 1 · SafetyWing 1 · คำแปลของหน้าเดิมผ่าน · GYG ยกเว้น) · ทั้งสองตัวพิสูจน์แล้วว่าแดงได้ (สำเนาที่จงใจทำพังทำให้ selftest แดง) | `38b52f16` |
+| 2026-12-03 รอบ 3 | ส่งข้อเสนอให้สาย 9 ต่อทั้งสอง gate เข้า `build-test.sh` (บรรทัด `run_gate` พร้อมใช้ อยู่ใน §3.1 ข้อ 1) · `LAWYER-BRIEF.md` จดหมายถึงทนายพร้อมส่ง (ชุดเดียวกับ `STREAM-8-lawyer-questions.md`) · `OFFERS-SPEC-DRAFT.md` ข้อเสนอสเปกถึงสาย 2 · เจอ: ปุ่ม Klook ในแถวประกันของ `trip.html` ใช้อยู่ตั้งแต่ 2026-06-23 → ถาม owner (STREAM-7 §10 ข้อ 3a) | (commit นี้) |
 
 **สิ่งที่ยังไม่ได้ทำโดยตั้งใจ:** ไม่สมัครโปรแกรมใด · ไม่เปิดบัญชี · ไม่ยอมรับเงื่อนไข · ไม่ส่งข้อความหาใคร · ไม่แก้ `affiliate.ts` / `worker.js` / `trip.html` / layout / `gen-*.mjs` · ไม่ build / deploy / push
 
@@ -85,11 +89,19 @@ node _internal/qa/check-ranking-independence.mjs   # ต้องได้ ✓ P
 ## 3. แผนการทำงานต่อ (เรียงลำดับ)
 
 ### 3.1 ทำได้เลย ไม่ต้องรอ owner
-1. **ต่อ `check-ranking-independence.mjs` เข้า `build-test.sh`** — ประสานสาย 9 (เจ้าของ build-test) · เสนอ exit code 14 (ว่างอยู่ ณ 2026-12-03 — เช็คหัวไฟล์ `build-test.sh` อีกรอบ) · `build-test.sh` ไม่ใช่ไฟล์แกนตามรายการ แต่สาย 9 ดูแล → ลงชื่อ + บอกก่อน
-2. **gate กัน placeholder ใหม่** (ส่วนหนึ่งของ backlog #3): สคริปต์ที่ล้มเมื่อมี `__[A-Z0-9_]+__` ใน `astro/src/content/**` เพิ่มจากจำนวนฐาน (12GO 32 · AIRALO 2 · SAFETYWING 2 · ยกเว้น GYG) — เขียนสคริปต์ใน `_internal/qa/` ได้เลย ต่อเข้า build-test ผ่านสาย 9
+1. **รอสาย 9 ต่อ 2 gate เข้า `build-test.sh`** (ส่งข้อเสนอแล้ว 2026-12-03 รอบ 3 · ยังไม่ตอบ ณ ตอนเขียน) — ถ้าสาย 9 ให้เราทำเอง: ลงชื่อ `build-test.sh` ใน claims ก่อน แล้วใส่ก่อน `astro build` ข้าง coords/mapattr:
+   ```bash
+   run_gate ranking 16 "ranking independence — rankings never see commission (STREAM-7 §7)" -- \
+     node _internal/qa/check-ranking-independence.mjs
+   run_gate placeholders 17 "affiliate placeholders — no new __TOKEN__ links that earn nothing" -- \
+     node _internal/qa/check-affiliate-placeholders.mjs
+   ```
+   + เพิ่มบรรทัดหัวไฟล์ `#  16 …` `#  17 …` · ถ้าสาย 9 เปลี่ยนเลข ให้แก้ `process.exit(16/17)` + selftest ในสคริปต์ให้ตรง
+2. ✅ **gate กัน placeholder ใหม่** — เสร็จรอบ 3 (`check-affiliate-placeholders.mjs`) · เมื่อ owner สมัครแล้วและ placeholder หายจากเนื้อหา: **ลบ token นั้นออกจาก `placeholder-baseline.json`** (gate จะพิมพ์บอก) ห้ามเพิ่มหน้าใน baseline เพื่อให้เขียว
 3. **แก้ disclosure ให้มี Klook** (backlog #7) — ต้อง claim `astro/src/layouts/*` (ไฟล์แกน) + สาย 3 แปล 9 ภาษา + ห้องควบคุม build · ดู `ftAff` ใน `ReviewLayout.astro` (และค้นใน `RoundupLayout`/`ArticleLayout`/`gen-hubs.mjs` ด้วย)
-4. **เตรียมคำถามทนายเป็นจดหมายพร้อมส่ง** (`_internal/revenue/LAWYER-BRIEF.md`) — owner เป็นคนส่ง · Claude ไม่ส่ง
-5. **สเปก `offers` ร่วมกับสาย 2** (backlog #12) — ร่างใน `_internal/revenue/` แล้วเสนอสาย 2 · ห้ามแก้ `db/schema` เอง
+4. ✅ **จดหมายทนาย** `_internal/revenue/LAWYER-BRIEF.md` — owner เติม `[…]` ในสำเนาที่ส่ง (ไม่ใช่ในไฟล์) และส่งเอง · คำตอบ → `LEGAL-ANSWERS.md`
+5. 🟡 **สเปก `offers`** `_internal/revenue/OFFERS-SPEC-DRAFT.md` — ร่างแล้ว · รอสาย 2 ตอบคำถาม §6 ของไฟล์นั้น · ถ้าสาย 2 ตอบ "ใช่" ข้อ 4 → เพิ่มใน ranking gate: ตาราง `lists`/`list_items`/`places`/`facts` ห้ามมีคอลัมน์ `offer_id`/`partner_id`
+6. **ปุ่ม Klook ในแถวประกันของ `trip.html`** — รอ owner ตัดสิน (STREAM-7 §10 ข้อ 3a) · ถ้าให้ปิด: ไฟล์เป็นของสาย 4 → แจ้งสาย 4/ห้องควบคุม ไม่แก้เอง
 
 ### 3.2 รอ owner (STREAM-7 §10) — แล้วค่อยทำต่อ
 | owner ทำ | แล้ว Claude ทำ |
