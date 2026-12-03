@@ -18,7 +18,9 @@ CREATE TABLE partners (
   app_use         TEXT NOT NULL DEFAULT 'unknown' CHECK (app_use IN ('allowed','web_only','unknown')),   -- the app gets an offer only when 'allowed'
   terms_url       TEXT,
   terms_checked_at TEXT,                          -- date the full agreement was read
-  disclosure_key  TEXT NOT NULL DEFAULT 'aff.generic'   -- i18n key of the disclosure line
+  disclosure_key  TEXT NOT NULL DEFAULT 'aff.generic',  -- i18n key of the disclosure line
+  -- R9: insurance programmes stay held until the lawyer answers (STREAM-7 §5 C). Lift by changing this CHECK in a new migration.
+  CHECK (kind <> 'insurance' OR status IN ('held','ended'))
 );
 
 -- something bookable, attached to a place, a leg, a province or a pre-trip checklist item
@@ -38,7 +40,10 @@ CREATE TABLE offers (
   checked_at      TEXT NOT NULL,                  -- last time the link was seen working, by a PAIRED check (CLAUDE.md: Agoda throttling)
   check_result    TEXT NOT NULL DEFAULT 'ok' CHECK (check_result IN ('ok','redirected','dead','throttled')),   -- throttled ≠ dead
   status          TEXT NOT NULL DEFAULT 'live' CHECK (status IN ('live','hidden')),
-  CHECK (price_from IS NULL OR (price_as_of IS NOT NULL AND price_source IS NOT NULL))   -- R7: a price always says when + where from
+  CHECK (price_from IS NULL OR (price_as_of IS NOT NULL AND price_source IS NOT NULL)),  -- R7: a price always says when + where from
+  -- R9 by product, whatever the partner (s7 2026-12-03: Klook is live and also sells insurance): an insurance
+  -- offer can only be stored hidden until the lawyer answers. Lift with the partners CHECK above.
+  CHECK (product_kind <> 'insurance' OR status = 'hidden')
 );
 CREATE INDEX offers_target ON offers(target_kind, target_id);
 

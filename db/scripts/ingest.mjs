@@ -131,12 +131,13 @@ const q = {
   listI18n: ins('list_i18n', ['list_id', 'locale', 'title', 'url_path']),
   listItem: ins('list_items', ['list_id', 'rank', 'place_id', 'card_name']),
   meta: ins('meta', ['k', 'v']),
+  partner: ins('partners', ['id', 'name', 'kind', 'link_mode', 'status', 'app_use', 'terms_url', 'terms_checked_at', 'disclosure_key']),
 };
 
 // category labels (small, fixed; the app shows these as filter chips)
 const CAT_NAMES = { eat: ['ร้านอาหาร', 'Restaurants'], cafe: ['คาเฟ่', 'Cafés'], see: ['ที่เที่ยว', 'Things to see'], shop: ['ช้อปปิ้ง', 'Shopping'], stay: ['ที่พัก', 'Places to stay'], kids: ['เที่ยวกับเด็ก', 'With kids'] };
 
-const stats = { provinces: 0, places: 0, facts: 0, sources: 0, hours: 0, lists: 0, listItems: 0, listItemsLinked: 0, search: 0, images: 0 };
+const stats = { partners: 0, provinces: 0, places: 0, facts: 0, sources: 0, hours: 0, lists: 0, listItems: 0, listItemsLinked: 0, search: 0, images: 0 };
 const warnings = [];
 const provinceCoords = readJson(path.join(ROOT, '_internal/province-coords.json')) || {};
 
@@ -291,6 +292,20 @@ try {
   // card image for every place = its first credited image (denormalised for list queries)
   db.exec('UPDATE places SET hero_img = (SELECT src FROM place_images i WHERE i.place_id = places.id ORDER BY pos LIMIT 1)');
 
+  // ── 3c2. partners (db/seed/partners.json, written by Stream 7 · API-v1 §6.13). Only the `partners` array is
+  // data; top-level keys starting with "_" are notes. The 0003 CHECKs (insurance held, link modes…) apply as rows go in.
+  const seedPartners = readJson(path.join(path.resolve(ROOT, opt('--seed-root', 'db/seed')), 'partners.json'));
+  if (seedPartners) {
+    if (!Array.isArray(seedPartners.partners)) throw new Error('db/seed/partners.json: no "partners" array');
+    for (const r of seedPartners.partners) {
+      const extra = Object.keys(r).filter((k) => !['id', 'name', 'kind', 'link_mode', 'status', 'app_use', 'terms_url', 'terms_checked_at', 'disclosure_key'].includes(k));
+      if (extra.length) throw new Error(`partners.json ${r.id}: unknown key(s) ${extra.join(', ')}`);
+      try { q.partner.run(r.id, r.name, r.kind, r.link_mode, r.status ?? 'pending', r.app_use ?? 'unknown', r.terms_url ?? null, r.terms_checked_at ?? null, r.disclosure_key ?? 'aff.generic'); }
+      catch (e) { throw new Error(`partners.json ${r.id}: ${e.message}`); }
+      stats.partners++;
+    }
+  }
+
   // ── 3d. meta ──
   let sha = 'unknown';
   try { sha = execFileSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
@@ -331,6 +346,7 @@ if (JSON_OUT) console.log(JSON.stringify({ out: rel(OUT), bytes, stats, warnings
 else {
   log(`ingest → ${rel(OUT)} (${(bytes / 1024).toFixed(0)} KB) · data version ${stats.dataVersion}`);
   log(`  provinces ${stats.provinces} · places ${stats.places} · facts ${stats.facts} · sources ${stats.sources} · hours rows ${stats.hours} · search rows ${stats.search} · images ${stats.images} (credited only)`);
+  log(`  partners ${stats.partners} (db/seed/partners.json)`);
   log(`  lists ${stats.lists} · cards ${stats.listItems} (${stats.listItemsLinked} linked to a place)`);
   for (const w of warnings) log(`  ⚠ ${w}`);
   for (const p of problems) log(`  ✖ ${p}`);

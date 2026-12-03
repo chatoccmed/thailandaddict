@@ -88,6 +88,21 @@ try {
     ok(d4.prepare('SELECT count(*) n FROM places WHERE hero_img IS NOT NULL AND id <> ?').get(er).n === 0, 'places with no credited image have no hero_img');
     d4.close(); }
 
+  console.log('partners seed (db/seed/partners.json shape)');
+  { const seed = path.join(tmp, 'seed'); fs.mkdirSync(seed);
+    const P = (o) => ({ id: 'klook', name: 'Klook', kind: 'activity', link_mode: 'stamp', status: 'live', app_use: 'unknown', terms_url: null, terms_checked_at: null, disclosure_key: 'aff.generic', ...o });
+    const put = (rows, extra = {}) => fs.writeFileSync(path.join(seed, 'partners.json'), JSON.stringify({ _what: 'notes are skipped', ...extra, partners: rows }));
+    put([P(), P({ id: 'safetywing', name: 'SafetyWing', kind: 'insurance', link_mode: 'none', status: 'held' })]);
+    const o5 = path.join(tmp, 'p.sqlite');
+    const r5 = ingest(REAL, o5, ['--seed-root', seed]);
+    ok(r5.status === 0 && JSON.parse(r5.stdout).stats.partners === 2, 'partners array loaded; "_" note keys ignored', r5.stdout.slice(0, 300));
+    put([P({ id: 'x', name: 'X', kind: 'insurance', link_mode: 'none', status: 'live' })]);
+    const o6 = path.join(tmp, 'p2.sqlite');
+    ok(ingest(REAL, o6, ['--seed-root', seed]).status === 1 && !fs.existsSync(o6), 'an insurance partner marked live → exit 1, nothing written (R9)');
+    put([P({ commission: 5 })]);
+    const o7 = path.join(tmp, 'p3.sqlite');
+    ok(ingest(REAL, o7, ['--seed-root', seed]).status === 1 && !fs.existsSync(o7), 'an unknown key (e.g. commission) in a partner row → exit 1, nothing written'); }
+
   console.log('must fail');
   { const bad = path.join(tmp, 'bad'); fs.mkdirSync(path.join(bad, 'nan'), { recursive: true });
     const p = JSON.parse(fs.readFileSync(path.join(REAL, 'nan', `${er}.json`), 'utf8'));
