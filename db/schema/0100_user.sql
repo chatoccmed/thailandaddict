@@ -7,8 +7,11 @@
 -- Links run one way: ta_user may hold ta_content ids (place_id, '<placeId>#sN'); ta_content holds nothing from here.
 -- Every column with personal data says when it is deleted; a daily cron does it and logs the run.
 --
--- This file starts with the report tables (owner 2026-12-04: status reports come first). Accounts, sessions,
--- consents, saved places, trips and deletion requests (s6 §4.4) are added here next (Stream 2 backlog #19).
+-- Report tables first (owner 2026-12-04: status reports come first), then the MVP account tables s6 asked for
+-- (STREAM-6-app.md §4.4): users · identities · sessions · provider_tokens · consents · saved_places · trips ·
+-- deletion_requests · deletion_log. v1.1 (trip_members, push_tokens, wallet_items, expenses) comes later.
+-- Deleting a user = DELETE FROM users: every personal row cascades away, reports keep the place signal with
+-- user_id set to NULL, and deletion_requests/deletion_log keep only what proves the deletion happened.
 
 PRAGMA foreign_keys = ON;
 
@@ -39,7 +42,7 @@ CREATE TABLE reports (
   note        TEXT CHECK (note IS NULL OR length(note) <= 200),  -- DELETE: queue closed + 90 days
   locale      TEXT,
   client      TEXT CHECK (client IN ('app-ios','app-android','web')),
-  user_id     TEXT,                            -- NULL = not logged in · SET NULL: account deleted OR queue closed + 90 days
+  user_id     TEXT REFERENCES users(id) ON DELETE SET NULL,   -- NULL = not logged in · SET NULL: account deleted OR queue closed + 90 days
   observed_at TEXT NOT NULL,                   -- when the user tapped, in server time: received_at − (sentAt − observedAt)
                                                -- when the client sends sentAt (device clock may be wrong, R3) · ≤14 days old
   received_at TEXT NOT NULL,
@@ -70,4 +73,88 @@ CREATE TABLE retention_log (
   ran_at    TEXT NOT NULL,
   rule      TEXT NOT NULL,                     -- 'reports.note-close+90d' | 'reports.user_id' | 'reports.abuse_key-30d' (+ client_report_id)
   rows      INTEGER NOT NULL
+);
+
+-- ───────────────────────── accounts (MVP · s6 §4.4) ─────────────────────────
+CREATE TABLE users (
+  id          TEXT PRIMARY KEY,                -- random, ours; never the provider's subject
+  email       TEXT,                            -- optional; Apple may give a private relay address · DELETE: with the user
+  locale      TEXT,
+  created_at  TEXT NOT NULL,
+  last_seen_at TEXT                            -- day precision is enough (inactive-account policy, if the owner sets one)
+  -- no name, no photo, no phone, no birth date: not needed for anything the app does
+);
+CREATE TABLE identities (                      -- sign in with Apple / Google; one user may link both
+  provider    TEXT NOT NULL CHECK (provider IN ('apple','google')),
+  subject     TEXT NOT NULL,                   -- the provider's stable user id ('sub')
+  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at  TEXT NOT NULL,
+  PRIMARY KEY (provider, subject)
+);
+CREATE INDEX identities_user ON identities(user_id);
+CREATE TABLE sessions (
+  id          TEXT PRIMARY KEY,                -- random
+  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  refresh_hash TEXT NOT NULL UNIQUE,           -- SHA-256 of the refresh token; the token itself is never stored
+  device      TEXT CHECK (device IN ('ios','android','web')),   -- coarse only: no model, no device id
+  created_at  TEXT NOT NULL,
+  expires_at  TEXT NOT NULL,                   -- DELETE: expired + 7 days (cron)
+  revoked_at  TEXT
+);
+CREATE INDEX sessions_user ON sessions(user_id);
+CREATE TABLE provider_tokens (                 -- only what account deletion needs: Apple revoke (s6 §5.0 A2, TN3194)
+  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider    TEXT NOT NULL CHECK (provider IN ('apple')),
+  token_enc   BLOB NOT NULL,                   -- refresh token, AES-GCM encrypted; key = Worker secret, never in D1
+  key_version INTEGER NOT NULL,                -- so the key can be rotated
+  created_at  TEXT NOT NULL,
+  PRIMARY KEY (user_id, provider)
+);
+CREATE TABLE consents (                        -- history, append-only: a change is a new row, never an edit
+  id          INTEGER PRIMARY KEY,
+  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind        TEXT NOT NULL,                   -- 'privacy-notice' | 'analytics' | 'marketing-email' | 'push' … (s6 privacy centre)
+  granted     INTEGER NOT NULL CHECK (granted IN (0,1)),
+  policy_version TEXT NOT NULL,                -- version of the notice the user saw
+  channel     TEXT NOT NULL CHECK (channel IN ('app-ios','app-android','web')),
+  at          TEXT NOT NULL
+);
+CREATE INDEX consents_user ON consents(user_id, kind, at);
+CREATE TRIGGER consents_no_update BEFORE UPDATE ON consents
+  BEGIN SELECT RAISE(ABORT, 'consents are append-only: insert a new row'); END;
+
+-- ───────────────────────── sync: saved places + trips (since + tombstones, last write wins) ─────────────────────────
+CREATE TABLE saved_places (
+  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  place_id    TEXT NOT NULL,                   -- ta_content places.id; moved ids are remapped via place_moves (API §6.4)
+  list_name   TEXT NOT NULL DEFAULT '',        -- '' = default list
+  updated_at  TEXT NOT NULL,                   -- server time of the last write (sync cursor)
+  deleted     INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0,1)),   -- tombstone · purged 90 days after deleted [to tune]
+  PRIMARY KEY (user_id, place_id, list_name)
+);
+CREATE INDEX saved_sync ON saved_places(user_id, updated_at);
+CREATE TABLE trips (
+  id          TEXT PRIMARY KEY,                -- random
+  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  data        TEXT NOT NULL CHECK (json_valid(data)),   -- trip document; place references are placeIds only
+  share_id    TEXT UNIQUE,                     -- set only when the user shares (/t/:id); NULL = private
+  updated_at  TEXT NOT NULL,
+  deleted     INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0,1))      -- tombstone · purged 90 days after deleted [to tune]
+);
+CREATE INDEX trips_sync ON trips(user_id, updated_at);
+
+-- ───────────────────────── account deletion (app + web) ─────────────────────────
+CREATE TABLE deletion_requests (               -- what the user is told: received → done, and by when
+  id          TEXT PRIMARY KEY,                -- random; shown to the user as the reference
+  user_id     TEXT REFERENCES users(id) ON DELETE SET NULL,   -- NULL once the account is gone (the request row stays as proof)
+  channel     TEXT NOT NULL CHECK (channel IN ('app-ios','app-android','web')),
+  requested_at TEXT NOT NULL,
+  due_by      TEXT NOT NULL,                   -- the date promised to the user [days: owner sets in the privacy notice]
+  completed_at TEXT,
+  apple_revoked INTEGER CHECK (apple_revoked IN (0,1))   -- NULL = no Apple identity · 0 = revoke failed, user told to remove it themselves
+);
+CREATE TABLE deletion_log (                    -- no identifiers: proof of what a deletion removed
+  request_id  TEXT NOT NULL REFERENCES deletion_requests(id),
+  at          TEXT NOT NULL,
+  rows        TEXT NOT NULL CHECK (json_valid(rows))   -- {"sessions":2,"saved_places":14,"trips":1,"reports_unlinked":3}
 );
