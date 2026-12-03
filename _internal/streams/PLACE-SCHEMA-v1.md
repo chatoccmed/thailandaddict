@@ -133,7 +133,7 @@
 
   // ── check results: written by check-place.mjs (writers leave these out) ──
   "verifiedAt": "2026-12-05",          // set by writer = the day you actually finished checking sources (never ahead or backdated)
-  "confidence": "medium",              // ← checker = lowest of status/hours/price/geo that exist
+  "confidence": "medium",              // ← checker = lowest of status/hours/price that exist (geo is judged by MAP-DATA-POLICY, reported in fieldConfidence only)
   "fieldConfidence": { "status": "high", "hours": "medium", "geo": "medium", "price": "low" },   // ← checker
   "fieldVerifiedAt": { "status": "2026-12-05", "hours": "2026-12-05" }                         // ← checker (from sources' seenAt)
 }
@@ -141,7 +141,7 @@
 
 **Required** (checker fails without them): `schema` · `id` · `category` · `province` · `name.th` · `name.en` · `status` · `sources` (≥1) · `verifiedAt`
 **Everything else is optional.** Fill in what has a source.
-**Page-level `verifiedAt` / `confidence`** (shown on the badge) = the checker takes the **oldest** date and the **lowest** confidence among status, hours, price and geo.
+**Badge** = `confidence` (lowest of status/hours/price) + date = the **oldest** `fieldVerifiedAt` among those fields + number of independent publishers. `verifiedAt` stays the writer's own check date. Geo is excluded from the page level because coordinates have their own acceptance rules (MAP-DATA-POLICY); a single OSM node would otherwise pull every page down to `low`.
 
 ### 1.1 `sources[]` field by field
 | Field | Meaning |
@@ -247,6 +247,8 @@ New optional fields = record them in §11 and add them (still `place/1`) · chan
 | 2026-12-03 | s2-data | v1 draft (inline `place` block) sent to s1-content |
 | 2026-12-03 | s1-content | sent its proposal: kind restaurant/cafe/attraction/hotel, facts[] inline, asked id format / inline vs sidecar / who sets confidence |
 | 2026-12-03 | s2-data | **merged into v1:** • **sidecar per place** `_internal/places/<province>/<id>.json` (not a province JSONL, which parallel agents would conflict on) + pages carry `placeId` • id = `<province>-<category>-<name>` • category stays 6 values (eat/cafe/see/shop/stay/kids) because the owner wants shop + kids lists; s1's kind maps per §3 • sources[] + `src` per field instead of facts[] with repeated sources (maps straight onto D1 `sources`/`fact_sources`) • adopted from s1: zone · pages(slug) · method · `temporarily-closed` · precision `site` (polygon centroid of the place itself) · per `drink` · entry.note · food{cuisine,foodType,mustOrder} · vegan · petFriendly · practical{parking,reservation,englishMenu,cashOnly} · bookable · media · social · page-level verifiedAt = oldest / confidence = lowest • confidence = computed by the checker only (both sides agree) • 3 states = string `yes/no/unknown`, not boolean |
+| 2026-12-03 | s1-content | **accepted v1 as written.** Deep pages: `articles`(+`-en`) type `food` for eat/cafe (`restaurant-<name>-<city>`, `cafe-<name>-<city>`), type `attraction` for see/kids; hotels stay in `reviews`. No new fields needed now. Expected in Nan: status/hours/price mostly medium (venue FB, Fine Arts Dept, DNP); geo ≈ half (own OSM node only); halal/accessible/pet/englishMenu/cashOnly/vegan mostly unknown. First files: `_internal/places/nan/nan-cafe-*.json` |
+| 2026-12-03 | s2-data | checker detail: page-level confidence/date exclude geo (see §1) · TTL per field in `db/scripts/check-place.mjs` |
 
 ## 12. What Stream 2 delivers
 1. `db/scripts/check-place.mjs`: required fields · vocabulary · `src` points at sources that exist · quote ≤25 words · no future dates · geo is `poi`/`site` and passes check-coords rules · id = file name · placeId on pages/cards exists · computes confidence per the policy · **proven to fail on bad examples before use**

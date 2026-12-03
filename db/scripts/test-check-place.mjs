@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+// Proves check-place.mjs catches what it claims to catch (VERIFICATION-POLICY §6.4: a checker must be shown
+// to fail on bad input before anyone trusts its "pass"). Each case mutates the good fixture, writes it into a
+// temp folder and asserts the expected error code appears. Also pins the confidence arithmetic.
+//   node db/scripts/test-check-place.mjs        exit 0 = every case behaved
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const HERE = import.meta.dirname;
+const CHECK = path.join(HERE, 'check-place.mjs');
+const GOOD = JSON.parse(fs.readFileSync(path.join(HERE, 'fixtures/nan/nan-cafe-fixture-good.json'), 'utf8'));
+const TODAY = '2026-12-10';
+const clone = () => structuredClone(GOOD);
+
+function run(files, today = TODAY) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-place-'));
+  try {
+    for (const [rel, obj] of Object.entries(files)) {
+      const p = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2));
+    }
+    let out, status = 0;
+    try { out = execFileSync(process.execPath, [CHECK, dir, '--no-pages', '--json', '--today', today], { encoding: 'utf8' }); }
+    catch (e) { out = e.stdout; status = e.status; }
+    return { status, report: JSON.parse(out) };
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+const one = (p, rel = `nan/${p.id}.json`) => run({ [rel]: p });
+const codes = (r) => r.report.files.flatMap((f) => f.errors.map((e) => e.code)).concat(r.report.global.map((g) => g.code));
+
+const mustFail = [
+  ['not JSON', 'json', () => ({ 'nan/nan-cafe-x.json': '{ broken' })],
+  ['wrong schema', 'schema', (p) => { p.schema = 'place/2'; }],
+  ['unknown top-level key (typo)', 'unknown-key', (p) => { p.hourz = {}; }],
+  ['id ≠ file name', 'id-filename', null, () => { const p = clone(); return { 'nan/nan-cafe-other.json': p }; }],
+  ['id without province-category prefix', 'id-format', (p) => { p.id = 'cafe-fixture-good'; }, (p) => ({ 'nan/cafe-fixture-good.json': p })],
+  ['duplicate id in two folders', 'id-duplicate', null, () => ({ 'nan/nan-cafe-fixture-good.json': clone(), 'x/nan/nan-cafe-fixture-good.json': clone() })],
+  ['category not in the 6', 'category', (p) => { p.category = 'restaurant'; }],
+  ['subcategory not in §3.1', 'subcategory', (p) => { p.subcategory = 'hipster'; }],
+  ['province ≠ folder', 'province-folder', null, () => ({ 'pai/nan-cafe-fixture-good.json': clone() })],
+  ['missing name.en', 'required', (p) => { delete p.name.en; }],
+  ['missing sources', 'required', (p) => { p.sources = []; }],
+  ['verifiedAt in the future', 'date-future', (p) => { p.verifiedAt = '2027-01-01'; }],
+  ['Google as a tier-E source', 'google-source', (p) => { p.sources[2].tier = 'E'; }],
+  ['Google Maps URL as a source', 'google-source', (p) => { p.sources[2].url = 'https://www.google.com/maps/place/x'; }],
+  ['http (not https) source', 'source-url', (p) => { p.sources[0].url = 'http://example.org/a'; }],
+  ['seenAt in the future', 'date-future', (p) => { p.sources[0].seenAt = '2026-12-31'; }],
+  ['postedAt after seenAt', 'source-date', (p) => { p.sources[0].postedAt = '2026-12-05'; }],
+  ['quote over 25 words (Thai, no spaces)', 'quote-long', (p) => { p.sources[0].quote = 'ร้านเปิดทุกวันตั้งแต่เช้าจนถึงเย็นมีเครื่องดื่มหลายแบบให้เลือกทั้งกาแฟชาและน้ำผลไม้สดราคาไม่แพงบรรยากาศดีมีที่จอดรถกว้างขวางพนักงานบริการดีมาก'; }],
+  ['src points at a missing source', 'src-dangling', (p) => { p.hours.src = ['s9']; }],
+  ['value without src', 'src-missing', (p) => { delete p.price.src; }],
+  ['road-level pin', 'geo-precision', (p) => { p.geo.precision = 'road'; }],
+  ['pin outside Thailand', 'geo-outside', (p) => { p.geo.lat = 35.68123; }],
+  ['pin with too few decimals', 'geo-precision-digits', (p) => { p.geo.lat = 18.71; }],
+  ['pin on the province centroid', 'geo-centroid', (p) => { p.geo.lat = 18.78000; p.geo.lng = 100.77000; }],
+  ['osm pin without element id', 'geo-osm', (p) => { delete p.geo.osm; }],
+  ['days as "mon-fri" string', 'hours-days', (p) => { p.hours.weekly[0].d = ['mon-fri']; }],
+  ['invalid time', 'hours-time', (p) => { p.hours.weekly[0].close = '25:00'; }],
+  ['open day also in closedDays', 'hours-conflict', (p) => { p.hours.closedDays = ['sat']; }],
+  ['price min > max', 'price-range', (p) => { p.price.min = 500; }],
+  ['price level 5', 'price-level', (p) => { p.price.level = 5; }],
+  ['price without per', 'price-per', (p) => { delete p.price.per; }],
+  ['boolean instead of yes/no/unknown', 'tri-state', (p) => { p.filters.vegetarian = { v: true, src: ['s2'] }; }],
+  ['unknown filter key', 'unknown-key', (p) => { p.filters.wheelchair = { v: 'yes', src: ['s2'] }; }],
+  ['halal yes from a review site', 'halal-evidence', (p) => { p.filters.halal = { v: 'yes', src: ['s2'] }; }],
+  ['closed from one publisher', 'closed-evidence', (p) => { p.status = { v: 'closed', src: ['s1'] }; }],
+  ['writer set confidence by hand', 'computed-mismatch', (p) => { p.confidence = 'high'; }],
+];
+
+let fail = 0;
+const ok = (cond, label, extra = '') => { if (cond) console.log(`  ✔ ${label}`); else { fail++; console.log(`  ✖ ${label} ${extra}`); } };
+
+console.log('good fixture');
+const g = one(clone());
+ok(g.status === 0 && g.report.errors === 0, 'passes with 0 errors', JSON.stringify(g.report.files[0]?.errors));
+const c = g.report.files[0].computed;
+ok(c.fieldConfidence.status === 'high', 'status: FB (A) + review site (F), 2 publishers → high', c.fieldConfidence.status);
+ok(c.fieldConfidence.hours === 'medium', 'hours: one tier-A publisher → medium', c.fieldConfidence.hours);
+ok(c.fieldConfidence.geo === 'low', 'geo: OSM only → low (not part of page level)', c.fieldConfidence.geo);
+ok(c.fieldConfidence['filters.vegetarian'] === 'low', 'vegetarian: one review site → low', c.fieldConfidence['filters.vegetarian']);
+ok(c.confidence === 'medium', 'page = lowest of status/hours/price → medium', c.confidence);
+
+console.log('independence + expiry');
+{ const p = clone(); p.sources[1].publisher = 'fixture-fb'; const r = one(p);
+  ok(r.report.files[0].computed.fieldConfidence.status === 'medium', 'same publisher twice counts once → medium, not high'); }
+{ const r = one(clone(), undefined); const late = run({ 'nan/nan-cafe-fixture-good.json': clone() }, '2027-06-01');
+  const lc = late.report.files[0].computed;
+  ok(lc.fieldConfidence.hours === 'unknown' && lc.confidence === 'unknown', 'hours source 182 days old (TTL 90) → unknown, page unknown', JSON.stringify(lc));
+  ok(lc.fieldConfidence.geo === 'low', 'geo has no TTL → still low'); void r; }
+{ const p = clone(); p.confidence = 'medium'; p.fieldConfidence = c.fieldConfidence; p.fieldVerifiedAt = c.fieldVerifiedAt;
+  ok(one(p).report.errors === 0, 'computed fields that match the checker are accepted'); }
+
+console.log('must fail');
+for (const [label, code, mutate, place] of mustFail) {
+  let files;
+  if (place && !mutate) files = place();
+  else if (typeof mutate === 'function' && mutate.length === 0) files = mutate();
+  else { const p = clone(); mutate(p); files = place ? place(p) : { [`nan/${GOOD.id}.json`]: p }; }
+  const r = run(files);
+  ok(r.status === 1 && codes(r).includes(code), `${label} → ${code}`, `(got exit ${r.status}, codes ${JSON.stringify(codes(r))})`);
+}
+
+console.log(fail ? `\n${fail} case(s) FAILED` : '\nall cases behaved');
+process.exit(fail ? 1 : 0);

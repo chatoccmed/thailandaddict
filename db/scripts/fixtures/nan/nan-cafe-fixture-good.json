@@ -1,0 +1,32 @@
+{
+  "schema": "place/1",
+  "id": "nan-cafe-fixture-good",
+  "category": "cafe",
+  "subcategory": "garden-cafe",
+  "province": "nan",
+  "name": { "th": "คาเฟ่ตัวอย่างสำหรับทดสอบ", "en": "Test Fixture Cafe" },
+  "method": "desk",
+  "status": { "v": "open", "src": ["s1", "s2"] },
+  "geo": { "lat": 18.71234, "lng": 100.71234, "precision": "poi", "via": "osm", "osm": "node/1", "src": ["s3"] },
+  "hours": {
+    "weekly": [
+      { "d": ["mon", "tue", "thu", "fri"], "open": "08:00", "close": "17:00" },
+      { "d": ["sat", "sun"], "open": "08:00", "close": "18:00" }
+    ],
+    "closedDays": ["wed"],
+    "src": ["s1"]
+  },
+  "price": { "level": 2, "min": 60, "max": 180, "currency": "THB", "per": "drink", "src": ["s1"] },
+  "filters": {
+    "halal": { "v": "unknown" },
+    "vegetarian": { "v": "yes", "src": ["s2"] }
+  },
+  "practical": { "parking": { "v": "yes", "src": ["s2"] } },
+  "food": { "mustOrder": [{ "th": "เมนูทดสอบ", "en": "test item" }], "src": ["s2"] },
+  "sources": [
+    { "id": "s1", "type": "facebook", "tier": "A", "publisher": "fixture-fb", "url": "https://example.org/fixture/fb", "seenAt": "2026-12-01", "postedAt": "2026-11-20", "quote": "ข้อความทดสอบ ไม่ใช่ข้อมูลจริง", "supports": ["status", "hours", "price"] },
+    { "id": "s2", "type": "review-site", "tier": "F", "publisher": "fixture-reviews", "url": "https://example.org/fixture/review", "seenAt": "2026-12-01", "quote": "test text, not real data", "supports": ["status", "filters.vegetarian", "practical.parking", "food"] },
+    { "id": "s3", "type": "osm", "tier": "D", "publisher": "osm", "url": "https://example.org/fixture/osm", "seenAt": "2026-12-01", "quote": "amenity=cafe", "supports": ["geo"] }
+  ],
+  "verifiedAt": "2026-12-01"
+}
