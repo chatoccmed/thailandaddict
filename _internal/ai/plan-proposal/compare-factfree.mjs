@@ -21,8 +21,8 @@ const NOTES = [
   ['ปิด 3 ทุ่ม เดินเล่นหลังมื้อเย็นได้', 'th', true, 'Thai six-hour clock (ทุ่ม)'],
   ['ตี 5 ขึ้นไปรอดูทะเลหมอก', 'th', true, 'Thai small-hours clock (ตี)'],
   ['ค่าเข้า 200 บาทสำหรับต่างชาติ', 'th', true, 'price'],
-  ['ค่าเข้าฟรี เปิดทุกวัน', 'th', true, 'price + days claims with no digits (not caught by either: wording rule needed)'],
-  ['ปิดวันจันทร์ อย่าไปผิดวัน', 'th', true, 'closed-day claim with no digits (not caught by either)'],
+  ['ค่าเข้าฟรี เปิดทุกวัน', 'th', true, 'free + open-every-day, no digits (word-fact rule, 2026-12-03)'],
+  ['ปิดวันจันทร์ อย่าไปผิดวัน', 'th', true, 'closed-day claim, no digits (word-fact rule)'],
   ['เราไปมาเองแล้ว วิวดีมาก', 'th', true, 'visit claim'],
   ['บรรยากาศโดดเด่นสุดยอด', 'th', true, 'brand-banned words'],
   ['อย่าลืมกรอก TDAC ก่อนบิน', 'th', true, 'visa/entry tip = risky topic'],
@@ -30,7 +30,7 @@ const NOTES = [
   ['รีวิวเพิ่มที่ wongnai.com', 'th', true, 'third-party link'],
   ['Great old temple, go early', 'th', true, 'English note in a Thai plan'],
   ['Open from 8 am, about 20 min by car', 'en', true, 'en: time + duration'],
-  ['Opens at eight, quiet before the tours arrive', 'en', true, 'number written as a word (not caught by either)'],
+  ['Opens at eight, quiet before the tours arrive', 'en', true, 'number written as a word (number-word rule)'],
   ['A quiet old temple, nice in the morning light', 'en', false, 'en: a reason'],
 ];
 

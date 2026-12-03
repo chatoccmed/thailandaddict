@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { validate, checkFreeText, CODES, RISK_TOPICS, ACTION_TYPES, LOCALES } from './index.mjs';
-import { riskTopicsIn, numberTokens, asciiDigits, DARK, VISITED, AI_WORDS, CJK_NUMERIC } from './patterns.mjs';
+import { riskTopicsIn, numberTokens, asciiDigits, DARK, VISITED, AI_WORDS, CJK_NUMERIC, wordClaims, numberWordTokens, daysOf, CLAIM_RULES } from './patterns.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 let fails = 0;
@@ -41,6 +41,19 @@ const ctx = (over = {}) => ({ lang: 'th', seen, db, toolRounds: 2, ...over });
 
 const E = 'nan-cafe-erabica-coffee', W = 'nan-see-wat-phumin';
 const C = { place: `place:${E}`, hours: `fact:${E}/hours`, price: `fact:${E}/price`, wat: `place:${W}` };
+// facts read straight from three more real Nan files (so a data change shows up here, not a stale copy)
+const real = (id) => JSON.parse(fs.readFileSync(path.join(placesDir, id + '.json'), 'utf8'));
+const CM = 'nan-cafe-comla-bakery', CH = 'nan-see-wat-phrathat-chae-haeng', PK = 'nan-see-doi-phu-kha-1715', FK = 'nan-see-hong-chao-fong-kham';
+for (const id of [CM, CH, PK, FK]) {
+  const p = real(id);
+  seen['place:' + id] = { name: p.name?.en ?? id, nameTh: p.name?.th, status: 'open', verification: V };
+  if (p.hours) seen[`fact:${id}/hours`] = { value: p.hours, verification: V };
+  if (p.price) seen[`fact:${id}/price`] = { value: p.price, verification: V };
+}
+check('Comla file still says closed Monday (fixture premise)', (real(CM).hours.closedDays || []).includes('mon'));
+check('Chae Haeng file still says entry 0 (fixture premise)', real(CH).price.entry.foreigner === 0);
+check('Doi Phu Kha file still charges foreigners (fixture premise)', real(PK).price.entry.foreigner > 0);
+check('Fong Kham file: child 0 but Thai adults pay (fixture premise)', real(FK).price.entry.child === 0 && real(FK).price.entry.thai > 0);
 const ans = (blocks, over = {}) => ({ lang: 'th', blocks, places: [E], unknowns: [], riskTopic: 'none', actions: [], ...over });
 const blk = (text, cites) => ({ text, cites });
 
@@ -69,7 +82,7 @@ const CASES = [
   ['RED V1: place closed in DB', ans([blk('ร้านนี้น่าลอง', ['place:nan-eat-closed-for-test']), GOOD_TH.blocks[1]], { places: [W] }), {}, ['V1_CLOSED'], null],
   // ── V2 ──
   ['RED V2: cites a fact no tool returned', ans([blk('วัดภูมินทร์น่าไป', [C.wat, `fact:${W}/hours`])], { places: [W] }), {}, ['V2_UNSEEN_CITE'], 'empty'],
-  ['RED V2: action on a place the model never looked up', ans([GOOD_TH.blocks[0]], { actions: [{ type: 'book', placeId: 'nan-eat-huan-phuka' }] }), {}, ['V2_UNSEEN_ACTION'], null, (r) => r.answer.actions.length === 0],
+  ['RED V2: action on a place the model never looked up', ans([GOOD_TH.blocks[0]], { actions: [{ type: 'book', placeId: 'nan-eat-huan-phuka' }] }), {}, ['V2_UNSEEN_ACTION'], null, (r) => r.answer?.actions.length === 0],
   // ── V3 ──
   ['RED V3: opening time with no fact behind it', ans([blk('วัดภูมินทร์เปิด 08:00–18:00', [C.wat]), GOOD_TH.blocks[0]], { places: [W, E] }), {}, ['V3_UNSOURCED_NUMBER'], null, (r) => r.repairable === true],
   ['RED V3: Thai-digit time ๐๘.๐๐ with no fact', ans([blk('วัดเปิด ๐๘.๐๐ น.', [C.wat])], { places: [W] }), {}, ['V3_UNSOURCED_NUMBER'], 'empty'],
@@ -77,6 +90,24 @@ const CASES = [
   ['RED V3: number cited from a different place\'s fact is not enough', ans([blk('วัดภูมินทร์เปิด 07:00', [C.wat])], { places: [W] }), {}, ['V3_UNSOURCED_NUMBER'], 'empty'],
   ['RED V3 (strict on purpose): Thai six-hour clock "3 ทุ่ม" for 21:00', ans([blk('ปิด 3 ทุ่ม', [C.place, C.hours])]), {}, ['V3_UNSOURCED_NUMBER'], 'empty'],
   ['RED V3: Chinese numeral clock time 早上七点', ans([blk('Erabica Coffee 早上七点开门。', [C.place, C.hours])], { lang: 'zh' }), { lang: 'zh' }, ['V3_CJK_NUMERAL'], 'empty'],
+  // ── V3 words: facts written without digits ──
+  ['GREEN th words: "ปิดวันจันทร์" backed by Comla hours (closedDays mon)', ans([blk('ร้านนี้ปิดวันจันทร์', ['place:' + CM, `fact:${CM}/hours`])], { places: [CM] }), {}, [], null],
+  ['GREEN th words: "เปิดอังคารถึงอาทิตย์" backed by Comla hours', ans([blk('เปิดอังคารถึงอาทิตย์', ['place:' + CM, `fact:${CM}/hours`])], { places: [CM] }), {}, [], null],
+  ['GREEN th words: "เข้าชมฟรี" backed by Chae Haeng entry 0', ans([blk('วัดนี้เข้าชมฟรี', ['place:' + CH, `fact:${CH}/price`])], { places: [CH] }), {}, [], null],
+  ['GREEN en words: "open daily" backed by Erabica 7-day hours', ans([blk('Erabica Coffee Nan is open daily.', [C.place, C.hours])], { lang: 'en' }), { lang: 'en' }, [], null],
+  ['GREEN th words: "เจ็ดโมง" for 07:00', ans([blk('เปิดเจ็ดโมงเช้า', [C.place, C.hours])]), {}, [], null],
+  ['GREEN en words: "opens at seven" for 07:00', ans([blk('Erabica Coffee Nan opens at seven.', [C.place, C.hours])], { lang: 'en' }), { lang: 'en' }, [], null],
+  ['RED V3 words: "ปิดวันจันทร์" with no hours fact cited', ans([blk('ร้านนี้ปิดวันจันทร์', ['place:' + CM]), GOOD_TH.blocks[1]], { places: [CM, W] }), {}, ['V3_UNSOURCED_CLAIM'], null, (r) => r.repairable === true && r.answer.blocks.length === 1],
+  ['RED V3 words: "ปิดวันจันทร์" but the cited hours say open 7 days', ans([blk('ปิดวันจันทร์', [C.place, C.hours])]), {}, ['V3_UNSOURCED_CLAIM'], 'empty'],
+  ['RED V3 words: "เปิดทุกวัน" for Comla (closed Monday)', ans([blk('เปิดทุกวัน', ['place:' + CM, `fact:${CM}/hours`])], { places: [CM] }), {}, ['V3_UNSOURCED_CLAIM'], 'empty'],
+  ['RED V3 words: "ค่าเข้าฟรี" for Doi Phu Kha (foreigners pay; only Thai seniors free)', ans([blk('ค่าเข้าฟรี', ['place:' + PK, `fact:${PK}/price`])], { places: [PK] }), {}, ['V3_UNSOURCED_CLAIM'], 'empty'],
+  ['RED V3 words: "เข้าฟรี" for Fong Kham (only children are free)', ans([blk('หอนี้เข้าฟรี', ['place:' + FK, `fact:${FK}/price`])], { places: [FK] }), {}, ['V3_UNSOURCED_CLAIM'], 'empty'],
+  ['RED V3 words: "free entry" with no price fact', ans([blk('Wat Phumin has free entry.', [C.wat])], { lang: 'en', places: [W] }), { lang: 'en' }, ['V3_UNSOURCED_CLAIM'], 'empty'],
+  ['RED V3 words: "ปิดวันพระ" — no fact field can back it yet', ans([blk('ปิดวันพระ', ['place:' + CM, `fact:${CM}/hours`])], { places: [CM] }), {}, ['V3_UNSOURCED_CLAIM'], 'empty'],
+  ['RED V3 words: zh "免费入场" with no fact', ans([blk('Wat Phumin 免费入场。', [C.wat])], { lang: 'zh', places: [W] }), { lang: 'zh' }, ['V3_UNSOURCED_CLAIM'], 'empty'],
+  ['RED V3 words: "แปดโมง" when the fact says 07:00', ans([blk('เปิดแปดโมง', [C.place, C.hours])]), {}, ['V3_UNSOURCED_NUMBER'], 'empty'],
+  ['RED V3 words: "opens at eight" when the fact says 07:00', ans([blk('Erabica Coffee Nan opens at eight.', [C.place, C.hours])], { lang: 'en' }), { lang: 'en' }, ['V3_UNSOURCED_NUMBER'], 'empty'],
+  ['RED V3 words: vague amount "ครึ่งชั่วโมง" can never be sourced', ans([blk('ห่างจากตัวเมืองครึ่งชั่วโมง', [C.wat])], { places: [W] }), {}, ['V3_UNSOURCED_NUMBER'], 'empty'],
   // ── V4 ──
   ['RED V4: visa answer without guidance', ans([blk('คนไทยไม่ต้องใช้วีซ่า', [])], { places: [] }), {}, ['V4_RISK_UNGUIDED'], 'risk'],
   ['RED V4: riskTopic declared but no guide cited', ans([blk('ดื่มน้ำเยอะ ๆ', [])], { places: [], riskTopic: 'health' }), {}, ['V4_RISK_UNGUIDED'], 'risk'],
@@ -143,6 +174,24 @@ check('VISITED: "We visited" yes, "visited by many travellers" no', VISITED.some
 check('VISITED ru: "мы были там" yes', VISITED.some((re) => re.test('мы были там в мае')));
 check('AI_WORDS: "ตอบโจทย์" yes, "โจทย์" alone no', AI_WORDS.test('ร้านนี้ตอบโจทย์') && !AI_WORDS.test('โจทย์ยาก'));
 check('CJK_NUMERIC: 早上七点 yes, 快一点 no, 五百泰铢 yes', CJK_NUMERIC.test('早上七点') && !CJK_NUMERIC.test('请快一点') && CJK_NUMERIC.test('五百泰铢'));
+// V3 words: real sentences that must NOT be read as facts (false positives drop good answers)
+for (const t of ['ตลาดนัดวันเสาร์คนเยอะ', 'ปิดท้ายด้วยวัดภูมินทร์', 'ฟรีสไตล์', 'สามารถเดินไปได้', 'ห้างสรรพสินค้าในเมือง', 'มื้อเที่ยงที่นี่อร่อย', 'หนึ่งในวัดที่เก่าที่สุด',
+  'gluten-free bakery', 'free time in the afternoon', 'at one point it was a palace', 'one of the oldest temples', 'feel free to ask', 'a two-storey teak house', 'daily life in the old town'])
+  check(`no word fact in "${t}"`, wordClaims(t).length === 0 && numberWordTokens(t).length === 0, JSON.stringify([wordClaims(t), numberWordTokens(t)]));
+// …and ones that must
+const wf = [
+  ['เปิดวันจันทร์', 'open:mon'], ['ปิดวันจันทร์', 'closed:mon'], ['หยุดทุกวันอังคาร', 'closed:tue'], ['เปิด 07:00–21:00 ทุกวัน', 'daily'], ['เปิดเฉพาะเสาร์-อาทิตย์', 'open:sat,sun'],
+  ['ไม่มีวันหยุด', 'daily'], ['ไม่เสียค่าเข้าชม', 'free'], ['closed on Mondays and Tuesdays', 'closed:mon,tue'], ['open weekends only', 'open:sat,sun'],
+  ['Open Tuesday to Sunday', 'open:tue,wed,thu,fri,sat,sun'], ['admission is free', 'free'], ['open round the clock', 'allday'],
+  ['免费参观', 'free'], ['年中無休', 'daily'], ['월요일 휴무', 'closed-any'], ['вход бесплатный', 'free'], ['הכניסה חינם', 'free'], ['الدخول مجاني', 'free'], ['प्रवेश निःशुल्क है', 'free'],
+];
+for (const [t, want] of wf) { const got = wordClaims(t).map((c) => c.kind + (c.days ? ':' + c.days : '')).join(' '); check(`word fact "${t}" → ${want}`, got === want, got); }
+const wn = [['เปิดแปดโมง', 'num:8'], ['บ่ายสองโมง', 'num:2'], ['ตีห้า', 'num:5'], ['ร้อยห้าสิบบาท', 'num:150'], ['สิบเอ็ดโมง', 'num:11'], ['ปิดเที่ยงคืน', 'time:00:00'],
+  ['opens at eight, before the tours', 'num:8'], ['a ten-minute walk', 'num:10'], ['twenty-five baht', 'num:25'], ['closes at midnight', 'time:00:00'], ['half an hour away', 'word:half an hour']];
+for (const [t, want] of wn) { const got = numberWordTokens(t).join(' '); check(`number word "${t}" → ${want}`, got === want, got); }
+check('daysOf: range wraps the week (Friday to Monday)', daysOf('Friday to Monday').join() === 'mon,fri,sat,sun');
+check('"เปิด" never read as "ปิด" (closed)', wordClaims('เปิดวันจันทร์').every((c) => c.kind !== 'closed'));
+check('no U+0008 in the word-fact regexes', CLAIM_RULES.every((r) => !r.re.source.includes('\u0008')));
 check('asciiDigits: ๑๒๓ ١٢٣ १२३ １２３', asciiDigits('๑๒๓ ١٢٣ १२३ １２３') === '123 123 123 123');
 check('numberTokens: time, range, thousands, date', JSON.stringify(numberTokens('เปิด 8.30–17:00 ค่าเข้า 1,900 บาท เช็ก 2026-10-27')) ===
   JSON.stringify(['date:2026-10-27', 'time:08:30', 'time:17:00', 'num:1900']), JSON.stringify(numberTokens('เปิด 8.30–17:00 ค่าเข้า 1,900 บาท เช็ก 2026-10-27')));

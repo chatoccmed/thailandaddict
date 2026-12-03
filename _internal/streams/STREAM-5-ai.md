@@ -18,10 +18,10 @@
   | ชุด | ที่อยู่ | รันตรวจ |
   |---|---|---|
   | สัญญา tool 8 ตัว (strict JSON schema) + คำขอถึงสาย 2 (A1–A6) | `_internal/ai/tools/` · `TOOLS-CONTRACT.md` | `node _internal/ai/tools/check-tools.mjs --self-test` |
-  | validator v0 กฎ V1–V9 + `checkFreeText()` สำหรับข้อความ planner | `_internal/ai/validator/` | `node _internal/ai/validator/test.mjs` |
+  | validator v0 กฎ V1–V9 + `checkFreeText()` สำหรับข้อความ planner + กฎข้อเท็จจริงที่ไม่มีตัวเลข (V3 words) | `_internal/ai/validator/` | `node _internal/ai/validator/test.mjs` |
   | คิดต้นทุน + เพดานรายวัน fail-closed + แถว log (ห้ามมีข้อความแชท) | `_internal/ai/cost/` | `node _internal/ai/cost/test.mjs` |
   | eval 50 ข้อ (ground truth พร้อม 32 · รอ 18) | `_internal/ai/eval/` | `node _internal/ai/eval/check-questions.mjs [--self-test]` |
-  | ข้อเสนอปิด G1/G2/G5 ของ `/api/plan` (วัดแล้ว: ของเดิมจับได้ 4/16 → validator 13/16) | `_internal/ai/plan-proposal/PROPOSAL.md` | `node _internal/ai/plan-proposal/compare-factfree.mjs` |
+  | ข้อเสนอปิด G1/G2/G5 ของ `/api/plan` (วัดแล้ว: ของเดิมจับได้ 4/16 → validator 16/16) | `_internal/ai/plan-proposal/PROPOSAL.md` | `node _internal/ai/plan-proposal/compare-factfree.mjs` |
 - **ยังไม่ได้ทำ:** ยังไม่ได้เรียก Claude API · ยังไม่มี gateway/Worker · ยังไม่ได้แก้ `worker.js` (ข้อเสนอรอสาย 4 + ห้องควบคุม)
 - **ต้องยืนยัน:** ราคา cache read ของ Haiku 5.5 ไม่มีในเอกสาร skill — ใส่ $0.01/MTok (0.1× input) ไว้และติด `verified:false` ใน `cost/prices.json` · ชื่อฟิลด์ `usage.cache_creation.*` ต้องเทียบกับ response จริงครั้งแรก
 - **AI บนเว็บจริงตอนนี้:** มีจุดเดียวคือ `/api/plan` ใน `worker.js` ซึ่งใช้ Workers AI `@cf/meta/llama-3.3-70b-instruct-fp8-fast` ไม่ใช่ Claude · ช่องโหว่ G1–G8 อยู่ใน §2.2
@@ -60,7 +60,7 @@
 - อัปเดตไฟล์นี้ (§12 Done log และ §0.1) ทุกครั้งที่ทำงานเสร็จหนึ่งก้อน เพราะไฟล์นี้คือที่ส่งต่องาน
 
 ### 0.3 แผนการทำงานต่อ (เรียงลำดับ)
-**ทำได้ทันที — ไม่ต้องรอใคร ไม่ใช้เงิน (ขั้น 0 ใน §10)** — ✅ **ข้อ 1–5 เสร็จแล้ว 2026-12-03** (ดู §0.1 และ §12) · งานขั้น 0 ที่ยังเหลือ: กฎคำพูดสำหรับข้อเท็จจริงที่ไม่มีตัวเลข ("ฟรี" · "เปิดทุกวัน" · "ปิดวันจันทร์" · ตัวเลขเป็นคำ "eight") ใน `validator/patterns.mjs` พร้อมเทสต์แดง · ปรับ eval ตามคำตอบสาย 2/1
+**ทำได้ทันที — ไม่ต้องรอใคร ไม่ใช้เงิน (ขั้น 0 ใน §10)** — ✅ **ข้อ 1–5 เสร็จแล้ว 2026-12-03** (ดู §0.1 และ §12) · ✅ กฎข้อเท็จจริงที่ไม่มีตัวเลขเสร็จแล้วด้วย (V3 words) · ที่ยังเหลือ: ตัวเลขเป็นคำใน ru/he/ar/hi · ชื่อวันในภาษาอื่นนอกจาก th/en · ฟิลด์วันหยุด/วันพระใน place schema (ต้องคุยสาย 2 — ตอนนี้ "ปิดวันพระ" ถูกตัดเสมอ) · ปรับ eval ตามคำตอบสาย 2/1
 1. **เทียบ tool 8 ตัว (§3.2) กับ `db/API-v1.md` ของสาย 2** แล้วเขียน JSON schema ลง `_internal/ai/tools/*.json` จากนั้นส่งสาย 2 ตกลงกัน ข้อนี้**เร่งที่สุด** เพราะต้องตกลงให้ได้ก่อนสาย 2 ล็อก API
 2. **validator v0** ใน `_internal/ai/validator/` เป็นฟังก์ชันล้วน กฎ V1–V9 (§3.4) พร้อม fixture ผิดที่ต้องแดงทุกกฎ ทดสอบด้วยคำตอบปลอม ไม่ต้องเรียกโมเดล · ให้สาย 4 เสียบกฎ planner เพิ่มได้
 3. **คำถาม eval 50 ข้อ** ใน `_internal/ai/eval/` ไฟล์ JSON ข้อละไฟล์ (§6.1) · เริ่มจากน่าน เพราะสาย 1 และสาย 2 มีไฟล์ place ของน่านจริงแล้ว (`_internal/places/nan/`)
@@ -386,7 +386,7 @@
 ## 10. Backlog เรียงลำดับ
 
 ### ขั้น 0 — ทำได้ทันทีโดยไม่ต้องรอใคร และไม่ใช้เงิน — ✅ 1–5 เสร็จ 2026-12-03 (commit ใน §12)
-- 5b (ใหม่) กฎคำพูดสำหรับข้อเท็จจริงที่ไม่มีตัวเลข — ช่องที่ validator ยังพลาด 3/16 ใน `plan-proposal/compare-factfree.mjs`
+- ✅ 5b กฎข้อเท็จจริงที่ไม่มีตัวเลข (V3 words) — ปิดช่องที่ validator พลาด 3/16 ครบแล้ว
 1. **ร่างสัญญา tool (JSON schema 8 ตัว ข้อ 3.2)** ส่งสาย 2 ให้ API v1 ตอบรูปนี้ — *ต้องตกลงก่อนสาย 2 ล็อก API*
 2. **validator v0 แบบ library แยกไฟล์** + ชุดตัวอย่างผิดที่ต้องแดง (test fixtures) — ทดสอบด้วย output ปลอมได้ ไม่ต้องเรียกโมเดล
 3. ร่าง **คำถาม eval 50 ข้อ** (ข้อความ + พฤติกรรมที่คาดหวัง) · ground truth รอข้อมูลสาย 2
@@ -444,4 +444,5 @@
 | 2026-12-03 | โค้ดคิดต้นทุน + ตารางราคาจาก skill (Haiku cache read ยังไม่ยืนยัน) + เพดานรายวัน fail-closed + แถว log แบบ whitelist (29 เทสต์ · คำนวณ §5.1 ได้ตรง $0.0348/$0.0174/$0.00094) | f38376bb |
 | 2026-12-03 | eval 50 ข้อ ตามสัดส่วน §6.1 · ตัวตรวจอ่าน ground truth จากแหล่งจริงซ้ำทุกครั้ง (ข้อมูลเปลี่ยน = แดง) · regex ทุกตัวต้อง match ตัวอย่างของตัวเอง · ready 32 / pending 18 | b7cbf9a7 |
 | 2026-12-03 | `checkFreeText()` สำหรับข้อความ planner ที่ไม่อ้างอิงอะไร + สคริปต์เทียบกับ `factFree` ของ `worker.js` (จับได้ 4/16 → 13/16) | 53451c79 |
-| 2026-12-03 | ข้อเสนอปิด G1/G2/G5 ของ `/api/plan` ให้สาย 4 + ห้องควบคุม (`plan-proposal/PROPOSAL.md` · bundle ด้วย esbuild `--platform=neutral` ได้ 15.6 KB ไม่มี dependency ของ Node) · อัปเดต §0.1 §0.3 §10 | (commit นี้) |
+| 2026-12-03 | ข้อเสนอปิด G1/G2/G5 ของ `/api/plan` ให้สาย 4 + ห้องควบคุม (`plan-proposal/PROPOSAL.md` · bundle ด้วย esbuild `--platform=neutral` ได้ 15.6 KB ไม่มี dependency ของ Node) · อัปเดต §0.1 §0.3 §10 | 8d9bdc85 |
+| 2026-12-03 | **V3 words** — ข้อเท็จจริงที่ไม่มีตัวเลข: "ฟรี/free" ผ่านเมื่อค่าเข้าที่อ้าง**ทุกช่อง**เป็น 0 (`null` = ไม่รู้) · "เปิดทุกวัน/ปิดวันจันทร์/เปิดอังคารถึงอาทิตย์" เทียบกับ `hours.weekly`/`closedDays` ที่อ้าง · "ปิดวันพระ/วันหยุด" ตัดเสมอ · ตัวเลขเป็นคำ th/en ("แปดโมง" "บ่ายสอง" "opens at eight") แปลงเป็นตัวเลขแล้วใช้ V3 เดิม · จำนวนคลุมเครือ ("ครึ่งชั่วโมง") ตัดเสมอ · free/daily/closed 7 ภาษาที่เหลือแบบคำตรง · เทสต์ใช้ไฟล์ place น่านจริง 4 ที่ (Comla ปิดจันทร์ · แช่แห้งไม่เก็บค่าเข้า · ดอยภูคาต่างชาติจ่าย · หอเจ้าฟองคำเด็กฟรีแต่ผู้ใหญ่จ่าย) + ประโยคที่ห้ามติด 14 ประโยค ("ปิดท้าย" "ฟรีสไตล์" "สามารถ" "gluten-free" "at one point" …) · พิสูจน์แดง 7 แบบ (ปิดกฎแล้วตกทุกแบบ รวม "เปิด" ถูกอ่านเป็น "ปิด") · ข้อเสนอ /api/plan: 13/16 → 16/16 · bundle 27.6 KB | (commit นี้) |

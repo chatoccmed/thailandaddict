@@ -24,7 +24,7 @@
 //   allowDomains: ['thailandaddict.com', …],      // V6 — *.go.th is always allowed
 //   extraRules: [fn(answer, ctx) → codes[]],      // V5 hook: Stream 4 planner rules (codes start with "P")
 // }
-import { RISK, riskTopicsIn, VISITED, AI_WORDS, DARK, URL_RE, SCRIPT, LOCALE_SCRIPTS, numberTokens, CJK_NUMERIC } from './patterns.mjs';
+import { RISK, riskTopicsIn, VISITED, AI_WORDS, DARK, URL_RE, SCRIPT, LOCALE_SCRIPTS, numberTokens, CJK_NUMERIC, numberWordTokens, wordClaims, WEEK } from './patterns.mjs';
 
 export const LOCALES = ['th', 'en', 'zh', 'ru', 'ko', 'ja', 'hi', 'he', 'ar'];
 export const RISK_TOPICS = ['none', ...Object.keys(RISK), 'money', 'transport'];
@@ -37,6 +37,7 @@ export const CODES = {
   V1_NOT_IN_DB: { rule: 'V1', action: 'drop' }, V1_CLOSED: { rule: 'V1', action: 'drop' },
   V2_UNSEEN_CITE: { rule: 'V2', action: 'drop' }, V2_UNSEEN_ACTION: { rule: 'V2', action: 'drop' },
   V3_UNSOURCED_NUMBER: { rule: 'V3', action: 'drop' }, V3_CJK_NUMERAL: { rule: 'V3', action: 'drop' },
+  V3_UNSOURCED_CLAIM: { rule: 'V3', action: 'drop' },
   V4_RISK_UNGUIDED: { rule: 'V4', action: 'fallback' }, V4_GUIDE_UNUSABLE: { rule: 'V4', action: 'fallback' },
   V4_NO_OFFICIAL_LINK: { rule: 'V4', action: 'fallback' },
   V6_URL_STRIPPED: { rule: 'V6', action: 'strip' },
@@ -102,9 +103,46 @@ function allowedTokens(cites, seen) {
     for (const leaf of collectLeaves(rec, [])) for (const t of numberTokens(leaf)) {
       ok.add(t);
       if (t.startsWith('time:')) { const h = +t.slice(5, 7); ok.add('num:' + h); ok.add('num:' + (h % 12 || 12)); }
+      if (t === 'time:24:00') ok.add('time:00:00');   // "เที่ยงคืน" / "midnight" for a 24:00 close
     }
   }
   return ok;
+}
+/** Facts a block cites, by field: fact:<placeId>/<field> → value (record.value, or the record itself). */
+function citedFacts(cites, seen, fieldRe) {
+  const out = [];
+  for (const c of cites) {
+    if (!c.startsWith('fact:') || !seen[c]) continue;
+    const field = c.slice(5).split('/').slice(1).join('/');
+    if (fieldRe.test(field)) out.push(seen[c].value ?? seen[c]);
+  }
+  return out;
+}
+/** Days a weekly-hours value is open: union of weekly[].d minus closedDays. */
+function openDays(v) {
+  const days = new Set((Array.isArray(v?.weekly) ? v.weekly : []).flatMap((x) => (Array.isArray(x.d) ? x.d : [])));
+  for (const d of Array.isArray(v?.closedDays) ? v.closedDays : []) days.delete(d);
+  return days;
+}
+/** Does a fact this block cites back a claim written without digits? (V3 words) */
+function claimBacked(claim, cites, seen) {
+  const hours = citedFacts(cites, seen, /^(?:hours|openingHours)$/i).filter((v) => Array.isArray(v?.weekly));
+  switch (claim.kind) {
+    case 'free': {
+      // free = EVERY listed entry price is 0. "Free for children" is not "free"; a null price is unknown, not 0.
+      return citedFacts(cites, seen, /^(?:price|entry|fee|admission)/i).some((v) => {
+        const e = v?.entry && typeof v.entry === 'object' ? v.entry : null;
+        const vals = e ? Object.entries(e).filter(([k]) => k !== 'note').map(([, x]) => x) : [];
+        return (vals.length > 0 && vals.every((x) => x === 0)) || (v?.min === 0 && v?.max === 0);
+      });
+    }
+    case 'daily': return hours.some((v) => WEEK.every((d) => openDays(v).has(d)));
+    case 'allday': return hours.some((v) => v.weekly.length > 0 && v.weekly.every((x) => x.open === '00:00' && /^(?:24:00|23:59)$/.test(x.close)));
+    case 'open': return claim.days.length > 0 && hours.some((v) => claim.days.every((d) => openDays(v).has(d)));
+    case 'closed': return claim.days.length > 0 && hours.some((v) => claim.days.every((d) => !openDays(v).has(d)));
+    case 'closed-any': return hours.some((v) => openDays(v).size < 7);
+    default: return false;   // closed-other (holidays, Buddhist days): no fact field holds it yet → never backed
+  }
 }
 function hostOf(url) {
   const u = url.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
@@ -131,9 +169,12 @@ function checkText(block, i, ctx, codes) {
 
   // V3 — every number must exist in a record this block cites
   const ok = allowedTokens(block.cites, ctx.seen);
-  const bad = [...new Set(numberTokens(text))].filter((t) => !ok.has(t));
+  const bad = [...new Set([...numberTokens(text), ...numberWordTokens(text)])].filter((t) => !ok.has(t));
   if (bad.length) { codes.push(code('V3_UNSOURCED_NUMBER', where, bad.join(' '))); drop = true; }
   if (CJK_NUMERIC.test(text)) { codes.push(code('V3_CJK_NUMERAL', where)); drop = true; }
+  // V3 words — "free", "open daily", "closed Mondays": checked against the hours/price facts this block cites
+  const unbacked = wordClaims(text).filter((c) => !claimBacked(c, block.cites, ctx.seen));
+  if (unbacked.length) { codes.push(code('V3_UNSOURCED_CLAIM', where, [...new Set(unbacked.map((c) => c.kind))].join(' '))); drop = true; }
 
   // V7 — language/script
   const lang = ctx.lang;

@@ -23,7 +23,7 @@ The G1–G5 gaps are the ones listed in STREAM-5-ai.md §3, read against `worker
 | | Bad notes dropped (of 16) |
 |---|---|
 | `factFree` (now) | **4** |
-| `checkFreeText` (proposed) | **13** |
+| `checkFreeText` (proposed) | **16** (13 at first; the word-fact rule added the last 3 on 2026-12-03) |
 
 What `factFree` lets through and `checkFreeText` drops:
 
@@ -35,19 +35,28 @@ What `factFree` lets through and `checkFreeText` drops:
 - **Third-party links:** wongnai.com and similar.
 - **Wrong language:** an English note in a Thai plan, or Thai leaking into en/he/ar/hi.
 
-**Neither check catches these 3 (known gaps):**
+**Facts written without digits are now caught too** (rule V3 words, `V3_UNSOURCED_CLAIM`):
 
-- "ค่าเข้าฟรี เปิดทุกวัน" (free entry, open every day): a fact with no digits.
-- "ปิดวันจันทร์" (closed Mondays): a fact with no digits.
-- "Opens at eight": a number written as a word.
+- "ค่าเข้าฟรี เปิดทุกวัน" (free entry, open every day)
+- "ปิดวันจันทร์" (closed Mondays)
+- "Opens at eight", "แปดโมง" (numbers written as words), and vague amounts such as "ครึ่งชั่วโมง" (half an hour)
 
-These need a wording rule (opening days, "free", number words). Stream 5 will add it to `patterns.mjs` with red tests in a later round. **Do not hold up the switch for this**: the switch already goes from 4 to 13.
+In the planner nothing is cited, so all of these are dropped. In the concierge such a claim passes **only** when the block cites a fact that backs it:
+
+- days are compared with `hours.weekly` / `closedDays`
+- "free" needs **every** `price.entry` value to be 0 (`null` counts as unknown)
+- holidays and Buddhist days ("ปิดวันพระ") are never backed yet
+
+Known gaps:
+
+- Number words in ru/he/ar/hi are not parsed yet.
+- In languages other than th/en, day names are not parsed; any "closed on X" there needs an hours fact that has a closed day.
 
 ## Proposed change (for the control room to review and do)
 
 ```js
 // worker.js — import from the repo; wrangler/esbuild bundles it (no Node dependencies;
-// tested with --platform=neutral: 15.6 KB, returns the same result as in Node)
+// tested with --platform=neutral: 27.6 KB with the word-fact rules, returns the same result as in Node)
 import { checkFreeText } from './_internal/ai/validator/index.mjs';
 
 function factFree(s, n, lang, codes) {          // keep the name so callers change little
@@ -80,4 +89,4 @@ function factFree(s, n, lang, codes) {          // keep the name so callers chan
 
 - **More notes will be dropped.** That is the point: an empty note is better than a made-up fact. A plan with no notes still works, because `resolve()` keeps the places and `ensure*` keeps the hotels and saved items.
 - If it drops too much, look at the code counts from step 4 before relaxing anything. **Do not** relax V3 or V8.
-- **Bundle size** goes up by about 16 KB. That is fine against the Workers limit.
+- **Bundle size** goes up by about 28 KB. That is fine against the Workers limit.
