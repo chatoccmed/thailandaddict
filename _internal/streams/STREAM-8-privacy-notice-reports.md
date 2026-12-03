@@ -14,7 +14,7 @@
 | 4 | อายุการเก็บตามตาราง §6.5 + `db/schema/0100_user.sql` | สาย 2 §6.9 | ทนายอาจให้เก็บ log นานขึ้น (คำถามทนายข้อ 4) |
 | 5 | MVP ไม่ใช้ AI คัดกรองรายงาน | §6.5 | ถ้า owner เลือกใช้บริการแปลหมายเหตุ → เปิดประโยค ⟨แปล⟩ |
 | 6 | ข้อมูลอยู่ที่ Cloudflare (D1 · Workers) | สาย 2 | ถ้าย้ายผู้ให้บริการ → แก้ส่วน "เก็บที่ไหน" |
-| 7 | หลังลบบัญชี เก็บบันทึกความยินยอม 3 ปีแบบไม่ผูกตัวตน (`consent_archive` · โยงได้แค่รหัสคำขอลบที่ผู้ใช้ถือ) | สาย 2 `3a75772a` · owner บอกสาย 2 ว่าไม่มีทนาย ให้ AI ตั้งค่าเริ่มต้น · เหตุผล: PDPA ม.33 วรรค 2 · ม.78 · ม.39(4) (คำแปลอังกฤษ) — **ค่าเริ่มต้นที่มีเหตุผล ไม่ใช่คำแนะนำทางกฎหมาย** | ถ้าเปลี่ยนอายุใน `0100_user.sql` → แก้แถวในตารางอายุการเก็บ + ย่อหน้าสิทธิ์ (TH/EN) |
+| 7 | หลังลบบัญชี เก็บบันทึกความยินยอม 3 ปีแบบไม่ผูกตัวตน (`consent_archive` · โยงได้แค่รหัสคำขอลบที่ผู้ใช้ถือ) | สาย 2 `3a75772a` · รหัสแสดงบนจอครั้งเดียว ไม่ส่งอีเมล = `8a9262d6` (API-v1 §6.14 `DeletionReceipt`) · owner บอกสาย 2 ว่าไม่มีทนาย ให้ AI ตั้งค่าเริ่มต้น · เหตุผล: PDPA ม.33 วรรค 2 · ม.78 · ม.39(4) (คำแปลอังกฤษ) — **ค่าเริ่มต้นที่มีเหตุผล ไม่ใช่คำแนะนำทางกฎหมาย** | ถ้าเปลี่ยนอายุใน `0100_user.sql` → แก้แถวในตารางอายุการเก็บ + ย่อหน้าสิทธิ์ (TH/EN) |
 
 ---
 
@@ -78,7 +78,7 @@
 - ขอดู ขอสำเนา ขอลบ หรือคัดค้านการใช้ข้อมูลรายงานของคุณได้ · ถอนความยินยอมเรื่องตำแหน่งได้โดยไม่เปิดสวิตช์ในครั้งต่อไป
 - ถ้าคุณไม่ได้เข้าสู่ระบบ เราระบุรายงานของคุณได้จาก **"รหัสรายงาน"** ที่แอปเก็บไว้ในเครื่องของคุณเท่านั้น — กรุณาแนบรหัสนี้เมื่อติดต่อเรา
 - ลบบัญชี = รายงานที่ส่งแล้วจะไม่ผูกกับคุณอีก · รายงานที่ยังค้างในเครื่อง (ยังไม่ได้ส่ง) จะถูกลบพร้อมข้อมูลในเครื่อง
-- หลังลบบัญชี เราเก็บไว้เพียงบันทึกว่าคุณให้หรือถอนความยินยอมเรื่องใด เมื่อใด โดยไม่ผูกกับชื่อ อีเมล หรือบัญชี เพื่อใช้เป็นหลักฐานหากมีข้อพิพาทเท่านั้น และลบทิ้งเมื่อครบ 3 ปี · บันทึกนี้โยงกลับถึงคุณได้ทางเดียวคือ **"รหัสคำขอลบ"** ที่เราแสดงให้คุณตอนลบบัญชี — เราใช้รหัสนี้ค้นหาตัวคุณไม่ได้ ถ้าคุณมีข้อร้องเรียนให้แนบรหัสนี้มาด้วย
+- หลังลบบัญชี เราเก็บไว้เพียงบันทึกว่าคุณให้หรือถอนความยินยอมเรื่องใด เมื่อใด โดยไม่ผูกกับชื่อ อีเมล หรือบัญชี เพื่อใช้เป็นหลักฐานหากมีข้อพิพาทเท่านั้น และลบทิ้งเมื่อครบ 3 ปี · บันทึกนี้โยงกลับถึงคุณได้ทางเดียวคือ **"รหัสคำขอลบ"** ซึ่งเราแสดงบนหน้าจอ**ครั้งเดียว**ตอนลบบัญชี และไม่ส่งทางอีเมล (อีเมลของคุณถูกลบไปพร้อมบัญชี) — กรุณาคัดลอกหรือบันทึกไว้ · เราใช้รหัสนี้ค้นหาตัวคุณไม่ได้ ใช้ได้แค่ดูว่าการลบเสร็จแล้วหรือยัง · ถ้าคุณมีข้อร้องเรียนให้แนบรหัสนี้มาด้วย
 - ติดต่อเรื่องข้อมูลส่วนบุคคล: ⟨อีเมล/แบบฟอร์มที่ owner กำหนด⟩ · คุณมีสิทธิ์ร้องเรียนต่อสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล [ต้องยืนยันกับทนาย: ชื่อหน่วยงานและช่องทางปัจจุบัน]
 
 **ผู้ควบคุมข้อมูล** ⟨ชื่อบุคคลหรือบริษัท · ที่อยู่ — ทนาย/owner กำหนด⟩
@@ -147,7 +147,7 @@ An automatic daily job deletes data on this schedule and records that each run h
 - You can ask to see, copy or delete your report data, or object to its use. You withdraw consent for location simply by not turning the switch on next time
 - If you weren't signed in, we can only find your report by the **report code** that the app keeps on your device — please include it when you contact us
 - Deleting your account means reports you already sent are no longer linked to you. Reports still waiting on your device (not yet sent) are deleted with your device data
-- After you delete your account, we keep only a record of which consents you gave or withdrew, and when, not linked to your name, email or account. We use it only as evidence if there is a dispute, and delete it after 3 years. The only way to connect it back to you is the **deletion reference** we show on screen **once** when you delete your account. We don't email it, because your email is deleted with your account, so please copy or save it. We can't use it to look you up; it only lets you check whether the deletion is finished, so include it if you ever contact us with a complaint
+- After you delete your account, we keep only a record of which consents you gave or withdrew, and when, not linked to your name, email or account. We use it only as evidence if there is a dispute, and delete it after 3 years. The only way to connect it back to you is the **deletion reference** we show on screen **once** when you delete your account. We don't email it, because your email is deleted with your account, so please copy or save it. We can't use it to look you up; it only lets you check whether the deletion is finished. Include it if you ever contact us with a complaint
 - Privacy contact: ⟨email/form set by the owner⟩ · You have the right to complain to Thailand's Personal Data Protection Committee office [to confirm with counsel: current name and channel]
 
 **Data controller** ⟨person or company name · address — set by counsel/owner⟩
