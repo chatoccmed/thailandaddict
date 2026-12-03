@@ -21,7 +21,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
-import { TTL } from './lib/confidence.mjs';   // one TTL table, shared with check-place.mjs
+import { TTL, recheckDate } from './lib/confidence.mjs';   // one TTL table, shared with check-place.mjs
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
@@ -67,7 +67,6 @@ const METHOD = { desk: 'page-sourced', 'owner-reply': 'venue-reply', field: 'fie
 const FILTER_COL = { halal: 'f_halal', vegetarian: 'f_vegetarian', vegan: 'f_vegan', kidFriendly: 'f_kids', accessible: 'f_accessible', petFriendly: 'f_pets' };
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 // every repo file the database is built from, by repo path → text. Its hash is the data version, so the same
 // data always gets the same version (the API's ETag) whatever commit the checkout is on.
 const inputs = new Map();
@@ -100,18 +99,8 @@ function findPage(loc, slug) {
   }
   return null;
 }
-// next re-check date = the first day one of the sources that still counts today drops out
-// ((postedAt || seenAt) + TTL, the same freshness rule as check-place.mjs). Sources already expired do not
-// count, so they do not set the date; if every source has expired, the date is the last one (in the past).
-function expiresAt(field, srcIds, sourcesById) {
-  const ttl = TTL[field.split('.')[0]];
-  if (ttl == null) return null;
-  const ends = (srcIds || []).map((id) => sourcesById.get(id)).filter((s) => s && s.tier !== 'E')
-    .map((s) => addDays(s.postedAt || s.seenAt, ttl)).sort();
-  if (!ends.length) return null;
-  const live = ends.filter((d) => d > TODAY);
-  return live.length ? live[0] : ends[ends.length - 1];
-}
+// next re-check date: lib/confidence.mjs recheckDate() (same window as the confidence rule)
+const expiresAt = (field, srcIds, sourcesById) => recheckDate(field, srcIds, sourcesById, TODAY);
 
 // ── 2. fresh database ───────────────────────────────────────────────────────────────
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

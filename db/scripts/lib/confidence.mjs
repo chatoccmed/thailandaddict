@@ -59,3 +59,20 @@ export function confidenceOf(fieldKey, srcIds, sourcesById, ttl, today) {
 
 /** TTL for a field key such as 'filters.halal' → TTL.filters */
 export const ttlOf = (fieldKey) => TTL[String(fieldKey).split('.')[0]] ?? null;
+
+export const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+
+/** Re-check date of a field = the first day one of the sources that counts today stops counting
+ *  (source date + TTL + 1, the same window confidenceOf() uses). If no source counts any more, it is the day
+ *  the last one stopped (≤ today = overdue). null = the field never expires (geo) or cites no usable source.
+ *  Used by ingest (facts.expires_at) and check-freshness.mjs. */
+export function recheckDate(fieldKey, srcIds, sourcesById, today) {
+  const ttl = ttlOf(fieldKey);
+  if (ttl == null) return null;
+  const ends = (srcIds || []).map((id) => sourcesById.get(id))
+    .filter((s) => s && s.tier !== 'E' && isDate(s.seenAt) && !(fieldKey === 'status' && SOCIAL.includes(s.type) && !isDate(s.postedAt)))
+    .map((s) => addDays(isDate(s.postedAt) ? s.postedAt : s.seenAt, ttl + 1)).sort();
+  if (!ends.length) return null;
+  const live = ends.filter((d) => d > today);
+  return live.length ? live[0] : ends[ends.length - 1];
+}
