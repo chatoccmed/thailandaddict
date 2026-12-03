@@ -29,6 +29,7 @@ function run(files, today = TODAY) {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 const one = (p, rel = `nan/${p.id}.json`) => run({ [rel]: p });
+const warns = (r) => r.report.files.flatMap((f) => f.warnings.map((w) => w.code));
 const codes = (r) => r.report.files.flatMap((f) => f.errors.map((e) => e.code)).concat(r.report.global.map((g) => g.code));
 
 const mustFail = [
@@ -56,6 +57,7 @@ const mustFail = [
   ['pin outside Thailand', 'geo-outside', (p) => { p.geo.lat = 35.68123; }],
   ['pin with too few decimals', 'geo-precision-digits', (p) => { p.geo.lat = 18.71; }],
   ['pin on the province centroid', 'geo-centroid', (p) => { p.geo.lat = 18.78000; p.geo.lng = 100.77000; }],
+  ['pin sourced from a review site', 'geo-source', (p) => { p.geo.src = ['s2']; p.sources[1].supports.push('geo'); }],
   ['osm pin without element id', 'geo-osm', (p) => { delete p.geo.osm; }],
   ['days as "mon-fri" string', 'hours-days', (p) => { p.hours.weekly[0].d = ['mon-fri']; }],
   ['invalid time', 'hours-time', (p) => { p.hours.weekly[0].close = '25:00'; }],
@@ -92,6 +94,21 @@ console.log('independence + expiry');
   ok(lc.fieldConfidence.geo === 'low', 'geo has no TTL → still low'); void r; }
 { const p = clone(); p.confidence = 'medium'; p.fieldConfidence = c.fieldConfidence; p.fieldVerifiedAt = c.fieldVerifiedAt;
   ok(one(p).report.errors === 0, 'computed fields that match the checker are accepted'); }
+
+console.log('freshness from postedAt + social posts');
+{ const p = clone(); p.sources[0].postedAt = '2025-07-10'; p.sources[0].supports.push('price'); p.price.src = ['s1'];
+  const r = one(p).report.files[0];
+  ok(r.computed.fieldConfidence.price === 'unknown', 'price from a post dated 2025-07 (seen today) is expired → unknown', r.computed.fieldConfidence.price); }
+{ const p = clone(); delete p.sources[0].postedAt; const r = one(p); const fc = r.report.files[0].computed.fieldConfidence;
+  ok(fc.status === 'low', 'status: undated FB page is not counted → only the review site → low', fc.status);
+  ok(fc.hours === 'medium', 'hours: undated FB page still counts for hours (page info, aged by seenAt)', fc.hours);
+  ok(warns(r).includes('social-no-date'), 'warns social-no-date'); }
+{ const r = one(clone()); ok(warns(r).includes('social-url-not-post'), 'dated FB source whose url is a page root → social-url-not-post');
+  const p = clone(); p.sources[0].url = 'https://www.facebook.com/fixture/posts/pfbid0abc';
+  ok(!warns(one(p)).includes('social-url-not-post'), 'post permalink → no warning');
+  const q = clone(); q.sources[0].url = 'https://www.instagram.com/p/AbC123/'; q.sources[0].type = 'instagram';
+  ok(!warns(one(q)).includes('social-url-not-post'), 'instagram /p/ link → no warning'); }
+{ const p = clone(); p.sources[1].type = 'blog'; ok(one(p).report.errors === 0, 'type blog is accepted'); }
 
 console.log('must fail');
 for (const [label, code, mutate, place] of mustFail) {

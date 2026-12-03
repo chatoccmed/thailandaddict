@@ -39,7 +39,11 @@ const SUBCATEGORIES = {
 };
 const STATUS = ['open', 'temporarily-closed', 'closed', 'unknown'];
 const METHODS = ['desk', 'owner-reply', 'field', 'user-report'];
-const SOURCE_TYPES = ['official-site', 'facebook', 'instagram', 'line', 'gov', 'operator', 'michelin', 'cicot', 'jci', 'venue-reply', 'field-check', 'user-report', 'ota-feed', 'osm', 'mapillary', 'review-site', 'news'];
+const SOURCE_TYPES = ['official-site', 'facebook', 'instagram', 'line', 'gov', 'operator', 'michelin', 'cicot', 'jci', 'venue-reply', 'field-check', 'user-report', 'ota-feed', 'osm', 'mapillary', 'review-site', 'blog', 'news'];
+const SOCIAL = ['facebook', 'instagram', 'line'];
+// Coordinates come only from open maps, the venue itself or a field check (MAP-DATA-POLICY). Review sites,
+// blogs, news and OTA pages are not sources of a pin: their maps are usually someone else's (often Google) data.
+const GEO_SOURCE_TYPES = ['osm', 'mapillary', 'official-site', 'facebook', 'instagram', 'line', 'venue-reply', 'field-check', 'gov'];
 const TIERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const PRICE_PER = ['person', 'drink', 'entry', 'night', 'item', 'hour'];
@@ -54,8 +58,10 @@ const TOP_KEYS = ['schema', 'id', 'category', 'subcategory', 'province', 'distri
   'sources', 'verifiedAt', 'confidence', 'fieldConfidence', 'fieldVerifiedAt'];
 const COMPUTED = ['confidence', 'fieldConfidence', 'fieldVerifiedAt'];
 // Days a source stays valid for a field (VERIFICATION-POLICY §4). Fields the policy does not list yet
-// (filters, practical, food, visit) get 365 days — a placeholder until the owner sets a cycle.
-const TTL = { status: 180, hours: 90, price: 90, geo: null, filters: 365, practical: 365, food: 365, visit: 365 };
+// (filters, practical, food, visit) get placeholders until the owner sets a cycle.
+// Age is measured from postedAt when the source shows one (the date the information was published),
+// otherwise from seenAt. Re-reading a 2025 review today does not make it fresh.
+const TTL = { status: 180, hours: 90, price: 90, geo: null, filters: 365, practical: 365, food: 730, visit: 730 };
 const PAGE_LEVEL = ['status', 'hours', 'price'];
 const RANK = { unknown: 0, low: 1, medium: 2, high: 3 };
 // Thailand bounding box, generous (Ko Lipe … Mae Sai, Mae Sot … Khong Chiam)
@@ -101,12 +107,16 @@ let provinceCoords = {};
 try { provinceCoords = JSON.parse(fs.readFileSync(path.join(ROOT, '_internal/province-coords.json'), 'utf8')); } catch { /* optional */ }
 
 // ── confidence (deterministic) ────────────────────────────────────────────────────
-function fieldConfidence(srcIds, sourcesById, ttl) {
+function fieldConfidence(fieldKey, srcIds, sourcesById, ttl) {
   const live = [];
   for (const id of srcIds || []) {
     const s = sourcesById.get(id);
     if (!s || s.tier === 'E' || !isDate(s.seenAt) || s.seenAt > TODAY) continue;
-    if (ttl != null && daysBetween(s.seenAt, TODAY) > ttl) continue;      // expired → does not count
+    // a social page proves "open" only through a dated post: an abandoned page still exists
+    if (fieldKey === 'status' && SOCIAL.includes(s.type) && !isDate(s.postedAt)) continue;
+    if (fieldKey === 'geo' && !GEO_SOURCE_TYPES.includes(s.type)) continue;
+    const fresh = isDate(s.postedAt) ? s.postedAt : s.seenAt;
+    if (ttl != null && daysBetween(fresh, TODAY) > ttl) continue;      // expired → does not count
     live.push(s);
   }
   const byPub = new Map();
@@ -200,7 +210,14 @@ function checkFile(file, ctx) {
 
   // status
   if (!isObj(p.status) || !STATUS.includes(p.status.v)) E('required', `status.v must be one of ${STATUS.join('|')}`);
-  else if (p.status.v !== 'unknown') src('status', p.status, 'status');
+  else if (p.status.v !== 'unknown') {
+    for (const id of src('status', p.status, 'status')) {
+      const s = sourcesById.get(id);
+      if (!s || !SOCIAL.includes(s.type)) continue;
+      if (!isDate(s.postedAt)) W('social-no-date', `status cites ${id} (${s.type}) without postedAt: a social page counts as proof of "open" only through a dated post, so it is not counted`);
+      else if (!/\/(posts|p|reel|reels|videos|photo|photos|permalink)\b|story_fbid=|\/share\/|fbid=/i.test(s.url || '')) W('social-url-not-post', `${id} has postedAt but its url is the page, not the post: link the post itself so the date can be re-checked`);
+    }
+  }
 
   // geo
   if (p.geo != null) {
@@ -214,7 +231,7 @@ function checkFile(file, ctx) {
       if ((g.via === 'osm' || g.via === 'overpass') && !/^(node|way|relation)\/\d+$/.test(g.osm || '')) E('geo-osm', 'geo via osm/overpass needs geo.osm like "node/123"');
       const c = provinceCoords[p.province];
       if (c && haversineM(c, g) <= 25) E('geo-centroid', `geo is ${haversineM(c, g).toFixed(0)} m from the ${p.province} centre point: a province centroid is not a place`);
-      src('geo', g, 'geo');
+      for (const id of src('geo', g, 'geo')) { const s = sourcesById.get(id); if (s && !GEO_SOURCE_TYPES.includes(s.type)) E('geo-source', `geo cites ${id} (${s.type}): a pin comes only from ${GEO_SOURCE_TYPES.join('|')} (MAP-DATA-POLICY), not from review sites, blogs, news or OTAs`); }
     }
   }
 
@@ -299,7 +316,7 @@ function checkFile(file, ctx) {
   const fieldKeys = Object.keys(cited);
   for (const k of fieldKeys) {
     const ttl = TTL[k.split('.')[0]];
-    const r = fieldConfidence(cited[k], sourcesById, ttl === undefined ? 365 : ttl);
+    const r = fieldConfidence(k, cited[k], sourcesById, ttl === undefined ? 365 : ttl);
     fc[k] = r.confidence; if (r.verifiedAt) fv[k] = r.verifiedAt;
   }
   if (p.status?.v === 'closed' && fc.status === 'high') { /* ok */ }

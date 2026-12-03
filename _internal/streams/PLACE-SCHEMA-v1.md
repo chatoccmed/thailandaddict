@@ -147,17 +147,23 @@
 | Field | Meaning |
 |---|---|
 | `id` | `s1`, `s2`… unique within the file |
-| `type` | `official-site` · `facebook` · `instagram` · `line` · `gov` · `operator` · `michelin` · `cicot` · `jci` · `venue-reply` · `field-check` · `user-report` · `ota-feed` · `osm` · `mapillary` · `review-site` · `news` |
+| `type` | `official-site` · `facebook` · `instagram` · `line` · `gov` · `operator` · `michelin` · `cicot` · `jci` · `venue-reply` · `field-check` · `user-report` · `ota-feed` · `osm` · `mapillary` · `review-site` · `blog` · `news` |
 | `tier` | A–F per VERIFICATION-POLICY §3 (A origin · B field · C partner · D open maps · F reviews/news) · **E (Google) is not allowed as a source of a value** |
 | `publisher` | **The independence key.** Sources with the same publisher count as 1 (several OTAs on the same hotel feed = 1 · several news sites citing one announcement = the announcing agency) |
 | `url` | Direct link to the page where the value appears |
 | `seenAt` | The date you actually opened it, `YYYY-MM-DD` |
-| `postedAt` | The source's own post/update date, if visible |
+| `postedAt` | The source's own post/update date, if visible. **When present, it decides how old the evidence is** (re-reading a 2025 review today does not make it fresh) |
 | `quote` | ≤25 words, original language, verbatim |
 | `supports` | Fields this source confirms: `status` `geo` `hours` `price` `filters.halal` `practical.parking` `food` `visit` … |
 | `method` | (optional) override the place's `method` for this source: `owner-reply` · `field` · `user-report` |
 
 A field that has a value but no `src` → the checker gives it `unknown` (not shown as verified).
+
+**Social posts as proof of "open" (`status`):** a venue's FB/IG/LINE counts for `status` **only with `postedAt`** (a dated post inside the 180-day window); an undated page is not counted, because an abandoned page still exists. Point `url` at **the post's permalink**, not the page root, so anyone can re-check the date. `quote` = the first words of that post; if the post has no text (photo only), the page name is accepted, because the permalink + `postedAt` carry the evidence.
+
+**Sources of a pin (`geo.src`):** only `osm` · `mapillary` · the venue's own channels (`official-site`, `facebook`, `instagram`, `line`, `venue-reply`) · `field-check` · `gov`. Review sites, blogs, news and OTA pages are **not** pin sources (their maps are usually someone else's, often Google, data). The checker rejects them.
+
+**Validity windows** (age from `postedAt`, else `seenAt`): status 180 days · hours 90 · price 90 · filters/practical 365 · food/visit 730 · geo none. The last three are placeholders until the owner sets them.
 
 ---
 
@@ -248,6 +254,7 @@ New optional fields = record them in §11 and add them (still `place/1`) · chan
 | 2026-12-03 | s1-content | sent its proposal: kind restaurant/cafe/attraction/hotel, facts[] inline, asked id format / inline vs sidecar / who sets confidence |
 | 2026-12-03 | s2-data | **merged into v1:** • **sidecar per place** `_internal/places/<province>/<id>.json` (not a province JSONL, which parallel agents would conflict on) + pages carry `placeId` • id = `<province>-<category>-<name>` • category stays 6 values (eat/cafe/see/shop/stay/kids) because the owner wants shop + kids lists; s1's kind maps per §3 • sources[] + `src` per field instead of facts[] with repeated sources (maps straight onto D1 `sources`/`fact_sources`) • adopted from s1: zone · pages(slug) · method · `temporarily-closed` · precision `site` (polygon centroid of the place itself) · per `drink` · entry.note · food{cuisine,foodType,mustOrder} · vegan · petFriendly · practical{parking,reservation,englishMenu,cashOnly} · bookable · media · social · page-level verifiedAt = oldest / confidence = lowest • confidence = computed by the checker only (both sides agree) • 3 states = string `yes/no/unknown`, not boolean |
 | 2026-12-03 | s1-content | **accepted v1 as written.** Deep pages: `articles`(+`-en`) type `food` for eat/cafe (`restaurant-<name>-<city>`, `cafe-<name>-<city>`), type `attraction` for see/kids; hotels stay in `reviews`. No new fields needed now. Expected in Nan: status/hours/price mostly medium (venue FB, Fine Arts Dept, DNP); geo ≈ half (own OSM node only); halal/accessible/pet/englishMenu/cashOnly/vegan mostly unknown. First files: `_internal/places/nan/nan-cafe-*.json` |
+| 2026-12-03 | s2-data | after the first 2 real Nan files: source type `blog` added · evidence age from `postedAt` · social sources prove `status` only when dated (s1 asked) · review sites rejected as pin sources · food/visit window 730 days |
 | 2026-12-03 | s2-data | checker detail: page-level confidence/date exclude geo (see §1) · TTL per field in `db/scripts/check-place.mjs` |
 
 ## 12. What Stream 2 delivers
