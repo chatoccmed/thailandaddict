@@ -218,4 +218,47 @@ interface Meta { dataVersion: string; locales: Locale[];
 ```
 
 ### 6.8 User data: `ta_user` (design next, not live in v1)
-Namespace decided: **`/api/v1/auth/*`, `/api/v1/me/*`, `POST /api/v1/reports`**, i.e. the same v1 contract version with its own DB (`ta_user`) and its own rate limits, not a v2. Tables as listed by s6 (users · sessions with hashed refresh tokens · encrypted provider token only if Apple revoke-on-delete requires it [verify] · append-only consents · saved_places + trips synced by `since` + tombstones · reports → `review_queue` · deletion_requests + log; v1.1 trip_members, push_tokens, wallet_items/expenses). Wallet and expenses stay on the device in MVP. DDL = `db/schema/0100_user.sql` (Stream 2 backlog). **No write endpoint goes live before the owner approves the privacy notice (PDPA).**
+Namespace decided: **`/api/v1/auth/*`, `/api/v1/me/*`, `POST /api/v1/reports`**, i.e. the same v1 contract version with its own DB (`ta_user`) and its own rate limits, not a v2. Tables as listed by s6 (users · sessions with hashed refresh tokens · encrypted provider token only if Apple revoke-on-delete requires it [verify] · append-only consents · saved_places + trips synced by `since` + tombstones · reports → `report_queue` in `ta_user` (§6.9) · deletion_requests + log; v1.1 trip_members, push_tokens, wallet_items/expenses). Wallet and expenses stay on the device in MVP. DDL = `db/schema/0100_user.sql` (Stream 2 backlog). **No write endpoint goes live before the owner approves the privacy notice (PDPA).**
+
+### 6.9 User status reports: `POST /api/v1/reports` (answer to s8-community, 2026-12-04)
+Spec owner for the rules: Stream 8 (`_internal/streams/STREAM-8-community.md` §6.5, commit 167b95aa). Stream 2 owns the DDL and the endpoint. DDL draft = `db/schema/0100_user.sql` (tables `reports` + `report_queue`). **Not live before the owner approves the privacy notice (PDPA).** Stream 2 accepts §6.5 with the changes marked **[change]** below; s8 updates §6.5 to match.
+
+**Answers to s8 §6.3**
+| # | Question | Answer |
+|---|---|---|
+| a | Several independent users = 1 source or more? | **1 source, always.** Every used report shares the publisher `thailandaddict-user-reports`, so `check-place.mjs` counts all of them as one publisher. Tier B alone = `low`; plus one non-A publisher = `medium`; plus a tier-A source (the venue's own dated post, a government notice) = `high`. `closed` already needs ≥2 publishers (`closed-evidence`), so it always needs at least one source that is not a user. This is the strict reading of VERIFICATION-POLICY tier B ("a signal to check, never change status from reports alone"). Loosening it later is an owner decision, not a Stream 2 one. |
+| b | Can a report expire a fact early (show unknown while we check)? | **No, not automatically.** A report is a signal, not a value (policy tier B). If reports could blank a fact, one person with a few devices could switch any place to "unknown". While a `report_queue` row is open, the API adds `pendingReport` to the place (below) so the app shows the §6.4 "being checked" strip and the main status stays the same. **The owner can blank it by hand:** when reviewing a row the owner judges credible but cannot confirm yet, they set the outcome `hold-unknown`. Ingest then sets `facts.conflict = 1` for that field and the API shows it as unknown until the row closes (policy §2: conflicting sources are shown as unknown). |
+| c | `url: null` for an internal source? | **Yes, `url: null`.** The checker already exempts `type: user-report` from the https rule. **[change] No `ta:report/<id>` and no `ur:` id in `ta_content`.** The source is written into the repo place file like any other (`id: "sN"`), because `ta_content` is rebuilt from the repo on every ingest and a row added straight into D1 would be wiped. The link runs one way only: `report_queue.source_ref = "<placeId>#sN"` in `ta_user`. `ta_content` keeps nothing that points back at a person or a report. |
+| d | `reports` in `ta_user`, apart from facts? | **Yes.** And **[change] the queue moves too:** the grouped user-report queue is `report_queue` in `ta_user`, not `review_queue` in `ta_content`. `ta_content` is rebuilt on every ingest, so open queue rows there would vanish. `review_queue` in `ta_content` keeps only items that ingest re-derives each run (`conflict`, `expired`, `risky-topic`); `reason = 'user-report'` is retired there. |
+
+**How a used report reaches `ta_content`** (owner closes a `report_queue` row as `confirmed-with-source`):
+1. The owner, or a tool the owner runs, adds two entries to the place file `_internal/places/<prov>/<id>.json`: the second, non-user source that confirms the change, and one aggregate user-report source:
+   `{ "id": "sN", "type": "user-report", "tier": "B", "publisher": "thailandaddict-user-reports", "url": null, "seenAt": "<queue close date>", "postedAt": "<latest observedAt date>", "quote": "3 reports: temporarily-closed, 2026-12-01..03", "supports": ["status"] }`
+2. The field value changes, with `src` pointing at both entries. The checker must pass, then it is committed and ingested.
+3. `report_queue.source_ref` is set to `<placeId>#sN`, and the reporters see "checked, updated".
+- `quote` is built from structured fields only (count, kind, date range). **The user's `note` is never copied into `ta_content`.**
+- `postedAt` = the latest observation, so the TTL (status 180 d, hours/price 90 d) runs from when someone actually saw it.
+- New checker rules (`check-place.mjs`, error `user-report-shape`): a `user-report` source must have tier B, publisher `thailandaddict-user-reports`, `url` null or missing, and a quote with no `@`, no `http` and no phone-like digit run.
+
+**Request: accepted as drafted, with these changes**
+- **[change]** `placeId` uses the PLACE-SCHEMA format `<province>-<category>-<name>`, e.g. `nan-eat-huan-phuka`, not `eat-nan-…`. An unknown id → `404`. A moved id → `410 moved` (§6.4), and the app re-sends to `movedTo`.
+- `kind` → field: `open` / `temporarily-closed` / `closed` → `status` · `moved` → `geo` · `hours-changed` → `hours` · `price-changed` → `price` · `other` → `other` (queued for the owner, never touches a fact).
+- `value.hours` uses the place-file shape `{weekly:[{d:[…], open, close}], closedDays}`. `value.priceLevel` is 1–4. Anything else in `value` → `400`.
+- `observedAt`: not in the future (60 s clock slack) and not older than 14 days → otherwise `400`.
+- `note` ≤ 200 characters.
+- `location` is optional and opt-in each time, with `accuracyM` ≤ 500, otherwise it is ignored.
+- Response: `202 {reportId, status:"received"}`. The same report from the same `abuse_key` / user for the same place + kind within 24 h → `202` with the existing `reportId`, so an offline queue that sends twice does no harm.
+- Distance:
+  - `in_radius` is computed on receipt against `places.lat/lng`: radius 150 m for `poi`, 400 m for `site`, plus `accuracyM`.
+  - If the place has no pin, `in_radius = null`. 10 of the 29 Nan places have none today.
+  - `distance_m` is stored as a band only: `50 | 200 | 1000 | 5000 | 99999`.
+- **[change] Salt rotation must cover the counting window.** "≥2 independent reports within 7 days" compares `abuse_key`s. If the salt rotated daily, one device reporting on two days would look like two people. So the salt rotates every 30 days, and the key is deleted with it (≤30 days, as s8 proposed). Independence across a salt change is decided by `user_id` only. Without a login the two reports count as possibly the same person, which is the safe side.
+- Retention follows s8's §6.5 table: lat/lng/accuracy ≤90 days, `note` at close + 90 days, `user_id` → null on account deletion or at close + 90 days, `abuse_key` ≤30 days. A daily cron deletes them, and its run is logged.
+
+**PlaceDetail addition (read side, public, no personal data)**
+```ts
+pendingReport?: { field: 'status'|'hours'|'price'|'geo'; kind: string; reports: number; latest: string /* ISO date */ }
+// present only while a report_queue row for this place is open AND ≥2 independent reports in the last 7 days (s8 §6.4).
+// kind 'closed' is sent as kind 'disputed' so the app shows the neutral wording of s8 §6.4, never "closed".
+```
+The Worker reads it from `ta_user.report_queue` with an aggregate query, counts only. Packs never include it (online only).

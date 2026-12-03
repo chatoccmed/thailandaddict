@@ -26,6 +26,7 @@
 | 2026-12-03 | ตัวตรวจ `db/scripts/check-place.mjs` + เทส (พิสูจน์ว่าแดงจริงด้วยตัวอย่างผิด) | `78cc9adc` |
 | 2026-12-03 | ไฟล์จริงชุดแรกจากสาย 1 เผยช่องโหว่ 4 จุด → แก้: วัดความสดจาก `postedAt` · เพจโซเชียลที่ไม่มีวันที่โพสต์ไม่นับเป็นหลักฐาน "ยังเปิด" · เว็บรีวิว/บล็อกห้ามเป็นแหล่งพิกัด · เพิ่มประเภท `blog` | `5995d9e7` · `110af5f8` |
 | 2026-12-03 | แช่แข็งคาเฟ่น่านจริง 9 ไฟล์เป็นข้อมูลทดสอบ + snapshot ผล confidence (`real-nan-expected.json`) · เทส 65 กรณีผ่าน | `9f67d313` |
+| 2026-12-04 | ตอบสาย 8 เรื่องรายงานสถานะจากผู้ใช้ → `db/API-v1.md` §6.9 (ผู้ใช้กี่คน = 1 แหล่ง · ไม่ทำให้ fact หมดอายุเอง · `url:null` · คิวอยู่ใน `ta_user`) · ร่าง `db/schema/0100_user.sql` (reports + report_queue + retention_log) · กฎตัวตรวจ `user-report-shape` (เทส 74) | (commit ถัดจาก `03e0e60d`) |
 | 2026-12-03 | **`db/scripts/ingest.mjs`** — repo → SQLite ในเครื่อง (น่านก่อน) + `test-ingest.mjs` 21 กรณีผ่าน · ตาราง `place_moves` (`db/schema/0002_place_moves.sql`) · `db/.gitignore` (out/) · ไฟล์ส่งต่องานนี้ | (commit ของไฟล์นี้) |
 
 **ผล ingest น่านจริง (2026-12-03):** 29 สถานที่ (คาเฟ่ 9 · ร้านอาหาร 10 · ที่เที่ยว 10) · 161 ข้อเท็จจริง · 114 แหล่ง · 3 รายการจัดอันดับ (คาเฟ่ / ร้านอาหาร / ที่เที่ยว) การ์ดผูก placeId ครบ 29/29 · ไฟล์ 636 KB
@@ -60,7 +61,7 @@
 ```bash
 node db/scripts/check-place.mjs                      # ตรวจไฟล์สถานที่ทั้งหมด (exit 1 = มี error)
 node db/scripts/check-place.mjs _internal/places/nan # ตรวจจังหวัดเดียว
-node db/scripts/test-check-place.mjs                 # เทสตัวตรวจ (65 กรณี)
+node db/scripts/test-check-place.mjs                 # เทสตัวตรวจ (74 กรณี)
 node db/scripts/ingest.mjs --province nan            # สร้าง db/out/ta_content.sqlite
 node db/scripts/test-ingest.mjs                      # เทส ingest (21 กรณี)
 ```
@@ -74,6 +75,10 @@ node db/scripts/test-ingest.mjs                      # เทส ingest (21 ก�
 - ค่า TTL อยู่ 2 ที่ ต้องตรงกัน: `check-place.mjs` และ `ingest.mjs` (status 180 · hours 90 · price 90 · filters/practical 365 · food/visit 730 · geo ไม่หมดอายุ) — 365/730 เป็นค่าชั่วคราวรอ owner
 - 🚨 แก้ regex ต้องทดสอบกับข้อความจริง (`node --check` ไม่พอ — `\b` อาจกลายเป็นอักขระ backspace ตอนเขียนผ่าน bash, ดู CLAUDE.md)
 
+### 2.4.1 รายงานสถานะจากผู้ใช้ (ตกลงกับสาย 8 แล้ว · API-v1 §6.9)
+- รายงานผู้ใช้เข้า `ta_content` ได้ทางเดียว: owner ปิดคิวเป็น `confirmed-with-source` → เพิ่มแหล่งรวม 1 แถว (`type user-report` · tier B · publisher `thailandaddict-user-reports` · `url null` · quote เป็นจำนวน/ชนิด/ช่วงวันที่ ห้ามมีข้อความของผู้ใช้) **คู่กับแหล่งที่ 2 ที่ไม่ใช่ผู้ใช้** ลงไฟล์สถานที่ใน repo แล้วค่อย ingest
+- อย่าเขียนแถวเข้า D1 `ta_content` ตรงๆ — ingest สร้างใหม่ทั้งก้อน แถวที่ใส่เองจะหาย
+
 ### 2.5 เมื่อมีจังหวัดใหม่ (สาย 1 เขียนไฟล์ใน `_internal/places/<จังหวัด>/`)
 1. `node db/scripts/check-place.mjs _internal/places/<จังหวัด>` → ต้อง 0 error
 2. `node db/scripts/ingest.mjs --province <จังหวัด>` (หรือไม่ใส่ `--province` = ทุกจังหวัด)
@@ -86,7 +91,7 @@ node db/scripts/test-ingest.mjs                      # เทส ingest (21 ก�
 | ลำดับ | งาน | เสร็จเมื่อ | ต้องรอใคร |
 |---|---|---|---|
 | 1 | **#7 mock จริงให้แอป** — `db/scripts/export-mock.mjs` อ่าน `db/out/ta_content.sqlite` → `db/mock/nan/*.json` ตามรูปร่างใน `db/API-v1.md` (PlaceCard · PlaceDetail · RankedList · meta) | ไฟล์ mock ตรงกับ TS shapes ใน API-v1 · ทุกค่ามาจาก DB ไม่มีค่าแต่ง · มีเทส | — |
-| 2 | **#19 DDL `ta_user`** — `db/schema/0100_user.sql` (บัญชี · ความยินยอม · saved · ทริป · แจ้งข้อมูลผิด · ลบบัญชี) ตาม `STREAM-6-app.md` §4.4 | โหลดใน SQLite ผ่าน · ทุกตารางมีคอลัมน์สำหรับลบ/หมดอายุ · ไม่ถูก ingest โหลด (ingest โหลดแค่ `00xx`) | ใช้จริงได้หลัง owner อนุมัติประกาศความเป็นส่วนตัว |
+| 2 | **#19 DDL `ta_user` ส่วนที่เหลือ** — ตารางรายงานทำแล้ว (2026-12-04) · เหลือ บัญชี · session · ความยินยอม · saved · ทริป · ลบบัญชี ใน `db/schema/0100_user.sql` ตาม `STREAM-6-app.md` §4.4 | โหลดใน SQLite ผ่าน · ทุกตารางมีคอลัมน์สำหรับลบ/หมดอายุ · ไม่ถูก ingest โหลด (ingest โหลดแค่ `00xx`) | ใช้จริงได้หลัง owner อนุมัติประกาศความเป็นส่วนตัว |
 | 3 | **#8 gate รอบอายุ** — `db/scripts/check-freshness.mjs`: รายงานข้อเท็จจริงที่ `expires_at` ใกล้/เลยแล้ว แยกจังหวัด | เตือน (ไม่แดง) ไปก่อน · แดงเมื่อ owner สั่ง | — |
 | 4 | **#6 ส่วนที่เหลือของ ingest** — โรงแรม (`reviews` → `stay-*` places, legacy-unsourced) · `hotel-coords.json` / `pin-fixes.json` / `pin-keeps.json` → geo facts + `fact_events` · `entry-rules.json` → `country_rules` · `duplicate-reviews.json` / `renamed-slugs.json` → `place_moves` · ชื่อภาษาอื่น (zh/ru/ko/ja/hi/he/ar) จากหน้า twin | จำนวนแถวตรงกับไฟล์ต้นทาง · เทสผ่าน · ค่าที่ไม่มีแหล่งเป็น unknown ทั้งหมด | — |
 | 5 | **#5 zod `place`** ใน `astro/src/lib/schemas.mjs` | build gate รับ/ปฏิเสธเหมือนตัวตรวจ | claim + ห้องควบคุม |

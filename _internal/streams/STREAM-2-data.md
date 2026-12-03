@@ -32,7 +32,7 @@
 | 17 | คิวตรวจโดยคน (review_queue) — เริ่มเป็นไฟล์ markdown รายสัปดาห์ให้ owner/ผู้ตรวจ | รายงาน | #4 | ⏳ |
 
 | 18 | ข้อเพิ่มจาก s6-app (API-v1 §6): `/fx` (อ่านเงื่อนไข ธปท.+ECB ก่อน) · `/info` emergency/scams/health เป็น block JSON (สาย 1 เขียน) · `/moves` + ตาราง `place_moves` · รูป `variants` (ต้องเลือกวิธี resize) · `/meta` flags/notices · pack format + country pack | API-v1 §6 | — | 🟡 สัญญาแล้ว ยังไม่ทำ |
-| 19 | DDL `ta_user` (`db/schema/0100_user.sql`) ตาม s6 §4.4 — ยังไม่เปิดใช้จนกว่า owner อนุมัตินโยบายความเป็นส่วนตัว | DDL | s6-app | ⏳ |
+| 19 | DDL `ta_user` (`db/schema/0100_user.sql`) ตาม s6 §4.4 — ยังไม่เปิดใช้จนกว่า owner อนุมัตินโยบายความเป็นส่วนตัว | DDL | s6-app | 🟡 2026-12-04 ตาราง `reports` + `report_queue` + `retention_log` ร่างแล้ว (รายงานสถานะมาก่อนตามที่ owner ตัดสิน) · เหลือ: บัญชี · session · consent · saved · trips · deletion |
 | 20 | ข้อมูลแผนสำเร็จรูป (itineraries) — สาย 4 เป็นเจ้าของโมเดล สาย 2 เก็บ+เสิร์ฟ+ตรวจว่าทุกจุดชี้ placeId จริง | `/itineraries` | สาย 4 | ⏳ |
 
 ลำดับเหตุผล: #1 ปลดล็อกสาย 1 → #4 ทำให้สเปกบังคับได้ → #6 พิสูจน์ว่าข้อมูลเดิมเข้า D1 ได้โดยไม่ต้องใช้ Cloudflare → #7 ทำให้แอปมีข้อมูลจริงให้ทดสอบ → #9/#10 ขึ้นจริง
@@ -64,10 +64,20 @@
 - ตอนถึง #5/#9/#11: เปิด claim ให้ `schemas.mjs`, `worker.js`, layout
 - เรื่อง KV อีเมลไม่มี TTL (ข้อ 4) ส่งต่อให้คนที่ถือ `worker.js`
 
+## 6.1 คำตอบถึงสายอื่น (เขียนในไฟล์ เพราะคนทำต่อใช้ Claude คนละบัญชีและไม่เห็นข้อความ)
+- **s8-community · รายงานสถานะจากผู้ใช้ (2026-12-04):** คำตอบเต็มอยู่ใน `db/API-v1.md` §6.9 · สรุป:
+  - (a) ผู้ใช้กี่คนก็นับเป็น **1 แหล่ง** (publisher `thailandaddict-user-reports`)
+  - (b) รายงาน**ไม่**ทำให้ fact หมดอายุเอง · API แสดงแถบ "กำลังตรวจ" (`pendingReport`) แทน · owner สั่ง `hold-unknown` เองได้
+  - (c) `url: null` และใช้ id `sN` ในไฟล์สถานที่ ไม่ใช้ `ur:`/`ta:report/`
+  - (d) `reports` อยู่ใน `ta_user` · **เปลี่ยนจากข้อเสนอ:** คิวรายงานย้ายไปเป็น `report_queue` ใน `ta_user` เพราะ `ta_content` ถูกสร้างใหม่ทุกครั้งที่ ingest แถวคิวที่เปิดอยู่จะหาย
+  - เปลี่ยนอีก 2 จุด: รูปแบบ placeId = `nan-eat-…` · salt ของ `abuse_key` หมุนทุก 30 วัน ไม่ใช่รายวัน ไม่งั้นนับคนเดียวซ้ำเป็นหลายคน
+  - ตัวตรวจมีกฎใหม่ `user-report-shape` (เทส 74 กรณีผ่าน) · DDL `db/schema/0100_user.sql`
+
 ## 7. คำถามค้าง
 - (ไม่มี — s1 ตอบ 4 คำถามแล้ว · s6 ส่งความต้องการ `ta_user` แล้วใน `STREAM-6-app.md` §4.4)
 
 ## 8. Done log
+- 2026-12-04 — ตอบสเปกรายงานสถานะของสาย 8 (API-v1 §6.9) · `0100_user.sql` ตาราง reports/report_queue/retention_log · กฎตัวตรวจ `user-report-shape` + เทส 9 กรณีใหม่ (รวม 74)
 - 2026-12-03 — `ingest.mjs` ส่วนแรก: น่าน 29 สถานที่ · 161 ข้อเท็จจริง · 114 แหล่ง · 3 รายการ (การ์ดผูก placeId 29/29) → SQLite 636 KB · confidence มาจากตัวตรวจ ไม่คำนวณซ้ำ · ตัวตรวจเจอ error = ไม่เขียนไฟล์ · ตาราง `place_moves` (0002) · เขียน `STREAM-2-HANDOFF.md` ให้คนทำต่อ
 - 2026-12-03 — ไฟล์สถานที่จริงชุดแรก: คาเฟ่น่าน 9 ร้าน (s1 commit 60f82614) ผ่านตัวตรวจ 0 error · การ์ดใน top10 คาเฟ่น่านมี placeId ครบ 9/9 ทั้ง TH/EN · ทุกหน้าได้ confidence **low** เพราะราคามีแหล่งเดียว (Wongnai) · สถานะ high ทั้ง 9 · แช่แข็งเป็น fixture + snapshot ผลไว้ (`db/scripts/fixtures/real/`, `real-nan-expected.json`) · เทส 65 กรณีผ่าน
 - 2026-12-03 — s1-content ยอมรับ PLACE-SCHEMA v1 · s6-app ส่งความต้องการ API → API-v1 §6 · check-place.mjs + เทส 46 กรณีผ่าน (TTL ของ filters/practical/food/visit = 365 วันชั่วคราว รอ owner กำหนด)

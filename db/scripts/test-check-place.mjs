@@ -32,6 +32,8 @@ const one = (p, rel = `nan/${p.id}.json`) => run({ [rel]: p });
 const warns = (r) => r.report.files.flatMap((f) => f.warnings.map((w) => w.code));
 const codes = (r) => r.report.files.flatMap((f) => f.errors.map((e) => e.code)).concat(r.report.global.map((g) => g.code));
 
+const UR = { id: 's9', type: 'user-report', tier: 'B', publisher: 'thailandaddict-user-reports', url: null, seenAt: '2026-12-03', postedAt: '2026-12-02', quote: '3 reports: temporarily-closed, 2026-11-30..2026-12-02', supports: ['status'] };
+const withUR = (p, patch = {}) => { p.sources.push({ ...UR, ...patch }); p.status.src = [...p.status.src, 's9']; return p; };
 const mustFail = [
   ['not JSON', 'json', () => ({ 'nan/nan-cafe-x.json': '{ broken' })],
   ['wrong schema', 'schema', (p) => { p.schema = 'place/2'; }],
@@ -69,6 +71,10 @@ const mustFail = [
   ['unknown filter key', 'unknown-key', (p) => { p.filters.wheelchair = { v: 'yes', src: ['s2'] }; }],
   ['halal yes from a review site', 'halal-evidence', (p) => { p.filters.halal = { v: 'yes', src: ['s2'] }; }],
   ['closed from one publisher', 'closed-evidence', (p) => { p.status = { v: 'closed', src: ['s1'] }; }],
+  ['user report not tier B', 'user-report-shape', (p) => { withUR(p, { tier: 'A' }); }],
+  ['user report with its own publisher (would count users separately)', 'user-report-shape', (p) => { withUR(p, { publisher: 'user-123' }); }],
+  ['user report with a url back to the report', 'user-report-shape', (p) => { withUR(p, { url: 'ta:report/abc' }); }],
+  ['user report quote with a phone number', 'user-report-shape', (p) => { withUR(p, { quote: 'owner says call 081-234-5678' }); }],
   ['writer set confidence by hand', 'computed-mismatch', (p) => { p.confidence = 'high'; }],
 ];
 
@@ -109,6 +115,17 @@ console.log('freshness from postedAt + social posts');
   const q = clone(); q.sources[0].url = 'https://www.instagram.com/p/AbC123/'; q.sources[0].type = 'instagram';
   ok(!warns(one(q)).includes('social-url-not-post'), 'instagram /p/ link → no warning'); }
 { const p = clone(); p.sources[1].type = 'blog'; ok(one(p).report.errors === 0, 'type blog is accepted'); }
+
+console.log('user reports (API-v1 §6.9)');
+{ const r = one(withUR(clone()));
+  ok(r.report.errors === 0, 'aggregate user-report source (tier B, shared publisher, url null) passes', JSON.stringify(r.report.files[0].errors));
+  ok(r.report.files[0].computed.fieldConfidence.status === 'high', 'status: FB (A) + review site + user reports = 3 publishers → high');
+  const p = withUR(clone()); p.status.src = ['s2', 's9'];
+  ok(one(p).report.files[0].computed.fieldConfidence.status === 'medium', 'review site + user reports (no tier A) → medium, not high');
+  const q = withUR(clone()); q.status.src = ['s9'];
+  ok(one(q).report.files[0].computed.fieldConfidence.status === 'low', 'user reports alone (any number of users) → low');
+  const z = withUR(clone()); z.status = { v: 'closed', src: ['s9'] };
+  ok(codes(one(z)).includes('closed-evidence'), 'closed from user reports alone → closed-evidence'); }
 
 console.log('real Nan files (frozen snapshot)');
 { const realDir = path.join(HERE, 'fixtures/real');

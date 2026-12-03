@@ -44,6 +44,9 @@ const SOCIAL = ['facebook', 'instagram', 'line'];
 // Coordinates come only from open maps, the venue itself or a field check (MAP-DATA-POLICY). Review sites,
 // blogs, news and OTA pages are not sources of a pin: their maps are usually someone else's (often Google) data.
 const GEO_SOURCE_TYPES = ['osm', 'mapillary', 'official-site', 'facebook', 'instagram', 'line', 'venue-reply', 'field-check', 'gov'];
+const USER_REPORT_PUBLISHER = 'thailandaddict-user-reports';
+// email, link, or a phone-like digit run (ISO dates removed first: "2026-12-01..03" is fine)
+const USER_REPORT_PII = { test: (q) => /@|https?:|www\./i.test(q) || /\d[\d\s-]{7,}\d/.test(q.replace(/\d{4}-\d{2}-\d{2}/g, ' ')) };
 const TIERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const PRICE_PER = ['person', 'drink', 'entry', 'night', 'item', 'hour'];
@@ -181,6 +184,13 @@ function checkFile(file, ctx) {
     if (typeof s.url === 'string' && /(^|\.)google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(s.url)) E('google-source', `${at}.url is a Google Maps link: not allowed as a source`);
     if (!isStr(s.publisher)) E('source-publisher', `${at}.publisher is required (it decides independence)`);
     if (s.type !== 'field-check' && s.type !== 'venue-reply' && s.type !== 'user-report' && !(typeof s.url === 'string' && /^https:\/\//.test(s.url))) E('source-url', `${at}.url must be an https link`);
+    // user reports (API-v1 §6.9): one shared publisher so many users = 1 source; no link back to a person or report
+    if (s.type === 'user-report') {
+      if (s.tier !== 'B') E('user-report-shape', `${at}: a user-report source is tier B`);
+      if (s.publisher !== USER_REPORT_PUBLISHER) E('user-report-shape', `${at}: a user-report source has publisher "${USER_REPORT_PUBLISHER}" (all users count as one source)`);
+      if (s.url != null) E('user-report-shape', `${at}: a user-report source has url null (nothing that points at a report or a person)`);
+      if (typeof s.quote === 'string' && USER_REPORT_PII.test(s.quote)) E('user-report-shape', `${at}.quote looks like it holds contact details or a link: write counts, kind and dates only`);
+    }
     if (!isDate(s.seenAt)) E('source-date', `${at}.seenAt must be YYYY-MM-DD`);
     else if (s.seenAt > TODAY) E('date-future', `${at}.seenAt ${s.seenAt} is in the future`);
     if (s.postedAt != null && (!isDate(s.postedAt) || (isDate(s.seenAt) && s.postedAt > s.seenAt))) E('source-date', `${at}.postedAt must be a date not after seenAt`);
