@@ -350,6 +350,9 @@ const CONTENT = path.join(ROOT, 'astro/src/content');
 
 /* Thai source of truth, read first so the twins have something to drift from. */
 const truth = new Map();   /* `${kind}:${slug}` → "lat,lng" */
+/* Articles about ONE place carry a top-level placeId (PLACE-SCHEMA-v1). Their root
+   coordinate and their single card are the same venue, not two sharing a pin. */
+const deepPlacePages = new Set();
 const truthName = new Map();   /* same key → the venue name, for the duplicate-position test */
 const truthKind = new Map();   /* same key → the block kind, so presentation blocks can be excluded */
 const truthCluster = new Map();   /* slug → its content cluster, so the derived artifact can be province-checked too */
@@ -369,6 +372,7 @@ for (const kind of ['reviews', 'articles', 'roundups']) {
       const slug = j.slug || f.replace(/\.json$/, '');
       const where = `astro/src/content/${kind}${suffix}`;
       const cluster = typeof j.cluster === 'string' ? j.cluster : null;
+      if (isTruth && kind === 'articles' && j.placeId) deepPlacePages.add(slug);
 
       /* Every {lat,lng} anywhere in the document — top-level on reviews,
          blocks[].{lat,lng} on restaurant-ranking articles. Walking instead of
@@ -386,7 +390,7 @@ for (const kind of ['reviews', 'articles', 'roundups']) {
         if (!good) continue;
         contentOk++;
         const tk = `${kind}:${slug}:${pt.at}`;
-        if (isTruth) { truth.set(tk, key5(pt.lat, pt.lng)); truthName.set(tk, pt.name || j.name || slug); truthKind.set(tk, pt.kind); if (cluster) truthCluster.set(slug, cluster); }
+        if (isTruth) { truth.set(tk, key5(pt.lat, pt.lng)); truthName.set(tk, pt.name || j.name || (j.placeId && ((j.blocks || []).find((b) => b && b.kind === 'restaurant') || {}).name) || slug); truthKind.set(tk, pt.kind); if (cluster) truthCluster.set(slug, cluster); }
         else {
           const want = truth.get(tk);
           if (want) {
@@ -562,6 +566,10 @@ const HC_OSM = (() => {
   return m;
 })();
 function sameBuilding(a, b) {
+  /* A deep page (one place, top-level placeId) pins its subject twice: at the root and
+     on its own card. Same article + one side at the root = the same venue. */
+  if (a.kind === 'articles' && a.slug === b.slug && deepPlacePages.has(a.slug)
+      && (a.at === '(root)' || b.at === '(root)')) return true;
   const [va, vb] = [nameVariants(a.name), nameVariants(b.name)];
   for (const x of va) for (const y of vb) {
     if (x === y || x.startsWith(y) || y.startsWith(x)) return true;
