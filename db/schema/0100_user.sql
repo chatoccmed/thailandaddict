@@ -100,7 +100,9 @@ CREATE TABLE sessions (
   device      TEXT CHECK (device IN ('ios','android','web')),   -- coarse only: no model, no device id
   created_at  TEXT NOT NULL,
   expires_at  TEXT NOT NULL,                   -- DELETE: expired + 7 days (cron)
-  revoked_at  TEXT
+  revoked_at  TEXT,
+  revoked_reason TEXT CHECK (revoked_reason IN ('logout','deletion','security')),   -- 'deletion': only DELETE /me may still use it (API §6.14)
+  CHECK ((revoked_at IS NULL) = (revoked_reason IS NULL))
 );
 CREATE INDEX sessions_user ON sessions(user_id);
 CREATE TABLE provider_tokens (                 -- only what account deletion needs: Apple revoke (s6 §5.0 A2, TN3194)

@@ -39,6 +39,9 @@ ok(throws(() => run("INSERT INTO deletion_requests (id, user_id, channel, reques
 ok(throws(() => run("INSERT INTO deletion_requests (id, user_id, channel, requested_at, due_by) VALUES ('d2', 'u2', 'web', ?, '2026-12-31')", T)), 'a short / guessable deletion reference is refused');
 ok(throws(() => run("INSERT INTO deletion_requests (id, user_id, channel, requested_at, due_by) VALUES ('del_ZZZZZZZZZZZZZZZZZZZZZZZZZZ', 'u1', 'web', ?, '2026-12-31')", T)), 'a second open deletion request for the same user is refused (retry returns the first reference)');
 ok(throws(() => run("UPDATE consents SET granted = 0")), 'a consent row cannot be edited (append-only)');
+ok(throws(() => run("UPDATE sessions SET revoked_at = ? WHERE id = 's1'", T)), 'a session cannot be revoked without a reason (deletion / logout / security)');
+run("UPDATE sessions SET revoked_at = ?, revoked_reason = 'deletion' WHERE id = 's1'", T);
+ok(n("SELECT count(*) n FROM sessions WHERE id = 's1' AND revoked_reason = 'deletion'") === 1, "revoked for deletion is recorded (only DELETE /me may still use it, API §6.14)");
 ok(throws(() => run("INSERT INTO sessions (id, user_id, refresh_hash, created_at, expires_at) VALUES ('s2', 'u1', 'h1', ?, ?)", T, T)), 'a refresh hash cannot be stored twice');
 ok(throws(() => run("INSERT INTO sessions (id, user_id, refresh_hash, device, created_at, expires_at) VALUES ('s3', 'u1', 'h3', 'iPhone15,2', ?, ?)", T, T)), 'device is coarse only (ios/android/web), no model string');
 const cols = db.prepare("SELECT name FROM pragma_table_info('reports')").all().map((r) => r.name);
