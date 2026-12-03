@@ -1,0 +1,149 @@
+{
+  "data": [
+    {
+      "field": "geo",
+      "value": {
+        "lat": 18.774391,
+        "lng": 100.771617,
+        "precision": "site",
+        "via": "osm",
+        "osm": "way/246657153"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "osm",
+          "tier": "D",
+          "publisher": "osm",
+          "url": "https://www.openstreetmap.org/way/246657153",
+          "seenAt": "2026-12-03",
+          "quote": "amenity=place_of_worship name=วัดภูมินทร์"
+        }
+      ]
+    },
+    {
+      "field": "hours",
+      "value": {
+        "note": {
+          "th": "แหล่งข้อมูลให้เวลาไม่ตรงกัน: Wongnai 08:00–18:00, เว็บไกด์ 07:00–20:00, บล็อกบางแห่ง 06:00–18:00 ยังไม่พบประกาศจากวัดหรือหน่วยงาน",
+          "en": "Sources disagree: Wongnai 08:00–18:00, a guide site 07:00–20:00, some blogs 06:00–18:00. No notice from the temple or an agency was found"
+        }
+      },
+      "confidence": "medium",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/attractions/331394NC",
+          "seenAt": "2026-12-03",
+          "quote": "ผู้ใหญ่ ไม่มีค่าเข้าชม เด็ก ไม่มีค่าเข้าชม เวลาเปิดทำการ ทุกวัน 08:00 - 18:00 ที่จอดรถ ( จอดข้างทาง )"
+        },
+        {
+          "type": "blog",
+          "tier": "F",
+          "publisher": "thaiholidayguide",
+          "url": "https://www.thaiholidayguide.com/attraction/wat-phumin/",
+          "seenAt": "2026-12-03",
+          "quote": "Entry is free, the grounds are open daily from roughly 07:00 to 20:00"
+        }
+      ]
+    },
+    {
+      "field": "practical.parking",
+      "value": {
+        "v": "yes",
+        "note": {
+          "th": "จอดข้างทาง",
+          "en": "Street parking"
+        }
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/attractions/331394NC",
+          "seenAt": "2026-12-03",
+          "quote": "ผู้ใหญ่ ไม่มีค่าเข้าชม เด็ก ไม่มีค่าเข้าชม เวลาเปิดทำการ ทุกวัน 08:00 - 18:00 ที่จอดรถ ( จอดข้างทาง )"
+        }
+      ]
+    },
+    {
+      "field": "price",
+      "value": {
+        "level": 1,
+        "entry": {
+          "thai": 0,
+          "foreigner": 0,
+          "child": 0,
+          "note": {
+            "th": "ไม่เก็บค่าเข้า มีตู้รับบริจาค",
+            "en": "No entry fee; donation box"
+          }
+        }
+      },
+      "confidence": "medium",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/attractions/331394NC",
+          "seenAt": "2026-12-03",
+          "quote": "ผู้ใหญ่ ไม่มีค่าเข้าชม เด็ก ไม่มีค่าเข้าชม เวลาเปิดทำการ ทุกวัน 08:00 - 18:00 ที่จอดรถ ( จอดข้างทาง )"
+        },
+        {
+          "type": "blog",
+          "tier": "F",
+          "publisher": "thaiholidayguide",
+          "url": "https://www.thaiholidayguide.com/attraction/wat-phumin/",
+          "seenAt": "2026-12-03",
+          "quote": "Entry is free, the grounds are open daily from roughly 07:00 to 20:00"
+        }
+      ]
+    },
+    {
+      "field": "status",
+      "value": {
+        "v": "open"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "facebook",
+          "tier": "F",
+          "publisher": "community-fb-wat-phumin",
+          "url": "https://www.facebook.com/FreeWiFiThanvarat/posts/pfbid036LqNe5Vjyrb7m2KWx9i67HkAb89xSm5qLj9qw1qAZ7RSn3BHruyCfpNbvcfrTCLml",
+          "seenAt": "2026-12-03",
+          "postedAt": "2026-12-03",
+          "quote": "งานประเพณีนมัสการ 430 ปี พระพุทธมหาพรหมอุดมศักยมุนี วัดภูมินทร์ ประจำปี 2569"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "dataVersion": "2026-12-03+9bad1c96",
+    "lang": "en",
+    "attribution": [
+      "© OpenStreetMap contributors (ODbL) — https://www.openstreetmap.org/copyright"
+    ]
+  },
+  "next": null
+}

@@ -65,6 +65,29 @@ try {
   ok(all("SELECT name FROM sqlite_master WHERE type = 'table'").every((t) => !/^(users|accounts|trips|saved)/.test(t.name)), 'no ta_user table inside ta_content');
   db.close();
 
+  console.log('list titles + card photos (a small content tree)');
+  { const croot = path.join(tmp, 'content');
+    fs.mkdirSync(path.join(croot, 'articles'), { recursive: true }); fs.mkdirSync(path.join(croot, 'articles-zh'), { recursive: true });
+    const card = { rank: 1, name: 'เอราบิก้า', placeId: er, libImg: '/images/t/a.jpg', libCredit: 'ภาพโดย A / Wikimedia Commons (CC BY-SA 4.0)', libCreditHref: 'https://commons.wikimedia.org/wiki/File:A.jpg',
+      gallery: [{ src: '/images/t/b.jpg' }, { src: '/images/t/c.jpg', credit: 'ภาพโดย C / Wikimedia Commons (CC0 1.0)' }] };
+    fs.writeFileSync(path.join(croot, 'articles', 'top10-test-cafes-nan.json'), JSON.stringify({ h1: '9 คาเฟ่<br>ใน <span class="hi">น่าน</span> &amp; รอบเมือง', blocks: [card] }));
+    fs.writeFileSync(path.join(croot, 'articles-zh', 'top10-test-cafes-nan.json'), JSON.stringify({ h1: '<span class="hi">楠府</span>9家<br>热门咖啡馆' }));
+    const o4 = path.join(tmp, 'lists.sqlite');
+    const r4 = ingest(REAL, o4, ['--content-root', croot]);
+    ok(r4.status === 0, 'ingest with a test list exits 0', r4.stdout);
+    const d4 = new DatabaseSync(o4, { readOnly: true });
+    const title = (l) => d4.prepare("SELECT title FROM list_i18n WHERE list_id = 'top10-test-cafes-nan' AND locale = ?").get(l)?.title;
+    ok(title('th') === '9 คาเฟ่ ใน น่าน & รอบเมือง', 'TH title: markup stripped, <br> → space, &amp; → &', JSON.stringify(title('th')));
+    ok(title('zh') === '楠府9家热门咖啡馆', 'ZH title: <br> leaves no space between Chinese characters', JSON.stringify(title('zh')));
+    const imgs = d4.prepare('SELECT src, license, credit_href h FROM place_images WHERE place_id = ? ORDER BY pos').all(er);
+    ok(imgs.length === 2 && imgs[0].src === '/images/t/a.jpg' && imgs[0].license === 'CC BY-SA 4.0' && imgs[0].h, 'credited card photo loaded with its licence + link', JSON.stringify(imgs));
+    ok(!imgs.some((i) => i.src === '/images/t/b.jpg'), 'uncredited gallery photo is not loaded');
+    ok(JSON.parse(r4.stdout).warnings.some((w) => w.includes('/images/t/b.jpg') && w.includes('no credit')), '…and is reported as a warning');
+    ok(imgs[1]?.license === 'CC0 1.0', 'licence read from the end of the credit (CC0 1.0)', JSON.stringify(imgs[1]));
+    ok(d4.prepare('SELECT hero_img h FROM places WHERE id = ?').get(er).h === '/images/t/a.jpg', 'places.hero_img = first credited image');
+    ok(d4.prepare('SELECT count(*) n FROM places WHERE hero_img IS NOT NULL AND id <> ?').get(er).n === 0, 'places with no credited image have no hero_img');
+    d4.close(); }
+
   console.log('must fail');
   { const bad = path.join(tmp, 'bad'); fs.mkdirSync(path.join(bad, 'nan'), { recursive: true });
     const p = JSON.parse(fs.readFileSync(path.join(REAL, 'nan', `${er}.json`), 'utf8'));

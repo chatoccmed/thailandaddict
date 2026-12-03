@@ -1,0 +1,110 @@
+{
+  "data": [
+    {
+      "field": "geo",
+      "value": {
+        "lat": 18.774824,
+        "lng": 100.76911,
+        "precision": "site",
+        "via": "osm",
+        "osm": "way/246657160"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "osm",
+          "tier": "D",
+          "publisher": "osm",
+          "url": "https://www.openstreetmap.org/way/246657160",
+          "seenAt": "2026-12-03",
+          "quote": "amenity=place_of_worship name=วัดมิ่งเมือง"
+        }
+      ]
+    },
+    {
+      "field": "practical.parking",
+      "value": {
+        "v": "yes",
+        "note": {
+          "th": "มีที่จอดรถ (รีวิวปี 2024 บอกว่าจำกัด)",
+          "en": "Car park (a 2024 review says limited)"
+        }
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/attractions/341172lI",
+          "seenAt": "2026-12-03",
+          "quote": "ผู้ใหญ่ ไม่มีค่าเข้าชม เด็ก ไม่มีค่าเข้าชม ที่จอดรถ ( มีที่จอดรถ )"
+        }
+      ]
+    },
+    {
+      "field": "price",
+      "value": {
+        "level": 1,
+        "entry": {
+          "thai": 0,
+          "foreigner": 0,
+          "child": 0,
+          "note": {
+            "th": "ไม่เก็บค่าเข้า",
+            "en": "No entry fee"
+          }
+        }
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/attractions/341172lI",
+          "seenAt": "2026-12-03",
+          "quote": "ผู้ใหญ่ ไม่มีค่าเข้าชม เด็ก ไม่มีค่าเข้าชม ที่จอดรถ ( มีที่จอดรถ )"
+        }
+      ]
+    },
+    {
+      "field": "status",
+      "value": {
+        "v": "open"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "news",
+          "tier": "F",
+          "publisher": "chiangmainews",
+          "url": "https://www.chiangmainews.co.th/news/nan/4231240",
+          "seenAt": "2026-12-03",
+          "postedAt": "2026-12-03",
+          "quote": "วัดมิ่งเมือง วัดศรีพันต้น วัดสวนตาล และซุ้มอุโมงค์ลีลาวดีบริเวณพิพิธภัณฑสถานแห่งชาติน่าน"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "dataVersion": "2026-12-03+9bad1c96",
+    "lang": "en",
+    "attribution": [
+      "© OpenStreetMap contributors (ODbL) — https://www.openstreetmap.org/copyright"
+    ]
+  },
+  "next": null
+}

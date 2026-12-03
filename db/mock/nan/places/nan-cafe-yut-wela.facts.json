@@ -1,0 +1,199 @@
+{
+  "data": [
+    {
+      "field": "food",
+      "value": {
+        "cuisine": {
+          "th": "กาแฟ ชา เครื่องดื่มเย็น และเค้ก",
+          "en": "Coffee, tea, cold drinks and cake"
+        },
+        "foodType": "ร้านกาแฟ-คาเฟ่",
+        "mustOrder": [
+          {
+            "th": "ชาเขียวนม",
+            "en": "Green tea latte"
+          },
+          {
+            "th": "อเมริกาโน่ส้ม",
+            "en": "Orange Americano"
+          },
+          {
+            "th": "เค้กมะพร้าว",
+            "en": "Coconut cake"
+          }
+        ]
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/687725ja",
+          "seenAt": "2026-12-03",
+          "postedAt": "2025-12-22",
+          "quote": "ลาเต้ร้อน 95 บาท กาแฟของที่นี่ใช้เมล็ดกาแฟจากพื้นที่ จ.น่าน เอง"
+        },
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/687725ja",
+          "seenAt": "2026-12-03",
+          "quote": "ชาเขียวนม 6 อเมริกาโน่ส้ม 2 ลาเต้เย็น 2 เค้กมะพร้าว 2"
+        }
+      ]
+    },
+    {
+      "field": "geo",
+      "value": {
+        "lat": 19.1888183,
+        "lng": 101.2004569,
+        "precision": "poi",
+        "via": "osm",
+        "osm": "node/11411142333"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "osm",
+          "tier": "D",
+          "publisher": "osm",
+          "url": "https://www.openstreetmap.org/node/11411142333",
+          "seenAt": "2026-12-03",
+          "quote": "amenity=cafe cuisine=coffee_shop;cake name:en=Yud Vela Cafe"
+        }
+      ]
+    },
+    {
+      "field": "hours",
+      "value": {
+        "weekly": [
+          {
+            "d": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "open": "06:30",
+            "close": "18:00"
+          }
+        ],
+        "note": {
+          "th": "เวลาตามเพจร้านเอง (06:30–18:00) หน้า Wongnai เขียนปิด 19:00 จึงถือเวลาของเพจร้านเป็นหลัก",
+          "en": "Hours are from the café's own page (06:30–18:00); the Wongnai listing says it closes at 19:00, so the café's page is taken as current"
+        }
+      },
+      "confidence": "medium",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "facebook",
+          "tier": "A",
+          "publisher": "yudwelacafe-fb",
+          "url": "https://www.facebook.com/yudwelacafe",
+          "seenAt": "2026-12-03",
+          "quote": "คาเฟ่เปิดบริการทุกวัน 6.30-18.00"
+        }
+      ]
+    },
+    {
+      "field": "practical.parking",
+      "value": {
+        "v": "yes"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/687725ja",
+          "seenAt": "2026-12-03",
+          "quote": "เวลาเปิดร้าน ทุกวัน 06:30 - 19:00 ที่จอดรถ ( มีที่จอดรถ ) รับบัตรเครดิต ช่วงราคา ฿฿ ( 101 - 250 บาท )"
+        },
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/687725ja",
+          "seenAt": "2026-12-03",
+          "postedAt": "2025-12-24",
+          "quote": "ทางขึ้นมีความลาดชันเลี้ยวโค้งขึ้นลานจอดแบบหักศอกต้องขับด้วยความระมัดระวังอย่างแรง"
+        }
+      ]
+    },
+    {
+      "field": "price",
+      "value": {
+        "level": 2
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/687725ja",
+          "seenAt": "2026-12-03",
+          "quote": "เวลาเปิดร้าน ทุกวัน 06:30 - 19:00 ที่จอดรถ ( มีที่จอดรถ ) รับบัตรเครดิต ช่วงราคา ฿฿ ( 101 - 250 บาท )"
+        }
+      ]
+    },
+    {
+      "field": "status",
+      "value": {
+        "v": "open"
+      },
+      "confidence": "high",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "facebook",
+          "tier": "A",
+          "publisher": "yudwelacafe-fb",
+          "url": "https://www.facebook.com/yudwelacafe/posts/pfbid0KwfKaPkCTh4fFgFPcPfT6D64wbvv2z6sGD8MfduUsrb9K7mB5S1vhLufP6dGCr7Tl",
+          "seenAt": "2026-12-03",
+          "postedAt": "2026-12-02",
+          "quote": "เช้าเช้า ดีแบบนี้นี้เอง"
+        },
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/687725ja",
+          "seenAt": "2026-12-03",
+          "quote": "เวลาเปิดร้าน ทุกวัน 06:30 - 19:00 ที่จอดรถ ( มีที่จอดรถ ) รับบัตรเครดิต ช่วงราคา ฿฿ ( 101 - 250 บาท )"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "dataVersion": "2026-12-03+9bad1c96",
+    "lang": "en",
+    "attribution": [
+      "© OpenStreetMap contributors (ODbL) — https://www.openstreetmap.org/copyright"
+    ]
+  },
+  "next": null
+}

@@ -1,0 +1,161 @@
+{
+  "data": [
+    {
+      "field": "food",
+      "value": {
+        "cuisine": {
+          "th": "ข้าวแกงเหนือ ข้าวซอย ขนมจีนน้ำยา ขนมจีนน้ำเงี้ยว",
+          "en": "Northern rice-and-curry, khao soi, khanom jin"
+        },
+        "foodType": "ข้าวแกง-ข้าวซอย",
+        "mustOrder": [
+          {
+            "th": "ข้าวซอยไก่",
+            "en": "Chicken khao soi"
+          },
+          {
+            "th": "ขนมจีนน้ำยา",
+            "en": "Khanom jin nam ya"
+          },
+          {
+            "th": "ข้าวซอยเนื้อ",
+            "en": "Beef khao soi"
+          }
+        ]
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/18934rd-%E0%B8%A7%E0%B8%B1%E0%B8%99%E0%B8%94%E0%B8%B2",
+          "seenAt": "2026-12-03",
+          "quote": "ช่วงราคา ฿ ( ต่ำกว่า 100 บาท ) อันดับ #1 จาก 193 ร้านสตรีทฟู้ด/รถเข็น ในจังหวัดน่าน"
+        }
+      ]
+    },
+    {
+      "field": "geo",
+      "value": {
+        "lat": 18.7740647,
+        "lng": 100.7760678,
+        "precision": "poi",
+        "via": "osm",
+        "osm": "node/4467747374"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "osm",
+          "tier": "D",
+          "publisher": "osm",
+          "url": "https://www.openstreetmap.org/node/4467747374",
+          "seenAt": "2026-12-03",
+          "quote": "amenity=restaurant name=ข้าวแกงวันดา"
+        }
+      ]
+    },
+    {
+      "field": "hours",
+      "value": {
+        "weekly": [
+          {
+            "d": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "open": "07:00",
+            "close": "17:00"
+          }
+        ],
+        "note": {
+          "th": "ตามเพจร้าน (07:00–17:00) ส่วน Wongnai เขียน 07:30–16:30 ถือเพจร้านเป็นหลัก ควรโทรเช็กก่อนไป",
+          "en": "From the shop's own page (07:00–17:00). Wongnai says 07:30–16:30. The shop's page wins. Call to check before you go"
+        }
+      },
+      "confidence": "medium",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "facebook",
+          "tier": "A",
+          "publisher": "wunda-nan-fb",
+          "url": "https://www.facebook.com/wunda.nan",
+          "seenAt": "2026-12-03",
+          "quote": "เปิดบริการทุกวัน 07.00น.-17.00น"
+        }
+      ]
+    },
+    {
+      "field": "price",
+      "value": {
+        "level": 1
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/18934rd-%E0%B8%A7%E0%B8%B1%E0%B8%99%E0%B8%94%E0%B8%B2",
+          "seenAt": "2026-12-03",
+          "quote": "ช่วงราคา ฿ ( ต่ำกว่า 100 บาท ) อันดับ #1 จาก 193 ร้านสตรีทฟู้ด/รถเข็น ในจังหวัดน่าน"
+        }
+      ]
+    },
+    {
+      "field": "status",
+      "value": {
+        "v": "open"
+      },
+      "confidence": "high",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "facebook",
+          "tier": "A",
+          "publisher": "wunda-nan-fb",
+          "url": "https://www.facebook.com/wunda.nan/posts/pfbid02apRLGFFb9RBzBzEcZQDEw4JBhMATNXWSBgg5Pc7fSp9YRsqfoW9mMKHRj5SraAGbl",
+          "seenAt": "2026-12-03",
+          "postedAt": "2026-08-25",
+          "quote": "ร้านวันดาข้าวแกง จะเปิดให้บริการตามปกติแล้วนะครับ"
+        },
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/18934rd-%E0%B8%A7%E0%B8%B1%E0%B8%99%E0%B8%94%E0%B8%B2",
+          "seenAt": "2026-12-03",
+          "quote": "ช่วงราคา ฿ ( ต่ำกว่า 100 บาท ) อันดับ #1 จาก 193 ร้านสตรีทฟู้ด/รถเข็น ในจังหวัดน่าน"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "dataVersion": "2026-12-03+9bad1c96",
+    "lang": "en",
+    "attribution": [
+      "© OpenStreetMap contributors (ODbL) — https://www.openstreetmap.org/copyright"
+    ]
+  },
+  "next": null
+}

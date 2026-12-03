@@ -82,18 +82,20 @@ interface PlaceCard {
 interface PlaceDetail extends PlaceCard {
   address?: string; addressTh?: string; district?: string;
   hours?: {
-    weekly: { d: ('mon'|'tue'|'wed'|'thu'|'fri'|'sat'|'sun')[]; open: string; close: string }[];
+    weekly?: { d: ('mon'|'tue'|'wed'|'thu'|'fri'|'sat'|'sun')[]; open: string; close: string }[];   // absent = times unknown (read note) — never "closed"
+    closedDays?: ('mon'|'tue'|'wed'|'thu'|'fri'|'sat'|'sun')[];
     exceptions?: { from: string; to: string; closed: boolean; open?: string; close?: string; note?: string }[];
     note?: string; verification: Verification;
   };
   price?: { level?: 1|2|3|4; min?: number; max?: number; currency: 'THB';
-            per?: 'person'|'night'|'entry'|'item'|'hour';
-            entry?: { thai?: number; foreigner?: number; child?: number };
+            per?: 'person'|'drink'|'night'|'entry'|'item'|'hour';
+            entry?: { thai?: number; foreigner?: number; child?: number; note?: string };   // a missing key = not found, not free
             verification: Verification };
   filterNotes?: Partial<Record<'halal'|'vegetarian'|'vegan'|'kids'|'accessible'|'pets', string>>;
   zone?: string;
   contact?: { phone?: string; website?: string; facebook?: string; instagram?: string; line?: string };
   practical?: { parking?: Tri; reservation?: Tri|'recommended'; englishMenu?: Tri; cashOnly?: Tri };
+  practicalNotes?: Partial<Record<'parking'|'reservation'|'englishMenu'|'cashOnly', string>>;   // "Street parking"
   food?: { cuisine?: string; foodType?: string; mustOrder?: string[] };
   visit?: { minutes?: number; bestTime?: string };
   images: { src: string; alt?: string; credit?: string; creditHref?: string; license?: string }[];
@@ -262,3 +264,11 @@ pendingReport?: { field: 'status'|'hours'|'price'|'geo'; kind: string; reports: 
 // kind 'closed' is sent as kind 'disputed' so the app shows the neutral wording of s8 §6.4, never "closed".
 ```
 The Worker reads it from `ta_user.report_queue` with an aggregate query, counts only. Packs never include it (online only).
+
+### 6.10 Changes found while cutting the first real mock (2026-12-03 · additive)
+The mock in `db/mock/nan/` (`db/scripts/export-mock.mjs`, 29 real Nan places, th + en) showed four places where the §2 types did not fit the data. All four are additive, and s6 has no app code yet:
+- `hours.weekly` is **optional**. 6 of 10 Nan attractions have only a note, because sources disagree or no source gives times. An empty or missing `weekly` means *unknown*. The app must show the note and must never show "closed". `closedDays` added (it is in PLACE-SCHEMA §4).
+- `price.per` gains `'drink'` (cafés). `price.entry` gains `note`, and a key left out means *not found*, not 0. Example: Kad Kuang has no foreigner rate in any source.
+- `practicalNotes` added beside `filterNotes`, for example "Street parking" or "Car park (a 2024 review says limited)".
+- Image text per locale: `alt` is the place name in the served locale. `credit` keeps the author, site and licence exactly as written, and outside Thai the prefix "ภาพโดย" becomes "Photo:". Only **credited** images are served, so an image without a credit line is not loaded (4 Nan page heroes have none: see STREAM-2-HANDOFF).
+- `foodType` is a Thai-only label in today's data, so it is served in `th` only until it has an English value.

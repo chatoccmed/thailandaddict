@@ -69,6 +69,24 @@ const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + 
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
 const without = (o, ...keys) => { const c = { ...o }; for (const k of keys) delete c[k]; return c; };
+// page titles carry display markup ('10 Top Attractions<br>in <span class="hi">Nan</span>'); the API serves plain text
+const ENT = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
+// A <br> becomes a space, except next to Chinese/Japanese/Korean text, which is written without spaces.
+const CJK = /[぀-ヿ㐀-鿿가-힯＀-￯]/;
+const plainText = (s) => String(s).replace(/<[^>]*>/g, (tag) => (/^<br\b/i.test(tag) ? '\u0000' : ''))
+  .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m) => ENT[m])
+  .replace(/\s*\u0000\s*/g, (m, at, str) => (CJK.test(str[at - 1] || '') || CJK.test(str[at + m.length] || '') ? '' : ' '))
+  .replace(/\s+/g, ' ').trim();
+// licence named at the end of a card credit: 'ภาพโดย X / Wikimedia Commons (CC BY-SA 3.0)' → 'CC BY-SA 3.0'
+// Seen across the site's cards: (CC BY-SA 4.0) (CC0) (Public domain) (สาธารณสมบัติ) (PD). Anything else in the
+// brackets — (Flickr) (เว็บไซต์ทางการ) a person's name — is not a licence → null (the image still has its credit).
+function licenseOf(credit) {
+  const t = (String(credit || '').match(/\(([^()]*)\)\s*$/) || [])[1]?.trim();
+  if (!t) return null;
+  if (/^CC(?:0|[ -])/i.test(t)) return t;
+  if (/public domain|สาธารณสมบัติ|^PD$/i.test(t)) return 'Public domain';
+  return null;
+}
 const locDir = (type, loc) => (loc === 'th' ? type : `${type}-${loc}`);
 const urlPath = (loc, slug) => (loc === 'th' ? `/${slug}` : `/${loc}/${slug}`);
 function findPage(loc, slug) {
@@ -100,6 +118,8 @@ const ddl = fs.readdirSync(schemaDir).filter((f) => /^00\d\d_.*\.sql$/.test(f)).
 for (const f of ddl) db.exec(fs.readFileSync(path.join(schemaDir, f), 'utf8'));
 db.exec('PRAGMA foreign_keys = ON');
 
+const all = (sql, ...p) => db.prepare(sql).all(...p);
+const one = (sql, ...p) => db.prepare(sql).get(...p);
 const ins = (table, cols) => db.prepare(`INSERT INTO ${table} (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`);
 const q = {
   province: ins('provinces', ['slug', 'kind', 'lat', 'lng']),
@@ -123,7 +143,7 @@ const q = {
 // category labels (small, fixed; the app shows these as filter chips)
 const CAT_NAMES = { eat: ['ร้านอาหาร', 'Restaurants'], cafe: ['คาเฟ่', 'Cafés'], see: ['ที่เที่ยว', 'Things to see'], shop: ['ช้อปปิ้ง', 'Shopping'], stay: ['ที่พัก', 'Places to stay'], kids: ['เที่ยวกับเด็ก', 'With kids'] };
 
-const stats = { provinces: 0, places: 0, facts: 0, sources: 0, hours: 0, lists: 0, listItems: 0, listItemsLinked: 0, search: 0 };
+const stats = { provinces: 0, places: 0, facts: 0, sources: 0, hours: 0, lists: 0, listItems: 0, listItemsLinked: 0, search: 0, images: 0 };
 const warnings = [];
 const provinceCoords = readJson(path.join(ROOT, '_internal/province-coords.json')) || {};
 
@@ -160,7 +180,7 @@ try {
       q.place.run(p.id, p.category, p.subcategory ?? null, prov, p.status?.v || 'unknown',
         geoOk ? p.geo.lat : null, geoOk ? p.geo.lng : null, p.price?.level ?? null,
         fval('halal'), fval('vegetarian'), fval('kidFriendly'), fval('accessible'), fval('vegan'), fval('petFriendly'),
-        comp.confidence, publishers.size, p.verifiedAt ?? null, thPage?.heroImg ?? null,
+        comp.confidence, publishers.size, p.verifiedAt ?? null, null /* hero_img: set from place_images after lists load */,
         rel(path.join(dir, f)), p.schema, p.verifiedAt || TODAY);
       placeIds.add(p.id);
       stats.places++;
@@ -185,11 +205,17 @@ try {
         const c = p.contact;
         q.contact.run(p.id, c.phone ?? null, c.website ?? null, c.facebook ?? null, c.instagram ?? null, c.line ?? null);
       }
+      // images: credited only (the credit + licence must travel with the picture into the app).
+      // The page hero first, then media[] from the place file; list-card photos are added in 3c.
       let pos = 0;
-      if (thPage?.heroImg) q.image.run(p.id, pos++, thPage.heroImg, thPage.h1 ?? null, thPage.heroCredit ?? null, thPage.heroCreditHref ?? null, null);
-      for (const m of p.media || []) {
-        if (!m?.src || m.src === thPage?.heroImg) continue;
-        q.image.run(p.id, pos++, m.src, m.alt ?? null, m.credit ?? null, m.creditHref ?? null, m.license ?? null);
+      const imgs = [thPage?.heroImg ? { src: thPage.heroImg, alt: thPage.h1 ? plainText(thPage.h1) : null, credit: thPage.heroCredit, creditHref: thPage.heroCreditHref } : null, ...(p.media || [])];
+      const seenImg = new Set();
+      for (const m of imgs) {
+        if (!m?.src || seenImg.has(m.src)) continue;
+        seenImg.add(m.src);
+        if (!m.credit) { warnings.push(`${p.id}: image ${m.src} has no credit → not loaded`); continue; }
+        q.image.run(p.id, pos++, m.src, m.alt ?? null, m.credit, m.creditHref ?? null, m.license ?? licenseOf(m.credit));
+        stats.images++;
       }
 
       for (const s of p.sources || []) {
@@ -240,7 +266,7 @@ try {
       stats.lists++;
       for (const loc of LOCALES) {
         const tj = loc === 'th' ? j : readJson(path.join(CONTENT_ROOT, locDir(type, loc), f));
-        if (tj?.h1 || tj?.title) q.listI18n.run(slug, loc, tj.h1 || tj.title, urlPath(loc, slug));
+        if (tj?.h1 || tj?.title) q.listI18n.run(slug, loc, plainText(tj.h1 || tj.title), urlPath(loc, slug));
       }
       const seen = new Set();
       for (const b of cards) {
@@ -251,9 +277,25 @@ try {
         if (pid && !placeIds.has(pid)) { warnings.push(`${slug} rank ${rank}: placeId ${pid} has no place file in this ingest → stored as unlinked`); pid = null; }
         q.listItem.run(slug, rank, pid, String(b.name));
         stats.listItems++; if (pid) stats.listItemsLinked++;
+        // card photos (libImg + gallery) are credited images the site already shows for this place → place_images.
+        // Only credited ones: an image with no credit line cannot carry its licence into the app.
+        if (pid) {
+          const have = new Set(all('SELECT src FROM place_images WHERE place_id = ?', pid).map((r) => r.src));
+          let pos = one('SELECT coalesce(max(pos) + 1, 0) n FROM place_images WHERE place_id = ?', pid).n;
+          const imgs = [b.libImg ? { src: b.libImg, credit: b.libCredit, creditHref: b.libCreditHref } : null, ...(Array.isArray(b.gallery) ? b.gallery : [])];
+          for (const m of imgs) {
+            if (!m?.src || have.has(m.src)) continue;
+            if (!m.credit) { warnings.push(`${slug} rank ${rank}: image ${m.src} has no credit → not loaded`); continue; }
+            q.image.run(pid, pos++, m.src, null /* alt: the exporter uses the place name in the served locale */, m.credit, m.creditHref ?? null, licenseOf(m.credit));
+            have.add(m.src); stats.images++;
+          }
+        }
       }
     }
   }
+
+  // card image for every place = its first credited image (denormalised for list queries)
+  db.exec('UPDATE places SET hero_img = (SELECT src FROM place_images i WHERE i.place_id = places.id ORDER BY pos LIMIT 1)');
 
   // ── 3d. meta ──
   let sha = 'unknown';
@@ -285,7 +327,7 @@ const bytes = fs.statSync(OUT).size;
 if (JSON_OUT) console.log(JSON.stringify({ out: rel(OUT), bytes, stats, warnings, problems }, null, 2));
 else {
   log(`ingest → ${rel(OUT)} (${(bytes / 1024).toFixed(0)} KB) · data version ${stats.dataVersion}`);
-  log(`  provinces ${stats.provinces} · places ${stats.places} · facts ${stats.facts} · sources ${stats.sources} · hours rows ${stats.hours} · search rows ${stats.search}`);
+  log(`  provinces ${stats.provinces} · places ${stats.places} · facts ${stats.facts} · sources ${stats.sources} · hours rows ${stats.hours} · search rows ${stats.search} · images ${stats.images} (credited only)`);
   log(`  lists ${stats.lists} · cards ${stats.listItems} (${stats.listItemsLinked} linked to a place)`);
   for (const w of warnings) log(`  ⚠ ${w}`);
   for (const p of problems) log(`  ✖ ${p}`);

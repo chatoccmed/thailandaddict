@@ -1,0 +1,99 @@
+{
+  "data": [
+    {
+      "field": "geo",
+      "value": {
+        "lat": 18.3038101,
+        "lng": 100.7535551,
+        "precision": "poi",
+        "via": "osm",
+        "osm": "node/2481055290"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "osm",
+          "tier": "D",
+          "publisher": "osm",
+          "url": "https://www.openstreetmap.org/node/2481055290",
+          "seenAt": "2026-12-03",
+          "quote": "tourism=attraction name=เสาดินนาน้อย"
+        }
+      ]
+    },
+    {
+      "field": "hours",
+      "value": {
+        "note": {
+          "th": "แหล่งข้อมูลให้เวลาไม่ตรงกันถึงสามแบบ (06:00–21:00, 07:00–17:00, 08:30–16:30) และเคยปิดช่วงหน้าไฟป่า จึงไม่ลงเวลาตายตัว",
+          "en": "Sources give three different hours (06:00–21:00, 07:00–17:00, 08:30–16:30) and it has closed in fire season, so no fixed hours are shown"
+        }
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/attractions/331390IK",
+          "seenAt": "2026-12-03",
+          "quote": "เวลาเปิดทำการ ทุกวัน 06:00 - 21:00 ที่จอดรถ ( มีที่จอดรถ )"
+        }
+      ]
+    },
+    {
+      "field": "price",
+      "value": {
+        "level": 2,
+        "entry": {
+          "thai": 20,
+          "foreigner": 100,
+          "child": 10,
+          "note": {
+            "th": "อัตราอุทยานแห่งชาติ: คนไทยผู้ใหญ่ 20 เด็ก 10 · ต่างชาติผู้ใหญ่ 100 เด็ก 50 · รถยนต์ 30 บาท · ไปคอกเสือฟรีตามรีวิวหนึ่ง",
+            "en": "National park rates: Thai adult 20, child 10; foreigner adult 100, child 50; car 30. One review says Khok Suea itself is free"
+          }
+        }
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "blog",
+          "tier": "F",
+          "publisher": "thaiholidayguide",
+          "url": "https://www.thaiholidayguide.com/attraction/sao-din-na-noi/",
+          "seenAt": "2026-12-03",
+          "quote": "Adult: 100, Child: 50 (Si Nan National Park rate) · Thai Adult: 20, Child: 10 (Si Nan National Park rate)"
+        }
+      ]
+    },
+    {
+      "field": "status",
+      "value": {
+        "v": "unknown"
+      },
+      "confidence": "unknown",
+      "verifiedAt": null,
+      "method": "legacy-unsourced",
+      "conflict": false,
+      "sources": []
+    }
+  ],
+  "meta": {
+    "dataVersion": "2026-12-03+9bad1c96",
+    "lang": "en",
+    "attribution": [
+      "© OpenStreetMap contributors (ODbL) — https://www.openstreetmap.org/copyright"
+    ]
+  },
+  "next": null
+}

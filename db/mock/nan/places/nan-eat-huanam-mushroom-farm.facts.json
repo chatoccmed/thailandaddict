@@ -1,0 +1,201 @@
+{
+  "data": [
+    {
+      "field": "food",
+      "value": {
+        "cuisine": {
+          "th": "เมนูเห็ดสด พิซซ่าเห็ด ยำเห็ด ลาบเห็ด",
+          "en": "Fresh mushroom dishes, mushroom pizza, salads and larb"
+        },
+        "foodType": "เมนูเห็ด",
+        "mustOrder": [
+          {
+            "th": "พิซซ่าเห็ด",
+            "en": "Mushroom pizza"
+          },
+          {
+            "th": "เห็ดหอมอบซีอิ๊ว",
+            "en": "Baked shiitake in soy sauce"
+          },
+          {
+            "th": "ยำเห็ดสามสหาย",
+            "en": "Three-mushroom salad"
+          }
+        ]
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/183979lt-%E0%B8%9F%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B9%80%E0%B8%AB%E0%B9%87%E0%B8%94%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B8%99%E0%B9%89%E0%B8%B3",
+          "seenAt": "2026-12-03",
+          "quote": "เวลาเปิดร้าน ทุกวัน 10:00 - 18:30 ที่จอดรถ ( มีที่จอดรถ ) ช่วงราคา ฿฿ ( 101 - 250 บาท )"
+        }
+      ]
+    },
+    {
+      "field": "geo",
+      "value": {
+        "lat": 19.1358877,
+        "lng": 100.9532495,
+        "precision": "poi",
+        "via": "osm",
+        "osm": "node/4360858871"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "osm",
+          "tier": "D",
+          "publisher": "osm",
+          "url": "https://www.openstreetmap.org/node/4360858871",
+          "seenAt": "2026-12-03",
+          "quote": "amenity=restaurant name:en=Baan Huanam Mushroom Farm"
+        }
+      ]
+    },
+    {
+      "field": "hours",
+      "value": {
+        "weekly": [
+          {
+            "d": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ],
+            "open": "10:00",
+            "close": "18:30"
+          }
+        ],
+        "note": {
+          "th": "มาจาก Wongnai ซึ่งเขียนว่าครัวใหญ่เปิด 10:00 แต่พิซซ่าสั่งได้ก่อน ส่วนบันทึกใน OpenStreetMap เขียน 08:00–18:30 ควรโทรเช็กก่อนไป",
+          "en": "From Wongnai, which says the main kitchen opens at 10:00 but pizza can be ordered earlier. The OpenStreetMap entry says 08:00–18:30. Call to check before you go"
+        }
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/183979lt-%E0%B8%9F%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B9%80%E0%B8%AB%E0%B9%87%E0%B8%94%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B8%99%E0%B9%89%E0%B8%B3",
+          "seenAt": "2026-12-03",
+          "quote": "เวลาเปิดร้าน ทุกวัน 10:00 - 18:30 ที่จอดรถ ( มีที่จอดรถ ) ช่วงราคา ฿฿ ( 101 - 250 บาท )"
+        }
+      ]
+    },
+    {
+      "field": "practical.parking",
+      "value": {
+        "v": "yes"
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/183979lt-%E0%B8%9F%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B9%80%E0%B8%AB%E0%B9%87%E0%B8%94%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B8%99%E0%B9%89%E0%B8%B3",
+          "seenAt": "2026-12-03",
+          "quote": "เวลาเปิดร้าน ทุกวัน 10:00 - 18:30 ที่จอดรถ ( มีที่จอดรถ ) ช่วงราคา ฿฿ ( 101 - 250 บาท )"
+        }
+      ]
+    },
+    {
+      "field": "practical.reservation",
+      "value": {
+        "v": "no"
+      },
+      "confidence": "medium",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "facebook",
+          "tier": "A",
+          "publisher": "huanam-mushroom-fb",
+          "url": "https://www.facebook.com/profile.php?id=100064423342977",
+          "seenAt": "2026-12-03",
+          "quote": "ร้านอาหารแบบ walk in ไม่รับจองโต๊ะ"
+        }
+      ]
+    },
+    {
+      "field": "price",
+      "value": {
+        "level": 2
+      },
+      "confidence": "low",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/183979lt-%E0%B8%9F%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B9%80%E0%B8%AB%E0%B9%87%E0%B8%94%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B8%99%E0%B9%89%E0%B8%B3",
+          "seenAt": "2026-12-03",
+          "quote": "เวลาเปิดร้าน ทุกวัน 10:00 - 18:30 ที่จอดรถ ( มีที่จอดรถ ) ช่วงราคา ฿฿ ( 101 - 250 บาท )"
+        }
+      ]
+    },
+    {
+      "field": "status",
+      "value": {
+        "v": "open"
+      },
+      "confidence": "high",
+      "verifiedAt": "2026-12-03",
+      "method": "page-sourced",
+      "conflict": false,
+      "sources": [
+        {
+          "type": "facebook",
+          "tier": "A",
+          "publisher": "huanam-mushroom-fb",
+          "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0eW34VtQvUHDaSf9aCtPwRu8A7ykoBQfV1BsxEe9aKsU8zPvbVqYuDs1HNDRHcXuPl&id=100064423342977",
+          "seenAt": "2026-12-03",
+          "postedAt": "2026-06-28",
+          "quote": "ฤดูกาลทำนา 28/6/69"
+        },
+        {
+          "type": "review-site",
+          "tier": "F",
+          "publisher": "wongnai",
+          "url": "https://www.wongnai.com/restaurants/183979lt-%E0%B8%9F%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B9%80%E0%B8%AB%E0%B9%87%E0%B8%94%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B8%99%E0%B9%89%E0%B8%B3",
+          "seenAt": "2026-12-03",
+          "quote": "เวลาเปิดร้าน ทุกวัน 10:00 - 18:30 ที่จอดรถ ( มีที่จอดรถ ) ช่วงราคา ฿฿ ( 101 - 250 บาท )"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "dataVersion": "2026-12-03+9bad1c96",
+    "lang": "en",
+    "attribution": [
+      "© OpenStreetMap contributors (ODbL) — https://www.openstreetmap.org/copyright"
+    ]
+  },
+  "next": null
+}
