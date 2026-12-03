@@ -24,6 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { SOCIAL, GEO_SOURCE_TYPES, TTL, isDate, daysBetween, confidenceOf } from './lib/confidence.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 
@@ -40,10 +41,6 @@ const SUBCATEGORIES = {
 const STATUS = ['open', 'temporarily-closed', 'closed', 'unknown'];
 const METHODS = ['desk', 'owner-reply', 'field', 'user-report'];
 const SOURCE_TYPES = ['official-site', 'facebook', 'instagram', 'line', 'gov', 'operator', 'michelin', 'cicot', 'jci', 'venue-reply', 'field-check', 'user-report', 'ota-feed', 'osm', 'mapillary', 'review-site', 'blog', 'news'];
-const SOCIAL = ['facebook', 'instagram', 'line'];
-// Coordinates come only from open maps, the venue itself or a field check (MAP-DATA-POLICY). Review sites,
-// blogs, news and OTA pages are not sources of a pin: their maps are usually someone else's (often Google) data.
-const GEO_SOURCE_TYPES = ['osm', 'mapillary', 'official-site', 'facebook', 'instagram', 'line', 'venue-reply', 'field-check', 'gov'];
 const USER_REPORT_PUBLISHER = 'thailandaddict-user-reports';
 // email, link, or a phone-like digit run (ISO dates removed first: "2026-12-01..03" is fine)
 const USER_REPORT_PII = { test: (q) => /@|https?:|www\./i.test(q) || /\d[\d\s-]{7,}\d/.test(q.replace(/\d{4}-\d{2}-\d{2}/g, ' ')) };
@@ -60,11 +57,6 @@ const TOP_KEYS = ['schema', 'id', 'category', 'subcategory', 'province', 'distri
   'status', 'geo', 'hours', 'price', 'filters', 'practical', 'food', 'visit', 'contact', 'bookable', 'externalIds', 'media', 'social',
   'sources', 'verifiedAt', 'confidence', 'fieldConfidence', 'fieldVerifiedAt'];
 const COMPUTED = ['confidence', 'fieldConfidence', 'fieldVerifiedAt'];
-// Days a source stays valid for a field (VERIFICATION-POLICY §4). Fields the policy does not list yet
-// (filters, practical, food, visit) get placeholders until the owner sets a cycle.
-// Age is measured from postedAt when the source shows one (the date the information was published),
-// otherwise from seenAt. Re-reading a 2025 review today does not make it fresh.
-const TTL = { status: 180, hours: 90, price: 90, geo: null, filters: 365, practical: 365, food: 730, visit: 730 };
 const PAGE_LEVEL = ['status', 'hours', 'price'];
 const RANK = { unknown: 0, low: 1, medium: 2, high: 3 };
 // Thailand bounding box, generous (Ko Lipe … Mae Sai, Mae Sot … Khong Chiam)
@@ -84,12 +76,6 @@ if (!inputs.length) inputs.push(path.join(ROOT, '_internal/places'));
 // ── helpers ───────────────────────────────────────────────────────────────────────
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v.trim() !== '';
-function isDate(s) {
-  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const d = new Date(s + 'T00:00:00Z');
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
-}
-const daysBetween = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
 const isTime = (s) => typeof s === 'string' && (/^([01]\d|2[0-3]):[0-5]\d$/.test(s) || s === '24:00');
 const seg = new Intl.Segmenter('th', { granularity: 'word' });   // Thai has no spaces between words
 const wordCount = (s) => [...seg.segment(s)].filter((x) => x.isWordLike).length;
@@ -110,33 +96,8 @@ let provinceCoords = {};
 try { provinceCoords = JSON.parse(fs.readFileSync(path.join(ROOT, '_internal/province-coords.json'), 'utf8')); } catch { /* optional */ }
 
 // ── confidence (deterministic) ────────────────────────────────────────────────────
-function fieldConfidence(fieldKey, srcIds, sourcesById, ttl) {
-  const live = [];
-  for (const id of srcIds || []) {
-    const s = sourcesById.get(id);
-    if (!s || s.tier === 'E' || !isDate(s.seenAt) || s.seenAt > TODAY) continue;
-    // a social page proves "open" only through a dated post: an abandoned page still exists
-    if (fieldKey === 'status' && SOCIAL.includes(s.type) && !isDate(s.postedAt)) continue;
-    if (fieldKey === 'geo' && !GEO_SOURCE_TYPES.includes(s.type)) continue;
-    const fresh = isDate(s.postedAt) ? s.postedAt : s.seenAt;
-    if (ttl != null && daysBetween(fresh, TODAY) > ttl) continue;      // expired → does not count
-    live.push(s);
-  }
-  const byPub = new Map();
-  for (const s of live) {
-    const g = byPub.get(s.publisher) || { tierA: false, newest: s.seenAt };
-    g.tierA ||= s.tier === 'A';
-    if (s.seenAt > g.newest) g.newest = s.seenAt;
-    byPub.set(s.publisher, g);
-  }
-  const groups = [...byPub.values()], n = groups.length, anyA = groups.some((g) => g.tierA);
-  let c = 'unknown';
-  if (n >= 2 && anyA) c = 'high';
-  else if (anyA || n >= 2) c = 'medium';
-  else if (n === 1) c = 'low';
-  const newest = live.reduce((m, s) => (s.seenAt > m ? s.seenAt : m), '');
-  return { confidence: c, publishers: n, verifiedAt: newest || null };
-}
+// see lib/confidence.mjs (shared with ingest and other gates); TODAY bound here
+const fieldConfidence = (fieldKey, srcIds, sourcesById, ttl) => confidenceOf(fieldKey, srcIds, sourcesById, ttl, TODAY);
 
 // ── check one file ────────────────────────────────────────────────────────────────
 function checkFile(file, ctx) {

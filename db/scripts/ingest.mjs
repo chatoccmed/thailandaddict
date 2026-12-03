@@ -17,9 +17,11 @@
 // Cloudflare — creating D1 and loading it there is a separate, owner-approved step (backlog #10).
 // Needs Node ≥ 22.13 (node:sqlite, built in). Exit 0 = ok · 1 = checker or load error · 2 = bad usage.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
+import { TTL } from './lib/confidence.mjs';   // one TTL table, shared with check-place.mjs
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const args = process.argv.slice(2);
@@ -60,14 +62,16 @@ if (report.errors > 0) {
 const computedById = new Map(report.files.map((f) => [f.id, f.computed]));
 
 // ── helpers ─────────────────────────────────────────────────────────────────────────
-const TTL = { status: 180, hours: 90, price: 90, geo: null, filters: 365, practical: 365, food: 730, visit: 730 };  // = check-place.mjs
 const DOW = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, sun: 7 };
 const METHOD = { desk: 'page-sourced', 'owner-reply': 'venue-reply', field: 'field-check', 'user-report': 'user-report' };
 const FILTER_COL = { halal: 'f_halal', vegetarian: 'f_vegetarian', vegan: 'f_vegan', kidFriendly: 'f_kids', accessible: 'f_accessible', petFriendly: 'f_pets' };
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
-const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } };
+// every repo file the database is built from, by repo path → text. Its hash is the data version, so the same
+// data always gets the same version (the API's ETag) whatever commit the checkout is on.
+const inputs = new Map();
+const readJson = (p) => { try { const t = fs.readFileSync(p, 'utf8'); const j = JSON.parse(t); inputs.set(rel(p), t); return j; } catch { return null; } };
 const without = (o, ...keys) => { const c = { ...o }; for (const k of keys) delete c[k]; return c; };
 // page titles carry display markup ('10 Top Attractions<br>in <span class="hi">Nan</span>'); the API serves plain text
 const ENT = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
@@ -115,7 +119,7 @@ for (const ext of ['', '-wal', '-shm', '-journal']) fs.rmSync(OUT + ext, { force
 const db = new DatabaseSync(OUT);
 const schemaDir = path.join(ROOT, 'db/schema');
 const ddl = fs.readdirSync(schemaDir).filter((f) => /^00\d\d_.*\.sql$/.test(f)).sort();   // 01xx = ta_user: never here
-for (const f of ddl) db.exec(fs.readFileSync(path.join(schemaDir, f), 'utf8'));
+for (const f of ddl) { const t = fs.readFileSync(path.join(schemaDir, f), 'utf8'); inputs.set(rel(path.join(schemaDir, f)), t); db.exec(t); }
 db.exec('PRAGMA foreign_keys = ON');
 
 const all = (sql, ...p) => db.prepare(sql).all(...p);
@@ -249,7 +253,7 @@ try {
   for (const type of ['articles', 'roundups']) {
     const dir = path.join(CONTENT_ROOT, type);
     if (!fs.existsSync(dir)) continue;
-    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
       const raw = fs.readFileSync(path.join(dir, f), 'utf8');
       if (!raw.includes('"placeId"')) continue;
       const j = JSON.parse(raw);
@@ -261,6 +265,7 @@ try {
       const prov = [...provs].find((x) => provinces.includes(x));
       if (!prov) continue;
       const slug = f.replace(/\.json$/, '');
+      inputs.set(rel(path.join(dir, f)), raw);
       const kind = (KIND.find(([re]) => re.test(slug)) || [null, 'other'])[1];
       q.list.run(slug, prov, kind, j.modifiedDate || j.publishedDate || null);
       stats.lists++;
@@ -300,8 +305,10 @@ try {
   // ── 3d. meta ──
   let sha = 'unknown';
   try { sha = execFileSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
-  const dataVersion = `${TODAY}+${sha}`;
-  for (const [k, v] of Object.entries({ data_version: dataVersion, ingested_at: new Date().toISOString(), git_sha: sha, today: TODAY, provinces: JSON.stringify(provinces), schema_files: JSON.stringify(ddl) })) q.meta.run(k, v);
+  const h = crypto.createHash('sha256');
+  for (const k of [...inputs.keys()].sort()) h.update(k + '\0' + inputs.get(k) + '\0');
+  const dataVersion = `${TODAY}.${h.digest('hex').slice(0, 10)}`;   // date the confidence was computed for + data hash
+  for (const [k, v] of Object.entries({ data_version: dataVersion, ingested_at: new Date().toISOString(), git_sha: sha, today: TODAY, provinces: JSON.stringify(provinces), schema_files: JSON.stringify(ddl), input_files: String(inputs.size) })) q.meta.run(k, v);
   stats.dataVersion = dataVersion;
   db.exec('COMMIT');
 } catch (e) {
