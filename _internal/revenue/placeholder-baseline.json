@@ -1,0 +1,28 @@
+{
+  "_what": "Pages that already carry an affiliate placeholder (__TOKEN__) in a live link, as of 2026-12-03. check-affiliate-placeholders.mjs fails when a placeholder appears on a page or in a token NOT listed here. Translations of a listed page are allowed (same slug, any locale).",
+  "_how_to_shrink": "When the owner signs up and the real id is stamped (affiliate.ts / worker /go/<partner>), the placeholder disappears from content: delete that token's entry here so it can never come back. Never ADD a slug here to make the gate green — fix the generator instead (STREAM-7 backlog #3).",
+  "_exempt": "__GYG_PARTNER_ID__ — owner parked GetYourGuide on 2026-07-11 (do not ask again). Counted for information only.",
+  "exempt": ["__GYG_PARTNER_ID__"],
+  "allowed": {
+    "__12GO_AID__": [
+      "bangkok-to-ayutthaya",
+      "bangkok-to-chiang-mai",
+      "bangkok-to-hua-hin",
+      "bangkok-to-kanchanaburi",
+      "bangkok-to-koh-samui",
+      "bangkok-to-krabi",
+      "bangkok-to-pattaya",
+      "bangkok-to-phuket",
+      "chiang-mai-to-chiang-rai",
+      "chiang-mai-to-pai",
+      "getting-around-thailand",
+      "krabi-to-koh-lanta",
+      "krabi-to-phuket",
+      "phuket-to-phi-phi",
+      "surat-thani-to-koh-samui",
+      "suvarnabhumi-airport-to-bangkok"
+    ],
+    "__AIRALO_REF__": ["thailand-esim-internet"],
+    "__SAFETYWING_REF__": ["thailand-travel-insurance"]
+  }
+}

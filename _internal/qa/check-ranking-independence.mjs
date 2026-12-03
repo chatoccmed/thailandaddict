@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-ranking-independence.mjs — STREAM-7 §7.3 (proposed exit 14, not yet wired into build-test.sh)
+// check-ranking-independence.mjs — STREAM-7 §7.3 · exit 16 (14 = twins, 15 = check-batch-quality in build-test.sh)
 //
 // Rule: rankings never depend on commission. This gate makes that a code fact, not a promise.
 //   FAIL 1  a commission-like FIELD NAME in content / place data / DB schema
@@ -12,11 +12,57 @@
 //   INFO    ranked items that have NO booking link at all — proof that a place can rank without one
 //
 // Usage:  node _internal/qa/check-ranking-independence.mjs [--verbose]
-// Exit:   0 pass · 14 fail
+//         node _internal/qa/check-ranking-independence.mjs --selftest   (proves the gate can go red)
+// Exit:   0 pass · 16 fail · 1 selftest broken
 // Runs in ~1–3 s on a quiet disk (reads source JSON, not astro/dist). Read-only.
 
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
+
+// ---- --selftest: build two fixture trees in a temp dir and run this script on each ----
+// bad tree must exit 16 and report all three failure kinds; good tree must exit 0.
+// Kept here (not in a separate file) so the proof travels with the gate. Never touches the repo.
+if (process.argv.includes('--selftest')) {
+  const self = import.meta.filename;
+  const mk = (root, files) => { for (const [p, body] of Object.entries(files)) { const fp = path.join(root, p); fs.mkdirSync(path.dirname(fp), { recursive: true }); fs.writeFileSync(fp, body); } };
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ta-ri-selftest-'));
+  const good = path.join(tmp, 'good'), bad = path.join(tmp, 'bad');
+  const roundup = (extra) => JSON.stringify({ title: 'Top 3', entries: [
+    { rank: 1, name: 'A', agodaUrl: 'https://www.agoda.com/a', ...extra },
+    { rank: 2, name: 'B' }, { rank: 3, name: 'C', klookUrl: 'https://www.klook.com/c' } ] });
+  mk(good, {
+    'astro/src/content/roundups/top3.json': roundup({}),
+    'astro/src/content/articles/prose.json': JSON.stringify({ body: 'The Commonwealth War Graves Commission keeps the cemetery.' }),
+    'db/schema/001.sql': 'CREATE TABLE place (\n  id TEXT,\n  name TEXT -- commission is never stored here\n);',
+    'astro/src/lib/sort.ts': 'export const byRank = (a, b) => a.rank - b.rank; list.sort(byRank);',
+  });
+  mk(bad, {
+    'astro/src/content/roundups/top3.json': roundup({ sponsored: true }),
+    'astro/src/data/offers.json': JSON.stringify({ offers: [{ id: 'x', commissionRate: 0.08 }] }),
+    'db/schema/001.sql': 'CREATE TABLE offer (\n  id TEXT,\n  payout_rate REAL\n);',
+    'astro/src/lib/sort.ts': 'list.sort((a, b) =>\n  b.commission - a.commission);',
+  });
+  const run = (root) => spawnSync(process.execPath, [self], { env: { ...process.env, TA_RI_ROOT: root }, encoding: 'utf8' });
+  const g = run(good), b = run(bad);
+  const out = b.stdout + b.stderr;
+  const checks = [
+    ['clean fixture passes (exit 0)', g.status === 0],
+    ['prose containing "Commission" is not flagged', !/prose\.json/.test(g.stdout + g.stderr)],
+    ['bad fixture fails (exit 16)', b.status === 16],
+    ['catches paid flag inside a ranking', /\[paid-in-ranking\].*sponsored/.test(out)],
+    ['catches commission field in data', /\[money-field\].*commissionRate/.test(out)],
+    ['catches commission column in DB schema', /\[money-column\].*payout_rate/.test(out)],
+    ['catches ordering by commission (multi-line sort)', /\[money-in-order\].*sort\.ts:1/.test(out)],
+  ];
+  fs.rmSync(tmp, { recursive: true, force: true });
+  let ok = true;
+  for (const [name, pass] of checks) { console.log(`  ${pass ? '✓' : '✗'} ${name}`); ok &&= pass; }
+  if (!ok) { console.error('\n✗ selftest FAILED — the gate cannot be trusted. Output of the bad run:\n' + out); process.exit(1); }
+  console.log('✓ selftest passed — the gate goes red on all three failure kinds and stays green on clean data');
+  process.exit(0);
+}
 
 // TA_RI_ROOT = point at a fixture tree (self-test only)
 const ROOT = process.env.TA_RI_ROOT ? path.resolve(process.env.TA_RI_ROOT) : path.resolve(import.meta.dirname, '..', '..');
@@ -126,6 +172,6 @@ if (fails.length) {
   console.error(`\n✗ FAIL — ${fails.length} problem(s). Rankings must not see or carry money (STREAM-7 §7):`);
   fails.slice(0, 80).forEach((s) => console.error('  ' + s));
   if (fails.length > 80) console.error(`  … and ${fails.length - 80} more`);
-  process.exit(14);
+  process.exit(16);
 }
 console.log('✓ PASS — no commission fields, no paid flags inside rankings, no ordering by money');
