@@ -262,9 +262,9 @@
 | 3 | ย้าย placeholder ทั้งหมด (`__12GO_AID__` `__AIRALO_REF__` `__SAFETYWING_REF__`) ออกจากข้อมูล → URL เปล่า + stamp จุดเดียว · แก้ `gen-transport-guides.mjs` `gen-essential-guides.mjs` ให้ไม่สร้าง placeholder อีก · gate: placeholder ใหม่ = build แดง (ยกเว้น `__GYG_PARTNER_ID__` ที่ owner พักไว้) | claim `affiliate.ts`/gen-* · แจ้งห้องควบคุม | สาย 7 |
 | 4 | route ทั่วไป `/go/<partner>` ใน worker สำหรับเจ้าที่ต้องห่อ deep-link (network แบบ Travelpayouts/CJ) + `relFor()` รู้จัก host ใหม่ + `audit-site.mjs` รู้จัก route ใหม่ (CLAUDE.md เตือนไว้) | claim `worker.js` · ห้องควบคุม deploy | สาย 7 |
 | 5 | eSIM + ประกัน: อ่านข้อตกลงฉบับเต็ม + คำตอบทนายข้อ C ก่อนเปิดลิงก์ประกัน | owner สมัคร · ทนาย | owner → สาย 7 |
-| 6 | กติกาการแสดงพาร์ตเนอร์ (เอกสารสั้น) ให้สาย 1/4/6 ใช้: ป้าย · หลายเจ้า · ลำดับ · คำเปิดเผย 9 ภาษา (ส่งสาย 3 แปล) | — | สาย 7 |
-| 7 | อัปเดต editorial-policy ให้รายชื่อพาร์ตเนอร์ตรงกับที่ใช้จริง (ทุกภาษา) | ทุกครั้งที่เพิ่มเจ้าใหม่ | สาย 7 + สาย 3 |
-| 8 | `check-ranking-independence.mjs` (§7 ข้อ 3) เข้า build-test | ประสานสาย 9 | สาย 7 |
+| 6 | ✅ 2026-12-03 กติกาการแสดงพาร์ตเนอร์ → `_internal/revenue/PARTNER-DISPLAY-RULES.md` (ส่วนแปลคำเปิดเผย 9 ภาษา ยังรอ #7 + สาย 3) | — | สาย 7 |
+| 7 | อัปเดต editorial-policy ให้รายชื่อพาร์ตเนอร์ตรงกับที่ใช้จริง (ทุกภาษา) · 🟡 **footer `ftAff` (Review/RoundupLayout) ยังไม่มี Klook** ทั้งที่ใช้อยู่ ~45,000 ลิงก์ | claim layout · ทุกครั้งที่เพิ่มเจ้าใหม่ | สาย 7 + สาย 3 |
+| 8 | 🟡 2026-12-03 เขียนแล้ว `_internal/qa/check-ranking-independence.mjs` (exit 14 · ผ่านกับข้อมูลจริง · พิสูจน์ด้วย fixture ที่ผิดแล้ว) — **เหลือต่อเข้า build-test** | ประสานสาย 9 | สาย 7 + 9 |
 | 9 | รายงานรายได้ต่อทริป: ผูก `booking_click` (GA4) กับยอดจากแดชบอร์ดพาร์ตเนอร์ (owner export มือ — สาย 7 ไม่ล็อกอินบัญชีพาร์ตเนอร์) | owner ให้ export | สาย 7 |
 | 10 | ปุ่มเที่ยวบิน Trip.com (ใช้ id เดิม) ในหน้าเตรียมเดินทาง/planner | ตรวจว่าข้อตกลง Trip.com ครอบคลุม flights `[unverified]` | สาย 7 + สาย 4 |
 | 11 | Newsletter: เลือก ESP + double opt-in + ลิงก์ยกเลิก | owner เลือก ESP (§10) | owner → สาย 7 |
@@ -313,4 +313,6 @@
 ---
 
 ## 11. Done log
+> คนที่มาทำต่อ (Claude บัญชีอื่น) อ่าน `_internal/streams/STREAM-7-HANDOFF.md` ก่อน
 - **2026-12-03** — เปิดห้องหลักสาย 7 · ตรวจจุดรายได้ในโค้ดจริง (§1) · เขียนไฟล์นี้ · ยังไม่สมัคร/ไม่แก้โค้ดใด ๆ
+- **2026-12-03 (รอบ 2)** — backlog #8 เขียน gate `check-ranking-independence.mjs` (ยังไม่ต่อ build-test) · #6 `PARTNER-DISPLAY-RULES.md` · เจอ footer disclosure ไม่มี Klook · เขียน `STREAM-7-HANDOFF.md` สำหรับคนทำต่อ
