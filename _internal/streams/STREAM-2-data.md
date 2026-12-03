@@ -12,7 +12,7 @@
 ## 2. Backlog Phase 1 (เรียงตามลำดับทำ)
 | # | งาน | ผลงาน | ขึ้นกับ | สถานะ |
 |---|---|---|---|---|
-| 1 | PLACE-SCHEMA v1 — ตกลงกับสาย 1 ก่อนนำร่องน่าน | `_internal/streams/PLACE-SCHEMA-v1.md` | s1-content ตอบ | 🟡 ร่างส่งแล้ว รอตอบ |
+| 1 | PLACE-SCHEMA v1 — ตกลงกับสาย 1 ก่อนนำร่องน่าน | `_internal/streams/PLACE-SCHEMA-v1.md` (sidecar `_internal/places/<prov>/<id>.json`) | — | ✅ v1 รวมข้อเสนอสาย 1 แล้ว (รอ s1 รับทราบ) |
 | 2 | D1 DDL ร่าง (content DB) | `db/schema/0001_init.sql` (ทดสอบกับ SQLite 3.51 ในเครื่องแล้ว) | — | ✅ ร่าง |
 | 3 | API v1 สัญญา + shapes ให้แอปทำ mock | `db/API-v1.md` | s6-app ตอบ | 🟡 ส่งแล้ว |
 | 4 | `check-place.mjs` — ตัวตรวจบล็อก `place` + คำนวณ confidence แบบ deterministic · พิสูจน์ว่าแดงด้วยตัวอย่างผิด | `db/scripts/check-place.mjs` + fixtures | #1 | ⏳ |

@@ -41,7 +41,7 @@
 | — | MCP server `/mcp` | tools: `search_places` `get_place` `get_facts` `get_hours` `get_legs` `check_constraints` `list_rankings` — thin wrappers over 4–13 | 1c |
 
 ### 1.1 `GET /api/v1/places` query params
-`province` · `category` (eat|cafe|see|shop|stay|kids, comma list) · `sub` · `tags` (comma, AND) · `halal|vegetarian|kids|accessible` = `yes` (filters only on confirmed `yes`; `unknown` never matches) · `price` (1–4, comma) · `openAt` (ISO or `now`) · `near=lat,lng` + `radius` (m, ≤50 000) · `sort` = `relevance|distance|name` (no "popular by commission") · `lang` · `limit` · `cursor`
+`province` · `category` (eat|cafe|see|shop|stay|kids, comma list) · `sub` · `tags` (comma, AND) · `halal|vegetarian|vegan|kids|accessible|pets` = `yes` (filters only on confirmed `yes`; `unknown` never matches) · `price` (1–4, comma) · `openAt` (ISO or `now`) · `near=lat,lng` + `radius` (m, ≤50 000) · `sort` = `relevance|distance|name` (no "popular by commission") · `lang` · `limit` · `cursor`
 
 ## 2. Shapes (TypeScript, for the app's mock layer)
 
@@ -65,11 +65,11 @@ interface PlaceCard {
   nameTh: string;                    // always present (for "show the driver")
   summary?: string;
   image?: { src: string; alt?: string; credit?: string; license?: string };
-  geo?: { lat: number; lng: number };      // only when precision = poi
+  geo?: { lat: number; lng: number; precision: 'poi'|'site' };   // never road/area/centroid
   distanceM?: number;                       // when near= was given
   priceLevel?: 1|2|3|4;
-  filters: { halal: Tri; vegetarian: Tri; kids: Tri; accessible: Tri };
-  status: 'open'|'temp-closed'|'closed'|'unknown';
+  filters: { halal: Tri; vegetarian: Tri; vegan: Tri; kids: Tri; accessible: Tri; pets: Tri };
+  status: 'open'|'temporarily-closed'|'closed'|'unknown';
   openNow?: boolean | null;                 // null = hours unknown
   verification: Verification;
   webUrl?: string;                          // page on thailandaddict.com for this locale, if one exists
@@ -86,10 +86,12 @@ interface PlaceDetail extends PlaceCard {
             per?: 'person'|'night'|'entry'|'item'|'hour';
             entry?: { thai?: number; foreigner?: number; child?: number };
             verification: Verification };
-  filterNotes?: Partial<Record<'halal'|'vegetarian'|'kids'|'accessible', string>>;
+  filterNotes?: Partial<Record<'halal'|'vegetarian'|'vegan'|'kids'|'accessible'|'pets', string>>;
+  zone?: string;
   contact?: { phone?: string; website?: string; facebook?: string; instagram?: string; line?: string };
-  extra?: { mustOrder?: string[]; reservation?: Tri|'recommended'; parking?: Tri; payment?: string[];
-            englishMenu?: Tri; visitMinutes?: number; bestTime?: string };
+  practical?: { parking?: Tri; reservation?: Tri|'recommended'; englishMenu?: Tri; cashOnly?: Tri };
+  food?: { cuisine?: string; foodType?: string; mustOrder?: string[] };
+  visit?: { minutes?: number; bestTime?: string };
   images: { src: string; alt?: string; credit?: string; creditHref?: string; license?: string }[];
   externalIds: { osm?: string; googlePlaceId?: string };   // googlePlaceId = open Google live in-app only
   lists: { id: string; title: string; rank: number }[];    // "#3 in Top 10 restaurants in Nan"

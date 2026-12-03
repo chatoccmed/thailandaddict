@@ -40,20 +40,22 @@ CREATE TABLE places (
   subcategory   TEXT,
   province      TEXT NOT NULL REFERENCES provinces(slug),
   status        TEXT NOT NULL DEFAULT 'unknown'
-                CHECK (status IN ('open','temp-closed','closed','unknown')),
+                CHECK (status IN ('open','temporarily-closed','closed','unknown')),
   -- denormalised from facts for fast list/filter queries; facts table is the truth
-  lat           REAL, lng REAL,                -- only precision 'poi' is copied here
+  lat           REAL, lng REAL,                -- only precision 'poi' or 'site' is copied here
   price_level   INTEGER CHECK (price_level BETWEEN 1 AND 4),
   f_halal       TEXT NOT NULL DEFAULT 'unknown' CHECK (f_halal IN ('yes','no','unknown')),
   f_vegetarian  TEXT NOT NULL DEFAULT 'unknown' CHECK (f_vegetarian IN ('yes','no','unknown')),
   f_kids        TEXT NOT NULL DEFAULT 'unknown' CHECK (f_kids IN ('yes','no','unknown')),
   f_accessible  TEXT NOT NULL DEFAULT 'unknown' CHECK (f_accessible IN ('yes','no','unknown')),
+  f_vegan       TEXT NOT NULL DEFAULT 'unknown' CHECK (f_vegan IN ('yes','no','unknown')),
+  f_pets        TEXT NOT NULL DEFAULT 'unknown' CHECK (f_pets IN ('yes','no','unknown')),
   tags          TEXT CHECK (tags IS NULL OR json_valid(tags)),   -- PLACE-TAGS-SPEC vocab, JSON array
   confidence    TEXT NOT NULL DEFAULT 'unknown' CHECK (confidence IN ('high','medium','low','unknown')),
   source_count  INTEGER NOT NULL DEFAULT 0,    -- independent publishers (for the "verified from N" badge)
   verified_at   TEXT,
   hero_img      TEXT,                          -- R2 path; credit in place_images
-  content_ref   TEXT,                          -- repo path of the TH file the place came from
+  content_ref   TEXT,                          -- repo path of the place file (_internal/places/<prov>/<id>.json) or legacy page
   schema_ver    TEXT NOT NULL DEFAULT 'place/1',
   updated_at    TEXT NOT NULL
 );
@@ -67,6 +69,7 @@ CREATE TABLE place_i18n (                      -- one row per place × locale th
   name        TEXT NOT NULL,
   address     TEXT,
   district    TEXT,
+  zone        TEXT,
   summary     TEXT,                            -- 1–2 sentences for cards (from the page's quick answer / intro)
   url_path    TEXT,                            -- '/en/nan-eat-…' : web page for this locale, if any
   PRIMARY KEY (place_id, locale)
@@ -74,7 +77,7 @@ CREATE TABLE place_i18n (                      -- one row per place × locale th
 
 CREATE TABLE place_external_ids (
   place_id    TEXT NOT NULL REFERENCES places(id) ON DELETE CASCADE,
-  system      TEXT NOT NULL,                   -- osm | agoda_hid | klook | wongnai | michelin | google_place_id | trip | booking
+  system      TEXT NOT NULL,                   -- osm | agoda_hid | klook | wongnai | michelin | cicot | google_place_id | trip | booking
   ext_id      TEXT NOT NULL,
   PRIMARY KEY (place_id, system)
 );
