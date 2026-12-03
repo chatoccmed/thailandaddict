@@ -1,0 +1,213 @@
+{
+  "schema": "ai-tool/1",
+  "backedBy": [
+    "GET /api/v1/places/:id/facts?lang=",
+    "GET /api/v1/places/:id?lang= (localized labels: name, address, zone)"
+  ],
+  "apiPhase": "1a",
+  "tool": {
+    "name": "get_facts",
+    "description": "Get checked facts about one place: status, hours, price, address, contact, filters (halal/vegetarian/kids/wheelchair…), practical info, food, visit length. Every fact comes with a factId, its confidence, the date it was checked and its sources. A fact with value null is UNKNOWN: tell the user it is unknown, never fill it in. Any number, time, price or phone you write must come from a fact you got here, and the answer block that uses it must cite its factId.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "placeId": {
+          "type": "string",
+          "description": "From search_places."
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "status",
+              "hours",
+              "price",
+              "address",
+              "contact",
+              "geo",
+              "filters",
+              "practical",
+              "food",
+              "visit"
+            ]
+          }
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "th",
+            "en",
+            "zh",
+            "ru",
+            "ko",
+            "ja",
+            "hi",
+            "he",
+            "ar"
+          ],
+          "description": "Language of the user. Text in results comes back in this language when we have it."
+        }
+      },
+      "required": [
+        "placeId",
+        "fields",
+        "lang"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "returns": {
+    "type": "object",
+    "properties": {
+      "placeId": {
+        "type": "string"
+      },
+      "cite": {
+        "type": "string",
+        "description": "\"place:<placeId>\""
+      },
+      "name": {
+        "type": "string"
+      },
+      "nameTh": {
+        "type": "string"
+      },
+      "moved": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "new placeId when this id was merged (API 410). Call again with it."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "facts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "factId": {
+              "type": "string",
+              "description": "\"fact:<placeId>/<field>\" — cite this"
+            },
+            "field": {
+              "type": "string"
+            },
+            "value": {
+              "description": "null = unknown"
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low",
+                    "unknown"
+                  ]
+                },
+                "verifiedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "YYYY-MM-DD"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sourceCount": {
+                  "type": "integer"
+                },
+                "stale": {
+                  "type": "boolean",
+                  "description": "past its TTL: say \"may be out of date\""
+                }
+              },
+              "required": [
+                "confidence",
+                "verifiedAt",
+                "sourceCount",
+                "stale"
+              ],
+              "additionalProperties": false
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "publisher": {
+                    "type": "string"
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "A",
+                      "B",
+                      "C",
+                      "D",
+                      "E",
+                      "F"
+                    ]
+                  },
+                  "url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "seenAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "publisher",
+                  "tier",
+                  "url",
+                  "seenAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "factId",
+            "field",
+            "value",
+            "verification",
+            "sources"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "unknownFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "placeId",
+      "cite",
+      "name",
+      "nameTh",
+      "moved",
+      "facts",
+      "unknownFields"
+    ],
+    "additionalProperties": false
+  }
+}

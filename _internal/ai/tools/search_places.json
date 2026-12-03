@@ -1,0 +1,275 @@
+{
+  "schema": "ai-tool/1",
+  "backedBy": [
+    "GET /api/v1/search?q=&province=&category=&lang= (when query is not empty)",
+    "GET /api/v1/places?province=&category=&halal=yes…&openAt=&near=&radius=&lang= (when query is empty)",
+    "GET /api/v1/nearby (near given, no query)"
+  ],
+  "apiPhase": "1a (places) · 1b (search, nearby, openAt)",
+  "tool": {
+    "name": "search_places",
+    "description": "Find places (restaurants, cafes, sights, shops, hotels, places for kids) in the Thailandaddict database. This is the ONLY way to learn that a place exists. If the result list is empty, the place is not in our database: say so and do not describe it from memory. Returns at most 10 places with a placeId; use that placeId in every later call and in your answer.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Name or words to search for, in any language. Empty string = browse by the other filters."
+        },
+        "province": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Province or hub slug, e.g. \"nan\", \"chiang-mai\", \"bangkok\". null = whole country."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "eat",
+                "cafe",
+                "see",
+                "shop",
+                "stay",
+                "kids"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requireYes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "halal",
+              "vegetarian",
+              "vegan",
+              "kids",
+              "accessible",
+              "pets"
+            ]
+          },
+          "description": "Only places where this is CONFIRMED yes. Places where it is unknown are left out, so an empty result does not mean \"none exist\"."
+        },
+        "near": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                },
+                "radiusM": {
+                  "type": "integer",
+                  "description": "metres, the server caps it at 50000"
+                }
+              },
+              "required": [
+                "lat",
+                "lng",
+                "radiusM"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "openAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "\"now\" or an ISO date-time in Asia/Bangkok. Only places whose hours say open at that time are returned; places with unknown hours are left out."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "th",
+            "en",
+            "zh",
+            "ru",
+            "ko",
+            "ja",
+            "hi",
+            "he",
+            "ar"
+          ],
+          "description": "Language of the user. Text in results comes back in this language when we have it."
+        }
+      },
+      "required": [
+        "query",
+        "province",
+        "category",
+        "requireYes",
+        "near",
+        "openAt",
+        "lang"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "returns": {
+    "type": "object",
+    "properties": {
+      "results": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "placeId": {
+              "type": "string"
+            },
+            "cite": {
+              "type": "string",
+              "description": "\"place:<placeId>\""
+            },
+            "name": {
+              "type": "string"
+            },
+            "nameTh": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string",
+              "enum": [
+                "eat",
+                "cafe",
+                "see",
+                "shop",
+                "stay",
+                "kids"
+              ]
+            },
+            "province": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "temporarily-closed",
+                "closed",
+                "unknown"
+              ]
+            },
+            "openNow": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "distanceM": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low",
+                    "unknown"
+                  ]
+                },
+                "verifiedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "YYYY-MM-DD"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sourceCount": {
+                  "type": "integer"
+                },
+                "stale": {
+                  "type": "boolean",
+                  "description": "past its TTL: say \"may be out of date\""
+                }
+              },
+              "required": [
+                "confidence",
+                "verifiedAt",
+                "sourceCount",
+                "stale"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "placeId",
+            "cite",
+            "name",
+            "nameTh",
+            "category",
+            "province",
+            "status",
+            "openNow",
+            "distanceM",
+            "verification"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "truncated": {
+        "type": "boolean"
+      },
+      "note": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "no-match",
+              "filters-exclude-unknown"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "results",
+      "truncated",
+      "note"
+    ],
+    "additionalProperties": false
+  }
+}

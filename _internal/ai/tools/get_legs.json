@@ -1,0 +1,226 @@
+{
+  "schema": "ai-tool/1",
+  "backedBy": [
+    "GET /api/v1/legs?from=&to="
+  ],
+  "apiPhase": "1c (needs legs data — Stream 4 §4.2 seeds)",
+  "tool": {
+    "name": "get_legs",
+    "description": "Known ways to travel between two provinces/hubs: mode, door-to-door minutes, first and last departure, price range, weather risk. Empty list = we do not know a way: say \"unknown\", never estimate travel time or price yourself.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "province/hub slug or placeId"
+        },
+        "to": {
+          "type": "string",
+          "description": "province/hub slug or placeId"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "YYYY-MM-DD — used to flag seasonal risk"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "bus",
+                "train",
+                "flight",
+                "ferry",
+                "van",
+                "car",
+                "any"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "date",
+        "mode"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "returns": {
+    "type": "object",
+    "properties": {
+      "legs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "legId": {
+              "type": "string"
+            },
+            "cite": {
+              "type": "string",
+              "description": "\"leg:<legId>\""
+            },
+            "mode": {
+              "type": "string"
+            },
+            "doorMinutes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "firstDep": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lastDep": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "priceMin": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "priceMax": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "weatherRisk": {
+              "type": "string",
+              "enum": [
+                "none",
+                "low",
+                "seasonal",
+                "high",
+                "unknown"
+              ]
+            },
+            "operator": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low",
+                    "unknown"
+                  ]
+                },
+                "verifiedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "YYYY-MM-DD"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sourceCount": {
+                  "type": "integer"
+                },
+                "stale": {
+                  "type": "boolean",
+                  "description": "past its TTL: say \"may be out of date\""
+                }
+              },
+              "required": [
+                "confidence",
+                "verifiedAt",
+                "sourceCount",
+                "stale"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "legId",
+            "cite",
+            "mode",
+            "doorMinutes",
+            "firstDep",
+            "lastDep",
+            "priceMin",
+            "priceMax",
+            "weatherRisk",
+            "operator",
+            "verification"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "note": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "no-known-leg"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "legs",
+      "note"
+    ],
+    "additionalProperties": false
+  }
+}

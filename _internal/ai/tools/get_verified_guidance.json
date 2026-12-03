@@ -1,0 +1,184 @@
+{
+  "schema": "ai-tool/1",
+  "backedBy": [
+    "GET /api/v1/info?topic= · GET /api/v1/info/:id (InfoDoc, API-v1 §6.2)",
+    "GET /api/v1/entry-rules (topic \"entry\", from astro/src/data/entry-rules.json)"
+  ],
+  "apiPhase": "1a",
+  "tool": {
+    "name": "get_verified_guidance",
+    "description": "Human-checked guidance with official links for risky topics: entry/visa rules, health, emergency numbers, scams, money, transport safety. For any question on these topics you MUST answer only from this tool, cite its guideId, and give the official link it returns. If usable is false (expired or not confirmed), tell the user you cannot confirm it and point to the official link only.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "enum": [
+            "entry",
+            "health",
+            "emergency",
+            "scams",
+            "money",
+            "transport"
+          ]
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "th",
+            "en",
+            "zh",
+            "ru",
+            "ko",
+            "ja",
+            "hi",
+            "he",
+            "ar"
+          ],
+          "description": "Language of the user. Text in results comes back in this language when we have it."
+        }
+      },
+      "required": [
+        "topic",
+        "lang"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "returns": {
+    "type": "object",
+    "properties": {
+      "guideId": {
+        "type": "string",
+        "description": "\"guide:<docId>\" — cite this"
+      },
+      "docId": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "lang": {
+        "type": "string",
+        "enum": [
+          "th",
+          "en",
+          "zh",
+          "ru",
+          "ko",
+          "ja",
+          "hi",
+          "he",
+          "ar"
+        ]
+      },
+      "updatedAt": {
+        "type": "string"
+      },
+      "usable": {
+        "type": "boolean",
+        "description": "false when expired (entry rules > 120 days) or confidence is not high"
+      },
+      "text": {
+        "type": "string",
+        "description": "plain text of the checked blocks"
+      },
+      "facts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "factId": {
+              "type": "string",
+              "description": "\"guide:<docId>#<key>\""
+            },
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low",
+                    "unknown"
+                  ]
+                },
+                "verifiedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "YYYY-MM-DD"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sourceCount": {
+                  "type": "integer"
+                },
+                "stale": {
+                  "type": "boolean",
+                  "description": "past its TTL: say \"may be out of date\""
+                }
+              },
+              "required": [
+                "confidence",
+                "verifiedAt",
+                "sourceCount",
+                "stale"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "factId",
+            "key",
+            "value",
+            "verification"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "officialLinks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "guideId",
+      "docId",
+      "title",
+      "lang",
+      "updatedAt",
+      "usable",
+      "text",
+      "facts",
+      "officialLinks"
+    ],
+    "additionalProperties": false
+  }
+}

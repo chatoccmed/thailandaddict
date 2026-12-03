@@ -1,0 +1,155 @@
+{
+  "schema": "ai-tool/1",
+  "backedBy": [
+    "GET /api/v1/constraints?scope=&from=&to="
+  ],
+  "apiPhase": "1c",
+  "tool": {
+    "name": "check_constraints",
+    "description": "Closures and risks that overlap a date range: national-park closures, monsoon, boats at risk, haze/PM2.5, festivals, holidays. Always call this before recommending islands, national parks, boat trips or mountain viewpoints for a date. coverage \"none\" means we have NO data for this scope, which is NOT the same as \"no problems\": say you could not check.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "province": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "placeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "from": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "to": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        }
+      },
+      "required": [
+        "province",
+        "placeIds",
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "returns": {
+    "type": "object",
+    "properties": {
+      "constraints": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "constraintId": {
+              "type": "string"
+            },
+            "cite": {
+              "type": "string",
+              "description": "\"constraint:<id>\""
+            },
+            "scope": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "info",
+                "warn",
+                "block"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low",
+                    "unknown"
+                  ]
+                },
+                "verifiedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "YYYY-MM-DD"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sourceCount": {
+                  "type": "integer"
+                },
+                "stale": {
+                  "type": "boolean",
+                  "description": "past its TTL: say \"may be out of date\""
+                }
+              },
+              "required": [
+                "confidence",
+                "verifiedAt",
+                "sourceCount",
+                "stale"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "constraintId",
+            "cite",
+            "scope",
+            "kind",
+            "from",
+            "to",
+            "severity",
+            "text",
+            "verification"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "coverage": {
+        "type": "string",
+        "enum": [
+          "full",
+          "partial",
+          "none"
+        ]
+      }
+    },
+    "required": [
+      "constraints",
+      "coverage"
+    ],
+    "additionalProperties": false
+  }
+}

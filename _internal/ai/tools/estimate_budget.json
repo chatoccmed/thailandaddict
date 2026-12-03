@@ -1,0 +1,154 @@
+{
+  "schema": "ai-tool/1",
+  "backedBy": [
+    "GET /api/v1/places/:id (price block) for each item — computed in the AI gateway (Stream 5 code), no new endpoint"
+  ],
+  "apiPhase": "1a data · gateway code Stream 5",
+  "tool": {
+    "name": "estimate_budget",
+    "description": "Price range for a set of places for a group: entry fees, meal price ranges, room prices. Always a range with the date of the price, never one number. Items without a known price are listed as unknown and NOT counted: tell the user the total is partial.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "placeIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "people": {
+          "type": "integer"
+        },
+        "nights": {
+          "type": "integer",
+          "description": "0 for a day trip"
+        },
+        "foreigner": {
+          "type": "boolean",
+          "description": "use the foreigner entry price when a place has two prices"
+        }
+      },
+      "required": [
+        "placeIds",
+        "people",
+        "nights",
+        "foreigner"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "returns": {
+    "type": "object",
+    "properties": {
+      "lines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "placeId": {
+              "type": "string"
+            },
+            "factId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "per": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "min": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "priceDate": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "unknown": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "placeId",
+            "factId",
+            "per",
+            "min",
+            "max",
+            "priceDate",
+            "unknown"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "totalMin": {
+        "type": "number"
+      },
+      "totalMax": {
+        "type": "number"
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "THB"
+        ]
+      },
+      "oldestPriceDate": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "partial": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "lines",
+      "totalMin",
+      "totalMax",
+      "currency",
+      "oldestPriceDate",
+      "partial"
+    ],
+    "additionalProperties": false
+  }
+}

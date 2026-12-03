@@ -1,0 +1,171 @@
+{
+  "schema": "ai-tool/1",
+  "backedBy": [
+    "GET /api/v1/places/:id (hours.weekly + hours.exceptions, computed for the date in the gateway)",
+    "GET /api/v1/places/:id/open?at= (when time given)"
+  ],
+  "apiPhase": "1a (detail) · 1b (/open)",
+  "tool": {
+    "name": "get_hours",
+    "description": "Opening hours of one place on one date (Asia/Bangkok), including festival closures and temporary changes we know about. intervals empty + closedAllDay null = hours UNKNOWN for that date (say so). Cite the returned factId when you state a time.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "placeId": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "time": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "HH:MM — also answer whether it is open at this time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "placeId",
+        "date",
+        "time"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "returns": {
+    "type": "object",
+    "properties": {
+      "placeId": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string"
+      },
+      "factId": {
+        "type": "string",
+        "description": "\"fact:<placeId>/hours\""
+      },
+      "intervals": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "open": {
+              "type": "string",
+              "description": "HH:MM"
+            },
+            "close": {
+              "type": "string",
+              "description": "HH:MM, may be past midnight"
+            }
+          },
+          "required": [
+            "open",
+            "close"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "closedAllDay": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "openAtTime": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "exception": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "the closure/change note that applies to this date"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "note": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "e.g. \"sources disagree\" — repeat it, do not pick one"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "verification": {
+        "type": "object",
+        "properties": {
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ]
+          },
+          "verifiedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sourceCount": {
+            "type": "integer"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "past its TTL: say \"may be out of date\""
+          }
+        },
+        "required": [
+          "confidence",
+          "verifiedAt",
+          "sourceCount",
+          "stale"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "placeId",
+      "date",
+      "factId",
+      "intervals",
+      "closedAllDay",
+      "openAtTime",
+      "exception",
+      "note",
+      "verification"
+    ],
+    "additionalProperties": false
+  }
+}

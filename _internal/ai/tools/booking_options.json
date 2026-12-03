@@ -1,0 +1,80 @@
+{
+  "schema": "ai-tool/1",
+  "backedBy": [
+    "GET /api/v1/places/:id/booking"
+  ],
+  "apiPhase": "1b",
+  "tool": {
+    "name": "booking_options",
+    "description": "Which partners can book this place. Call it only AFTER you have chosen what to recommend; it must never change your choice. You get partner names only, not links: to offer booking, add an action {type:\"book\", placeId} and the app builds the link.",
+    "strict": true,
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "placeId": {
+          "type": "string"
+        },
+        "lang": {
+          "type": "string",
+          "enum": [
+            "th",
+            "en",
+            "zh",
+            "ru",
+            "ko",
+            "ja",
+            "hi",
+            "he",
+            "ar"
+          ],
+          "description": "Language of the user. Text in results comes back in this language when we have it."
+        }
+      },
+      "required": [
+        "placeId",
+        "lang"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "returns": {
+    "type": "object",
+    "properties": {
+      "placeId": {
+        "type": "string"
+      },
+      "partners": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "partner": {
+              "type": "string",
+              "enum": [
+                "agoda",
+                "booking",
+                "trip",
+                "klook",
+                "12go"
+              ]
+            },
+            "label": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "partner",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "placeId",
+      "partners"
+    ],
+    "additionalProperties": false
+  },
+  "notes": "href, isAffiliate and priceFrom from the API are kept in the gateway and NOT shown to the model: links are built from placeId (V6), and the model sees nothing it could rank by. Order = partner name A→Z as in API-v1 §6.7."
+}
