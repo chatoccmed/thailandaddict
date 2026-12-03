@@ -506,6 +506,7 @@ function generate(){
       clearInterval(loadTimer); $('#load').classList.remove('on'); $('#goBtn').disabled=false;
       if(!j.ok || !j.itinerary){ showErr(j.message||'จัดทริปไม่สำเร็จ ลองใหม่อีกครั้งนะ'); return; }
       window._trip={itin:j.itinerary,prefs,hotelPicks:j.hotelPicks||[],swapPool:j.swapPool||{}};
+      leaveShared();   // a plan generated here is the visitor's own, even if they arrived on a shared link
       persistTrip();
       track('plan_generated',{usedAI:j.usedAI,days:(j.itinerary.days||[]).length,hotelPicks:(j.hotelPicks||[]).length});
       renderItin(j.itinerary,prefs,j.hotelPicks||[]);
@@ -562,6 +563,9 @@ function downloadICS(t,prefs){
     track('export_ics',{days:t.days.length}); toast('ดาวน์โหลดไฟล์ปฏิทินแล้ว 📅 เปิดในปฏิทินได้เลย');
   }catch(e){toast('ดาวน์โหลดไม่สำเร็จ');}
 }
+// Someone planning from outside Thailand (device clock not on Bangkok time) or whose browser lists no Thai
+// at all. A Thai at home with an English-UI browser is local; a Thai abroad planning a trip home sees the rows too.
+function isForeignReader(){ try{ const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||""; if(tz&&tz!=="Asia/Bangkok")return true; const ls=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||""]; return !ls.some(l=>/^th\b/i.test(l||"")); }catch(e){ return false; } }
 function haversine(a,b,c,d){ const R=6371,r=x=>x*Math.PI/180,dLa=r(c-a),dLo=r(d-b),s=Math.sin(dLa/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(s)); }
 function klookLink(prov){ return 'https://www.klook.com/th/search/?query='+encodeURIComponent(prov)+'&aid='+KLOOK; }
 function klookSearch(q,en){ return 'https://www.klook.com/'+(en?'en-US':'th')+'/search/?query='+encodeURIComponent(q)+'&aid='+KLOOK; }
@@ -576,7 +580,9 @@ function internal(href){ return addParams(href,{from:'trip-planner'}); }
 // ---- editable trip (Smart Swap / remove / add — all client-side, no AI call) ----
 const PERIODS=['เช้า','สาย','บ่าย','เย็น','ค่ำ'];
 const PACE_MAX={'ชิล':3,'ครอบครัว':3,'สมดุล':4,'อัดแน่น':5};
-function persistTrip(){ try{ const T=window._trip; if(T) localStorage.setItem('ta_trip',JSON.stringify({v:1,itin:T.itin,prefs:T.prefs,hotelPicks:T.hotelPicks||[],swapPool:T.swapPool||{},ts:Date.now()})); }catch(e){} }
+// A shared trip (/t/:id) is someone else's: editing it used to overwrite the visitor's OWN saved plan in
+// ta_trip. Now nothing is saved while viewing one; "ทำสำเนาเป็นทริปของฉัน" (copySharedTrip) makes it theirs first.
+function persistTrip(){ try{ const T=window._trip; if(T && !window._shared) localStorage.setItem('ta_trip',JSON.stringify({v:1,itin:T.itin,prefs:T.prefs,hotelPicks:T.hotelPicks||[],swapPool:T.swapPool||{},ts:Date.now()})); }catch(e){} }
 function rerenderTrip(){ const T=window._trip; if(T) renderItin(T.itin,T.prefs||{},T.hotelPicks||[]); }
 function afterEdit(){ rerenderTrip(); persistTrip(); }
 function retimeDay(day){ (day.items||[]).forEach((it,i)=>{ it.period = PERIODS[i] || 'ระหว่างวัน'; }); }
@@ -587,13 +593,13 @@ function editSwap(di,ii){
   const sp=((window._trip.swapPool||{})[it.type])||[]; const used=usedUrlSet();
   const alt=sp.find(c=>c.province===d.province&&!used.has(c.url)&&c.url!==it.url)||sp.find(c=>!used.has(c.url)&&c.url!==it.url);
   if(!alt){ toast('ไม่มีตัวเลือกอื่นในจังหวัดนี้แล้ว'); return; }
-  d.items[ii]={type:alt.type,name:alt.name,url:alt.url,source:'cand',period:it.period,note:'',travelNote:'',dur:'',img:alt.img||'',price:alt.price||'',hours:alt.hours||''};
+  d.items[ii]={type:alt.type,name:alt.name,url:alt.url,source:'cand',period:it.period,note:'',img:alt.img||'',price:alt.price||'',hours:alt.hours||''};
   afterEdit(); toast('สลับเป็น '+alt.name.slice(0,26)); track('edit_swap');
 }
 function editAddOwn(di){
   const name=prompt('ชื่อสถานที่/ร้าน ที่อยากเพิ่มเอง:'); if(!name||!name.trim())return;
   const d=window._trip.itin.days[di]; if(!d)return;
-  d.items.push({type:'see',name:name.trim(),url:'',source:'custom',period:'',note:'รายการที่คุณเพิ่มเอง',travelNote:'',dur:'',img:'',price:'',hours:''});
+  d.items.push({type:'see',name:name.trim(),url:'',source:'custom',period:'',note:'รายการที่คุณเพิ่มเอง',img:'',price:'',hours:''});
   retimeDay(d); afterEdit(); track('edit_addown');
 }
 function editAddHotel(di){
@@ -637,7 +643,7 @@ function renderItin(t,prefs,picks){
     `<div class="sm">${+prefs.days||0} วัน ${+prefs.nights||0} คืน · ${+prefs.pax||0} คน · ${esc(prefs.transport)}${prefs.interests.length?' · '+prefs.interests.map(esc).join(', '):''}</div>`+
     (t.summary?`<div class="sm">${esc(t.summary)}</div>`:'')+
     `<div class="legend"><span>⭐ <b style="color:var(--coral-dk)">คุณเลือกเอง</b></span><span>💡 <b style="color:#2563eb">เราแนะนำเพิ่ม</b></span></div>`+
-    `<div class="sm" style="font-size:11.5px;margin-top:4px">⏱ เวลาแวะเป็นค่าประมาณ · ⏰ เวลาเปิด-ปิด/ราคาดึงจากข้อมูลเรา (ที่เที่ยวบางแห่งยังไม่มี เช็กก่อนไป) · 🧭 ระยะทาง/เวลาเดินทางดูจริงได้ที่ Google Maps</div>`;
+    `<div class="sm" style="font-size:11.5px;margin-top:4px">⏰ เวลาเปิด-ปิด/ราคาดึงจากข้อมูลเรา (ที่เที่ยวบางแห่งยังไม่มี เช็กก่อนไป) · 📏 ระยะเป็นเส้นตรงโดยประมาณ ไม่ใช่ระยะทางถนน · 🧭 เวลาเดินทางจริงกด "เส้นทาง" ดูบน Google Maps</div>`;
   out.appendChild(head);
 
   let prevProv='';
@@ -658,17 +664,15 @@ function renderItin(t,prefs,picks){
       const badge = it.source==='saved'?'<span class="badge saved">⭐ คุณเลือก</span>':'<span class="badge cand">💡 แนะนำ</span>';
       const thumb = it.img?`<img class="ti-img" src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy" onerror="this.style.display='none'">`:'';
       const meta=[];
-      if(it.dur)meta.push(`<span class="est">⏱ ${esc(it.dur)} · ประมาณ</span>`);
       if(it.type==='eat'){ if(it.hours)meta.push(`<span>⏰ ${esc(it.hours)}</span>`); if(it.price)meta.push(`<span>💰 ${esc(it.price)}</span>`); }
       else if(it.type==='stay'){ if(it.price)meta.push(`<span>💰 ${esc(it.price)}</span>`); }
       else if(it.type==='see'){ meta.push(`<span>⏰ เช็กเวลา/ค่าเข้าก่อนไป</span>`); }
-      if(idx>0 && prevLat!=null && typeof it.lat==='number'){ const km=haversine(prevLat,prevLng,it.lat,it.lng); if(km>0.05) meta.push(`<span>📏 ห่างจุดก่อน ~${km<1?Math.round(km*1000)+' ม.':(km<10?km.toFixed(1):Math.round(km))+' กม.'} (เส้นตรง)</span>`); }
+      if(idx>0 && prevLat!=null && typeof it.lat==='number'){ const km=haversine(prevLat,prevLng,it.lat,it.lng); if(km>0.05) meta.push(`<span class="est">📏 ห่างจุดก่อน ~${km<1?Math.round(km*1000)+' ม.':(km<10?km.toFixed(1):Math.round(km))+' กม.'} · เส้นตรง ประมาณ</span>`); }
       const dir = (idx>0 && prevName)?`<a href="${dirLink(prevName,it.name,d.province)}" target="_blank" rel="noopener">🧭 เส้นทาง</a>`:'';
       ti.innerHTML = `<span class="ti-drag" title="ลากเพื่อสลับ/ย้ายวัน">⠿</span>` + thumb + `<div class="ti-body">`+
         `<div class="per">${esc(it.period||'')}</div>`+
         `<div class="nm"><span class="em">${EMO[it.type]||'•'}</span>${esc(it.name)}${badge}</div>`+
         (it.note?`<div class="note">${esc(it.note)}</div>`:'')+
-        (it.travelNote?`<div class="tn">🚶 ${esc(it.travelNote)}</div>`:'')+
         (meta.length?`<div class="ti-meta">${meta.join('')}</div>`:'')+
         `<div class="acts">`+
           (it.url?`<a href="${esc(internal(it.url))}" target="_blank" rel="noopener" onclick="track('item_click',{type:'${it.type==='stay'||it.type==='eat'||it.type==='see'?it.type:''}'})">ดูข้อมูล →</a>`:'')+
@@ -701,6 +705,10 @@ function renderItin(t,prefs,picks){
 
   if((t.tips||[]).length){
     const tp=ce('div','tips'); tp.innerHTML='<b>💡 ทิปก่อนไป</b><ul>'+t.tips.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>'; out.appendChild(tp);
+  }
+  if((t.outside||[]).length){
+    const o=ce('div','tips'); o.style.background='#fff7ed'; o.style.borderColor='#fed7aa';
+    o.innerHTML='<b>📍 รายการที่บันทึกไว้แต่อยู่นอกจังหวัดที่เลือก (ไม่ได้ใส่ในแผนนี้)</b><ul style="color:#9a3412">'+t.outside.map(x=>`<li>${esc(x.name)}${x.province?' · '+esc(x.province):' · ไม่ทราบจังหวัด'}</li>`).join('')+'</ul><div class="sm">อยากรวมไว้ด้วย เลือกจังหวัดนั้นเพิ่มแล้วกดจัดทริปใหม่</div>'; out.appendChild(o);
   }
   if((t.unused||[]).length){
     const u=ce('div','tips'); u.style.background='#eff6ff'; u.style.borderColor='#bfdbfe';
@@ -778,7 +786,10 @@ function renderChecklist(t,prefs){
   html+=grp('🎟️ กิจกรรม · ทัวร์ · ตั๋ว', [...provs].map(p=>`<div class="brow"><div class="bn">หากิจกรรม ทัวร์ ตั๋ว ใน ${esc(p)}<small>เปรียบเทียบราคาบน Klook</small></div><a class="klook" href="${aff(klookLink(p),'klook')}" target="_blank" rel="noopener" onclick="track('booking_click',{provider:'klook'})">ดูบน Klook</a></div>`));
   // 🎒 travel services — MULTI-PROVIDER "pick who you trust" rows. Audience-gated (eSIM/insurance = foreign only).
   // Each row lists every LIVE provider as a button (we earn whichever they pick); pending ones appear when AFF.<x>.live + id is set.
-  const foreign=(prefs.lang==='en'), provA=[...provs], mainProv=provA[0]||'';
+  // eSIM/insurance are for visitors arriving from abroad. This used to read prefs.lang, which generate()
+  // always sets to 'th', so the two rows never showed for anyone. Decide from the reader's own device
+  // (isForeignReader: time zone + browser languages) instead (and for whoever opens a shared trip, their browser, not the creator's).
+  const foreign=(prefs.lang==='en')||isForeignReader(), provA=[...provs], mainProv=provA[0]||'';
   const TRIP='Allianceid=6861268&SID=312919111';
   const provBtns=list=>list.filter(x=>x.on&&x.u).map(x=>`<a class="bb${x.cls?' '+x.cls:''}" href="${aff(x.u,x.prov)}" target="_blank" rel="noopener" onclick="track('booking_click',{provider:'${x.prov}'})">${esc(x.n)}</a>`).join('');
   const svcRow=(label,sub,list)=>{ const b=provBtns(list); return b?`<div class="brow"><div class="bn">${label}<small>${sub}</small></div><div class="bbtns">${b}</div></div>`:''; };
@@ -843,25 +854,34 @@ function initShared(){
     if(!t||!t.itin||!Array.isArray(t.itin.days)||!t.itin.days.length){ sharedNotFound('ไม่พบทริปนี้ (ลิงก์อาจหมดอายุหรือไม่ถูกต้อง)'); return; }
     window._trip={itin:t.itin,prefs:t.prefs||{},hotelPicks:t.hotelPicks||[],swapPool:t.swapPool||{},collab:t.collab||{votes:{},suggestions:[]}};
     window._shared=true;
-    const sb=$('#restoreBar'); sb.style.display='block'; sb.innerHTML='<div class="rbar">👥 แผนที่แชร์มา — ช่วยกันวางแผนได้! กด 👍 รายการที่อยากไป หรือเสนอที่ใหม่ด้านล่าง</div>';
+    const sb=$('#restoreBar'); sb.style.display='block'; sb.innerHTML='<div class="rbar">👥 แผนที่แชร์มา — ช่วยกันวางแผนได้! กด 👍 รายการที่อยากไป หรือเสนอที่ใหม่ด้านล่าง · ถ้าจะแก้เป็นแผนของคุณเอง กดทำสำเนาก่อน (แผนเดิมของคุณในเครื่องนี้จะไม่ถูกแตะจนกว่าจะกด)<button id="copySharedBtn">📋 ทำสำเนาเป็นทริปของฉัน</button></div>';
+    $('#copySharedBtn').onclick=copySharedTrip;
     renderItin(t.itin,t.prefs||{},t.hotelPicks||[]); track('shared_open');
   }).catch(()=>{ sharedNotFound('โหลดทริปที่แชร์มาไม่สำเร็จ — ลองรีเฟรชอีกครั้ง'); });
   return true;
+}
+function leaveShared(){ if(!window._shared)return; window._shared=false; window.__TRIP_ID__=null; try{ history.replaceState(null,'','/trip'); }catch(e){} const sb=$('#restoreBar'); if(sb){ sb.style.display='none'; sb.innerHTML=''; } }
+function copySharedTrip(){
+  const T=window._trip; if(!T)return;
+  let had=null; try{ had=JSON.parse(localStorage.getItem('ta_trip')||'null'); }catch(e){}
+  if(had&&had.itin&&!confirm('ในเครื่องนี้มีแผนของคุณอยู่แล้ว ("'+((had.itin&&had.itin.title)||'แผนการเดินทาง')+'") — แทนที่ด้วยสำเนาของทริปนี้ไหม?'))return;
+  delete T.collab; T.shareUrl=''; leaveShared(); persistTrip(); rerenderTrip(); toast('ทำสำเนาแล้ว — แก้ได้เลย แผนนี้เป็นของคุณ'); track('shared_copy');
 }
 // Persistent, helpful notice when a shared link is expired/broken (instead of a 2.4s toast that leaves a
 // blank planner) — the planner form below stays usable so the visitor can just build their own.
 function sharedNotFound(msg){ const sb=$('#restoreBar'); if(sb){ sb.style.display='block'; sb.innerHTML='<div class="rbar">😕 '+esc(msg)+' — สร้างแผนของคุณเองด้านล่างได้เลย</div>'; } }
 
 // ---- collaborative planning (shared trips only): vote + suggest, persisted to KV ----
+function voterId(){ let v=''; try{ v=localStorage.getItem('ta_voter')||''; if(!/^[A-Za-z0-9_-]{8,48}$/.test(v)){ v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^A-Za-z0-9]/g,'').slice(0,24); localStorage.setItem('ta_voter',v); } }catch(e){ v=v||('anon'+Date.now()); } return v; }
 function tripId(){ return window.__TRIP_ID__||new URLSearchParams(location.search).get('t')||''; }
 function doVote(vk,btn){
   const id=tripId(); if(!id||!vk)return;
   const g='ta_voted_'+id; let voted; try{voted=JSON.parse(localStorage.getItem(g)||'[]')}catch(e){voted=[]}
   if(voted.includes(vk)){ toast('คุณโหวตรายการนี้แล้ว'); return; }
-  fetch('/api/trips/'+id+'/vote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:vk})})
+  fetch('/api/trips/'+id+'/vote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:vk,voter:voterId()})})
     .then(r=>r.json()).then(j=>{ if(!j.ok)return; if(window._trip.collab)window._trip.collab.votes[vk]=j.count; voted.push(vk); try{localStorage.setItem(g,JSON.stringify(voted))}catch(e){} if(btn){const s=btn.querySelector('span'); if(s)s.textContent=j.count; btn.classList.add('voted');} toast('โหวตแล้ว 👍'); track('collab_vote'); }).catch(()=>{});
 }
-function addNamedItem(name){ if(!name)return; const d=window._trip&&window._trip.itin.days[0]; if(!d)return; d.items.push({type:'see',name:name,url:'',source:'custom',period:'',note:'จากที่เพื่อนเสนอ',travelNote:'',dur:'',img:'',price:'',hours:''}); retimeDay(d); afterEdit(); toast('เพิ่ม "'+name.slice(0,18)+'" ลงวันแรกแล้ว'); }
+function addNamedItem(name){ if(!name)return; const d=window._trip&&window._trip.itin.days[0]; if(!d)return; d.items.push({type:'see',name:name,url:'',source:'custom',period:'',note:'จากที่เพื่อนเสนอ',img:'',price:'',hours:''}); retimeDay(d); afterEdit(); toast('เพิ่ม "'+name.slice(0,18)+'" ลงวันแรกแล้ว'); }
 function renderCollab(){
   if(!window._shared)return null;
   const sec=ce('div','sec');

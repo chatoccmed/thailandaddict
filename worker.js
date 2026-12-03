@@ -5,7 +5,15 @@ import { MOVED_PAGES } from './worker-redirects.js';
 import { LEGACY_WP } from './worker-legacy-redirects.js';
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-const CAP = { see: 8, eat: 5, stay: 4 };           // candidate gap-fill caps per type
+// Candidate gap-fill caps. They used to be one global 8 see / 5 eat whatever the trip, so a 7-day plan or a
+// 3-province plan ran out of places and padded days thin. Now: enough for every day at the chosen pace (+2
+// spare for Smart Swap), split evenly across the chosen provinces, with a ceiling to keep the prompt small.
+const PACE_SEE = { 'ชิล': 3, 'ครอบครัว': 3, 'สมดุล': 4, 'อัดแน่น': 5 };
+function seePerDay(prefs) { let n = PACE_SEE[prefs.pace] || 4; if (prefs.kids || prefs.elderly) n = Math.max(2, n - 1); return n; }
+function capsFor(prefs, nProv) {
+  const days = prefs.days || 3, n = Math.max(1, nProv);
+  return { see: Math.ceil(Math.min(40, days * seePerDay(prefs) + 2) / n), eat: Math.ceil(Math.min(24, days * 2 + 1) / n) };
+}
 const AI_TIMEOUT_MS = 28000;
 
 // ── Booking.com via CJ (Commission Junction) ─────────────────────────────────
@@ -99,13 +107,23 @@ export default {
 
 async function handlePlan(request, env) {
   const body = await request.json().catch(() => ({}));
-  const saved = Array.isArray(body.saved) ? body.saved : [];
+  const savedAll = Array.isArray(body.saved) ? body.saved.slice(0, 80) : [];
   const prefs = normPrefs(body.prefs || {});
 
-  // 1. target locations: from prefs + saved (province-level for broad pooling)
+  // 1. target provinces. Province lock: when the visitor picked provinces, ONLY those are planned. Saved items
+  //    elsewhere used to be pulled in too (pick Chiang Mai, get a day in Krabi); now they stay out and are
+  //    listed back as itinerary.outside so nothing disappears silently. No province picked = plan where the
+  //    saved items are.
   const targets = new Set();
   for (const p of prefs.provinces) { const s = provSlug(p); if (s) targets.add(s); }
-  for (const it of saved) { const s = provSlug(it.province || it.city); if (s) targets.add(s); }
+  let saved = savedAll, outside = [];
+  if (targets.size) {
+    const inLock = it => targets.has(provSlug(it.province || it.city));
+    saved = savedAll.filter(inLock);
+    outside = savedAll.filter(it => !inLock(it)).slice(0, 40).map(it => ({ type: SAFE_TYPES.includes(it.type) ? it.type : 'see', name: strip(it.name), url: clean(it.url), province: SLUG2TH[provSlug(it.province || it.city)] || '' }));
+  } else {
+    for (const it of saved) { const s = provSlug(it.province || it.city); if (s) targets.add(s); }
+  }
 
   // 2. load feeds once → candidates (gap-fill) + an index to enrich SAVED items with real img/price/hours
   const feeds = targets.size ? await loadFeeds(request, env) : { hotels: [], attractions: [], restaurants: [] };
@@ -131,14 +149,14 @@ async function handlePlan(request, env) {
   candidates.see.forEach(c => push({ ...c, type: 'see' }, 'cand'));
   candidates.eat.forEach(c => push({ ...c, type: 'eat' }, 'cand'));
 
-  if (!pool.length) return json({ ok: false, error: 'empty', message: 'ยังไม่มีรายการให้จัดทริป — กดเพิ่มที่พัก/ร้าน/ที่เที่ยวก่อน หรือเลือกจังหวัด' }, 200);
+  if (!pool.length) return json({ ok: false, error: 'empty', message: outside.length ? 'รายการที่บันทึกไว้อยู่นอกจังหวัดที่เลือก และยังไม่มีข้อมูลในจังหวัดนี้ — ลองเลือกจังหวัดอื่นเพิ่ม' : 'ยังไม่มีรายการให้จัดทริป — กดเพิ่มที่พัก/ร้าน/ที่เที่ยวก่อน หรือเลือกจังหวัด' }, 200);
 
   // 4. ask the AI to arrange (ids only); retry once, then fall back to a deterministic plan
   const debug = new URL(request.url).searchParams.has('debug');
   let itin = null, usedAI = false, dbg = [];
   for (let attempt = 0; attempt < 2 && !usedAI; attempt++) {
     try {
-      const raw = await withTimeout(callAI(env, pool, prefs), AI_TIMEOUT_MS);
+      const raw = await withTimeout(callAI(env, pool, prefs, attempt === 0), AI_TIMEOUT_MS);
       const ai = unwrap(raw);
       const r = resolve(ai, pool, prefs);
       if (debug) dbg.push({ attempt, days: r && r.days ? r.days.length : 0, snip: typeof raw?.response === 'string' ? raw.response.slice(0, 200) : JSON.stringify(raw).slice(0, 200) });
@@ -146,6 +164,7 @@ async function handlePlan(request, env) {
     } catch (e) { if (debug) dbg.push({ attempt, err: String(e && e.message || e) }); }
   }
   if (!usedAI) itin = fallback(pool, prefs);
+  itin.outside = outside;
 
   // alternatives the client can swap in instantly (no AI call) — powers Smart Swap + rest-stop suggestion
   const provTH = c => SLUG2TH[provSlug(c.city)] || c.city || '';
@@ -168,6 +187,7 @@ async function handleSuggest(request, env) {
   if (!targets.size) return json({ ok: true, see: [], eat: [], stay: [] });
   const feeds = await loadFeeds(request, env);
   const cand = buildCandidates(feeds, targets, [], prefs);
+  cand.see = cand.see.slice(0, 8); cand.eat = cand.eat.slice(0, 5);   // the form's browse lists stay short
   const picks = pickHotels(feeds, targets, [], prefs);
   const provTH = c => SLUG2TH[provSlug(c.city)] || c.city || '';
   return new Response(JSON.stringify({
@@ -283,25 +303,26 @@ function buildCandidates(feeds, targets, saved, prefs) {
     .forEach(({ h }) => stay.push({ name: h.name, url: h.url, city: h.city, img: h.img, price: h.price, htype: h.type, loc: h.loc, agoda: h.agoda, lat: h.lat, lng: h.lng, meta: (h.type ? h.type : '') + (h.score ? ' · ★' + h.score : '') + (h.stars ? ' · ' + h.stars + '⭐' : '') })));
 
   // rank attractions by how well their NAME matches the chosen interests (honest, name-only data)
+  // capped PER PROVINCE so one big city can't crowd the others out of a multi-province trip
   const ints = prefs.interests || [];
-  const see = feeds.attractions
+  const cap = capsFor(prefs, targets.size);
+  const perProv = (arr, provOf, n) => { const seen = {}; return arr.filter(x => { const k = provSlug(provOf(x)); seen[k] = (seen[k] || 0) + 1; return seen[k] <= n; }); };
+  const see = perProv(feeds.attractions
     .filter(a => inTarget(a.city) && fresh(a.url, a.name))
     .map(a => { const m = matchInterest(a.name, a.tags, ints); return { a, sc: m.s, tag: m.tag }; })
-    .sort((x, y) => y.sc - x.sc)
-    .slice(0, CAP.see)
+    .sort((x, y) => y.sc - x.sc), x => x.a.city, cap.see)
     .map(({ a, tag }) => ({ name: a.name, url: a.url, city: a.city, img: a.img, lat: a.lat, lng: a.lng, meta: tag || '' }));
 
-  const eat = feeds.restaurants
+  const eat = perProv(feeds.restaurants
     .filter(r => inTarget(r.province) && fresh(r.listUrl, r.name))
-    .sort((a, b) => (b.rating || 0) - (a.rating || 0))
-    .slice(0, CAP.eat)
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0)), r => r.province, cap.eat)
     .map(r => ({ name: r.name, url: r.listUrl, city: r.province, img: r.img, price: r.price, hours: r.hours, lat: r.lat, lng: r.lng, meta: (r.foodType || '') + (r.rating ? ' · ★' + r.rating : '') }));
 
   return { stay, see, eat };
 }
 
 // ---- AI ----
-function callAI(env, pool, prefs) {
+function callAI(env, pool, prefs, useSchema) {
   const lines = pool.map(p => `${p.id} [${TYPE_TH[p.type]}]${p.source === 'saved' ? '⭐' : ''} ${p.name}${p.province ? ' · ' + p.province : ''}${p.meta ? ' · ' + p.meta : ''}`).join('\n');
   const sys = [
     'คุณคือผู้วางแผนทริปเที่ยวไทยมืออาชีพ พูดจาเป็นกันเองเหมือนเพื่อนแนะนำเพื่อน',
@@ -310,8 +331,7 @@ function callAI(env, pool, prefs) {
     'จัดกลุ่มตามจังหวัด (อยู่จังหวัดเดียวกันให้อยู่วันเดียวกัน/ติดกัน) ลดการเดินทางย้อนไปมา',
     'แต่ละวันใส่ที่กิน+ที่เที่ยวสลับกันตามช่วงเวลา (เช้า/บ่าย/เย็น/ค่ำ) และเลือกที่พัก 1 แห่งต่อคืนจากในคลัง (type ที่พัก)',
     'จำนวนจุดต่อวันตามจังหวะ: ชิล/ครอบครัว 2-3 จุด · สมดุล 3-4 · อัดแน่น 4-5 (ไม่นับมื้ออาหาร) · ถ้ามีเด็กหรือผู้สูงอายุ ลดลง 1 จุดและเผื่อเวลาพัก/มื้ออาหารนานขึ้น · จังหวะครอบครัว = ชิลที่สุด ไม่อัดแน่น',
-    'note: เขียนสั้นๆ 1 ประโยคว่าทำไม/ทำอะไร · travelNote: บอกแนวทางเดินทางจากจุดก่อนหน้าแบบกว้างๆ (เช่น "นั่งรถแดงต่อ ~15 นาที") ห้ามมั่วตัวเลขเป๊ะ',
-    'dur: ประเมินเวลาที่ควรเผื่อสำหรับจุดนั้นแบบกว้างๆ เป็นช่วง เช่น "~1 ชม." หรือ "1-2 ชม." (เป็นการประมาณจากประเภทสถานที่ ไม่ใช่ข้อมูลตายตัว)',
+    'note: เขียนสั้นๆ 1 ประโยคว่าทำไมจุดนี้เข้ากับทริป · ห้ามใส่ตัวเลขเวลาเดินทาง ระยะทาง ระยะเวลา ราคา หรือเวลาเปิดปิด (ระบบแสดงข้อมูลพวกนี้จากแหล่งที่ตรวจแล้วเอง)',
     'เคารพสไตล์ความสนใจและรูปแบบการเดินทางของผู้ใช้ · ตอบเป็น JSON ตาม schema เท่านั้น ภาษาไทย'
   ].join('\n');
   const usr = [
@@ -324,12 +344,15 @@ function callAI(env, pool, prefs) {
     lines,
     '',
     'ตอบเป็น JSON object เดียวเท่านั้น ห้ามมีข้อความอื่นนอก JSON ตามรูปแบบนี้เป๊ะ:',
-    '{"title":"ชื่อทริป","summary":"สรุปสั้นๆ","days":[{"day":1,"province":"จังหวัด","title":"หัวข้อวัน","items":[{"id":"s0","period":"เช้า","note":"ทำอะไร","travelNote":"เดินทางยังไง","dur":"~1 ชม."}],"hotelId":"sX"}],"tips":["ทิป"]}'
+    '{"title":"ชื่อทริป","summary":"สรุปสั้นๆ","days":[{"day":1,"province":"จังหวัด","title":"หัวข้อวัน","items":[{"id":"s0","period":"เช้า","note":"ทำไมถึงแวะ"}],"hotelId":"sX"}],"tips":["ทิป"]}'
   ].filter(Boolean).join('\n');
 
+  // First attempt asks Workers AI JSON mode to hold the model to ITIN_SCHEMA; the retry goes prompt-only
+  // (the old path), so a JSON-mode refusal costs one attempt, never the plan. resolve() stays the real gate.
   return env.AI.run(MODEL, {
     messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }],
-    max_tokens: 1600
+    max_tokens: Math.min(3600, 800 + prefs.days * 320),
+    ...(useSchema ? { response_format: { type: 'json_schema', json_schema: ITIN_SCHEMA } } : {})
   });
 }
 
@@ -353,8 +376,7 @@ const ITIN_SCHEMA = {
               properties: {
                 id: { type: 'string' },
                 period: { type: 'string' },
-                note: { type: 'string' },
-                travelNote: { type: 'string' }
+                note: { type: 'string' }
               },
               required: ['id', 'period']
             }
@@ -385,7 +407,7 @@ function resolve(ai, pool, prefs) {
     const items = (d.items || []).map(it => {
       const p = byId[it.id];
       if (!p) return null;
-      return { type: p.type, name: p.name, url: p.url, source: p.source, period: it.period || '', note: clip(it.note, 240), travelNote: clip(it.travelNote, 160), dur: clip(it.dur, 40), img: p.img || '', price: p.price || '', hours: p.hours || '', lat: p.lat, lng: p.lng };
+      return { type: p.type, name: p.name, url: p.url, source: p.source, period: clip(it.period, 20), note: factFree(it.note, 240), img: p.img || '', price: p.price || '', hours: p.hours || '', lat: p.lat, lng: p.lng };
     }).filter(Boolean);
     const hs = d.hotelId && byId[d.hotelId] && byId[d.hotelId].type === 'stay' ? byId[d.hotelId] : null;
     const hotel = hs ? { name: hs.name, url: hs.url, source: hs.source, img: hs.img || '', price: hs.price || '', htype: hs.htype || '', loc: hs.loc || '', agoda: hs.agoda || '', province: hs.province || '' } : null;
@@ -394,7 +416,13 @@ function resolve(ai, pool, prefs) {
   if (!days.length) return null;
   ensureSavedIncluded(days, pool);  // safety net: never drop a user-saved item
   ensureHotelPerNight(days, pool, prefs);  // guarantee a province-correct, bookable hotel every night (the revenue spine)
-  return { title: clip(ai.title, 140) || 'แผนการเดินทางของคุณ', summary: clip(ai.summary, 600), days, tips: (ai.tips || []).slice(0, 6).map(t => clip(t, 200)), unused: unusedSaved(pool, days) };
+  return { title: factFree(ai.title, 140) || 'แผนการเดินทางของคุณ', summary: factFree(ai.summary, 600), days, tips: (ai.tips || []).map(t => factFree(t, 200)).filter(Boolean).slice(0, 6), unused: unusedSaved(pool, days) };
+}
+// The AI may say WHY a stop fits, never HOW LONG / HOW FAR / HOW MUCH / WHEN OPEN: those are facts that need
+// a dated source (VERIFICATION-POLICY), and the model has none. A text carrying a number with a time,
+// distance or price unit, or a clock time, is dropped whole rather than shown as if we had checked it.
+const NUM_FACT = /\d[\d.,]*\s*(?:[-–~]\s*\d[\d.,]*\s*)?(?:นาที|ชม\.?(?![ก-๙])|ชั่วโมง|กม\.?|กิโล|เมตร|บาท|km|min|hrs?|hours?|baht)|[฿$]\s*\d|\b\d{1,2}[:.]\d{2}\s*(?:น\.|am|pm)?/i;
+function factFree(s, n) { s = clip(s, n); return NUM_FACT.test(s) ? '' : s;
 }
 // Every NIGHT (day.day <= nights) gets a hotel in ITS OWN province (one hotel reused per city = realistic);
 // checkout day gets none; an AI-assigned hotel in the wrong province is replaced; prefer saved, else top style-ranked candidate.
@@ -423,7 +451,7 @@ function ensureSavedIncluded(days, pool) {
   for (const p of missing) {
     let day = days.find(d => p.province && d.province && (d.province.includes(p.province) || p.province.includes(d.province))) || days[0];
     if (p.type === 'stay' && day && !day.hotel) { day.hotel = { name: p.name, url: p.url, source: 'saved', img: p.img || '', price: p.price || '', htype: p.htype || '', loc: p.loc || '', agoda: p.agoda || '' }; }
-    else if (day) { day.items.push({ type: p.type, name: p.name, url: p.url, source: 'saved', period: 'เพิ่มเติม', note: 'รายการที่คุณบันทึกไว้', travelNote: '', dur: '', img: p.img || '', price: p.price || '', hours: p.hours || '' }); }
+    else if (day) { day.items.push({ type: p.type, name: p.name, url: p.url, source: 'saved', period: 'เพิ่มเติม', note: 'รายการที่คุณบันทึกไว้', img: p.img || '', price: p.price || '', hours: p.hours || '' }); }
   }
 }
 function unusedSaved(pool, days) {
@@ -433,20 +461,33 @@ function unusedSaved(pool, days) {
 }
 
 // ---- deterministic fallback (AI unavailable): group saved by province, spread across days ----
+// The candidate pool is now sized for the whole trip, so "spread everything evenly" would cram 7+ stops a day.
+// Instead: one province at a time (never two provinces in one day), saved items first, at most the pace's
+// see-count + 2 meals per day. ensureSavedIncluded then places any saved item that didn't fit.
 function fallback(pool, prefs) {
   const acts = pool.filter(p => p.type !== 'stay');
+  const order = []; acts.forEach(p => { if (!order.includes(p.province)) order.push(p.province); });
+  const maxSee = seePerDay(prefs), maxEat = 2, periods = ['เช้า', 'สาย', 'บ่าย', 'เย็น', 'ค่ำ', 'ค่ำ', 'ค่ำ'];
   const days = [];
-  const perDay = Math.max(1, Math.ceil(acts.length / prefs.days));
-  for (let d = 0; d < prefs.days; d++) {
-    const slice = acts.slice(d * perDay, (d + 1) * perDay);
-    if (!slice.length && d > 0) break;
-    const periods = ['เช้า', 'บ่าย', 'เย็น', 'ค่ำ'];
-    days.push({
-      day: d + 1, province: slice[0] ? slice[0].province : '', title: `วันที่ ${d + 1}`,
-      items: slice.map((p, i) => ({ type: p.type, name: p.name, url: p.url, source: p.source, period: periods[i] || 'ระหว่างวัน', note: '', travelNote: '', dur: '', img: p.img || '', price: p.price || '', hours: p.hours || '' })),
-      hotel: null
-    });
+  for (const prov of order) {
+    const q = acts.filter(p => p.province === prov).sort((a, b) => (a.source === 'saved' ? 0 : 1) - (b.source === 'saved' ? 0 : 1));
+    while (q.length && days.length < prefs.days) {
+      const items = []; let see = 0, eat = 0;
+      for (let i = 0; i < q.length && items.length < maxSee + maxEat;) {
+        const p = q[i], ok = p.type === 'eat' ? eat < maxEat : see < maxSee;
+        if (!ok) { i++; continue; }
+        p.type === 'eat' ? eat++ : see++;
+        items.push(p); q.splice(i, 1);
+      }
+      if (!items.length) break;
+      days.push({ day: days.length + 1, province: prov, title: `วันที่ ${days.length + 1}`,
+        items: items.map((p, i) => ({ type: p.type, name: p.name, url: p.url, source: p.source, period: periods[i] || 'ระหว่างวัน', note: '', img: p.img || '', price: p.price || '', hours: p.hours || '', lat: p.lat, lng: p.lng })),
+        hotel: null });
+      if (q.every(p => p.source !== 'saved') && order.indexOf(prov) < order.length - 1 && days.length >= Math.ceil(prefs.days * (order.indexOf(prov) + 1) / order.length)) break;
+    }
   }
+  if (!days.length) days.push({ day: 1, province: (pool[0] && pool[0].province) || '', title: 'วันที่ 1', items: [], hotel: null });
+  ensureSavedIncluded(days, pool);
   ensureHotelPerNight(days, pool, prefs);  // province-correct hotel per night (same logic as the AI path)
   return { title: 'แผนการเดินทางของคุณ', summary: 'จัดเรียงจากรายการที่คุณบันทึกไว้ (โหมดสำรอง — ปรับลำดับได้ตามสะดวก)', days, tips: [], unused: [] };
 }
@@ -551,33 +592,66 @@ async function saveTrip(request, env) {
 async function getTrip(id, env) {
   const v = await env.TRIPS.get('trip:' + id);
   if (!v) return json({ ok: false, error: 'not found' }, 404);
-  return new Response(v, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+  let rec; try { rec = JSON.parse(v); } catch { return json({ ok: false, error: 'corrupt' }, 500); }
+  rec.collab = await readCollab(env, id, rec.collab);
+  // short cache: votes/suggestions are live data now (was 300s on the raw record)
+  return new Response(JSON.stringify(rec), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=15', 'x-robots-tag': 'noindex' } });
 }
 
-// collaborative planning on a shared trip: append a vote or a suggestion to the KV record (last-write-wins; fine for small groups)
+// Collaborative planning on a shared trip. Each vote and each suggestion is its OWN KV key under
+// "tc:<tripId>:", with the data in the key's metadata, so one list() call reads them all back.
+// The old design read the trip record, added 1 and wrote the whole record back: two friends voting in the
+// same second both read N and both wrote N+1, and one vote (or suggestion) was lost. Separate keys can't
+// overwrite each other. KV list() is eventually consistent (~60s), so a brand-new key may be missing from
+// the list for a moment; the response adds the caller's own write when that happens.
+// Votes are keyed by voter as well (a random id the browser keeps), so one person = one vote per item;
+// re-voting overwrites the same key instead of counting twice.
+const COLLAB_ID = /^[A-Za-z0-9_-]{1,48}$/;
+const COLLAB_MAX_KEYS = 1000;   // one list() page; also the cap on how big a shared trip's collab can grow
+async function listCollab(env, id) {
+  const r = await env.TRIPS.list({ prefix: 'tc:' + id + ':', limit: COLLAB_MAX_KEYS });
+  return r.keys || [];
+}
+async function readCollab(env, id, legacy) {
+  // legacy = votes/suggestions written into the record by the old read-modify-write code; still counted
+  const votes = { ...((legacy && legacy.votes) || {}) };
+  const suggestions = [...((legacy && legacy.suggestions) || [])];
+  for (const k of await listCollab(env, id)) {
+    const part = k.name.split(':');            // tc:<id>:v:<itemKey>:<voter>  |  tc:<id>:s:<stamp>
+    if (part[2] === 'v' && part[3]) votes[part[3]] = (votes[part[3]] || 0) + 1;
+    else if (part[2] === 's' && k.metadata && k.metadata.name) suggestions.push({ name: k.metadata.name, by: k.metadata.by || '', ts: k.metadata.ts || 0 });
+  }
+  suggestions.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  return { votes, suggestions: suggestions.slice(0, 40) };
+}
 async function collabAction(request, env, id, action) {
-  const key = 'trip:' + id;
-  const raw = await env.TRIPS.get(key);
+  const raw = await env.TRIPS.get('trip:' + id);
   if (!raw) return json({ ok: false, error: 'not found' }, 404);
-  let rec; try { rec = JSON.parse(raw); } catch { return json({ ok: false, error: 'corrupt' }, 500); }
-  rec.collab = rec.collab || { votes: {}, suggestions: [] };
+  let legacy = null; try { legacy = JSON.parse(raw).collab || null; } catch {}
   const body = await request.json().catch(() => ({}));
+  const keys = await listCollab(env, id);
+  if (keys.length >= COLLAB_MAX_KEYS) return json({ ok: false, error: 'too many' }, 429);
+  const opts = { expirationTtl: TRIP_TTL };
   if (action === 'vote') {
-    const k = String(body.key || '').slice(0, 80);
-    if (!k) return json({ ok: false, error: 'no key' }, 400);
-    // cap distinct vote keys so an unauthenticated caller can't inflate the shared record unbounded
-    if (!(k in rec.collab.votes) && Object.keys(rec.collab.votes).length >= 200) return json({ ok: false, error: 'too many' }, 429);
-    rec.collab.votes[k] = (rec.collab.votes[k] || 0) + 1;
-    await env.TRIPS.put(key, JSON.stringify(rec), { expirationTtl: TRIP_TTL });
-    return json({ ok: true, count: rec.collab.votes[k] });
+    const k = String(body.key || '').slice(0, 48), voter = String(body.voter || '').slice(0, 48);
+    if (!COLLAB_ID.test(k)) return json({ ok: false, error: 'no key' }, 400);
+    if (!COLLAB_ID.test(voter)) return json({ ok: false, error: 'no voter' }, 400);
+    const mine = 'tc:' + id + ':v:' + k + ':' + voter;
+    await env.TRIPS.put(mine, '1', opts);
+    const listed = keys.filter(x => x.name.startsWith('tc:' + id + ':v:' + k + ':'));
+    const count = ((legacy && legacy.votes && legacy.votes[k]) || 0) + listed.length + (listed.some(x => x.name === mine) ? 0 : 1);
+    return json({ ok: true, count });
   }
   if (action === 'suggest') {
     const name = String(body.name || '').trim().slice(0, 120);
     if (!name) return json({ ok: false, error: 'no name' }, 400);
-    rec.collab.suggestions = rec.collab.suggestions || [];
-    if (rec.collab.suggestions.length < 40) rec.collab.suggestions.push({ name, by: String(body.by || '').slice(0, 30), ts: Date.now() });
-    await env.TRIPS.put(key, JSON.stringify(rec), { expirationTtl: TRIP_TTL });
-    return json({ ok: true, suggestions: rec.collab.suggestions });
+    const sCount = keys.filter(x => x.name.startsWith('tc:' + id + ':s:')).length + ((legacy && legacy.suggestions) || []).length;
+    if (sCount >= 40) return json({ ok: false, error: 'too many' }, 429);
+    const meta = { name, by: String(body.by || '').slice(0, 30), ts: Date.now() };
+    await env.TRIPS.put('tc:' + id + ':s:' + meta.ts.toString(36) + genId().slice(0, 6), '1', { ...opts, metadata: meta });
+    const collab = await readCollab(env, id, legacy);
+    if (!collab.suggestions.some(x => x.ts === meta.ts && x.name === name)) collab.suggestions.push(meta);
+    return json({ ok: true, suggestions: collab.suggestions });
   }
   return json({ ok: false, error: 'bad action' }, 400);
 }
@@ -616,9 +690,11 @@ async function serveSharedTrip(request, env, id) {
   let title = 'แผนการเดินทางของฉัน', desc = 'แผนเที่ยวไทยที่จัดโดย Thailandaddict';
   const rec = await env.TRIPS.get('trip:' + id);
   if (rec) { try { const t = JSON.parse(rec); if (t.itin && t.itin.title) title = t.itin.title; const p = t.prefs || {}; const provs = (p.provinces || []).join(' · '); desc = [provs, p.days ? p.days + ' วัน ' + (p.nights || '') + ' คืน' : '', 'จัดโดย Thailandaddict'].filter(Boolean).join(' · '); } catch (e) {} }
-  const og = `<meta property="og:type" content="article"><meta property="og:title" content="${escAttr(title)}"><meta property="og:description" content="${escAttr(desc)}"><meta property="og:image" content="https://img.thailandaddict.com/images/heroes/chiang-mai.jpg"><meta name="twitter:card" content="summary_large_image"><script>window.__TRIP_ID__=${JSON.stringify(id)};</script>`;
+  const og = `<meta property="og:type" content="article"><meta property="og:title" content="${escAttr(title)}"><meta property="og:description" content="${escAttr(desc)}"><meta property="og:image" content="https://img.thailandaddict.com/images/heroes/chiang-mai.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex, nofollow"><script>window.__TRIP_ID__=${JSON.stringify(id)};</script>`;
   // function replacement so a `$` in the (escAttr'd) title/desc can't be read as a $-pattern (e.g. $&, $1)
   html = html.replace('</head>', () => og + '</head>');
   // frame-ancestors 'self' = clickjacking defense on this cross-user page; SEC_HEADERS adds nosniff/frame-options.
-  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...SEC_HEADERS } });
+  // noindex: a shared trip is one person's private plan (titles often carry names) and thousands of near-
+  // duplicate /t/ pages would only dilute the site in search. Header + meta, so either one is enough.
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', ...SEC_HEADERS } });
 }
