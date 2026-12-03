@@ -1,0 +1,10 @@
+# HELD — Nan kids list (2026-12-03, main room Stream 1)
+
+Not published. Moved out of `astro/src/content/` so a build does not pick it up.
+
+Why held: only 2 of the 3 places meet the list's own rule (evidence of what a child can do + evidence it is open).
+- #3 น้ำตกสะปัน: no source calls it child-friendly; guide site warns no lifeguard + slick rocks; no 2026 status evidence; Route 1256 closed by landslides Jul–Aug 2026. Child safety = risky topic → needs official sources.
+- Without it the list has 2, below the owner's minimum of 3 (OWNER-DECISIONS A5.3).
+
+Waiting on the owner: publish with 2 / publish with Sapan framed for older children / keep held until a 3rd verified place is found.
+To publish: move `articles/*` → `astro/src/content/articles/`, `articles-en/*` → `astro/src/content/articles-en/`, `places/*` → `_internal/places/nan/`, then run check-place.

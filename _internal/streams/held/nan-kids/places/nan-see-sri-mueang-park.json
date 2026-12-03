@@ -1,0 +1,181 @@
+{
+  "schema": "place/1",
+  "id": "nan-see-sri-mueang-park",
+  "category": "see",
+  "subcategory": "park",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ริมถนนข้าหลวง)",
+    "en": "Nan Old Town (Kha Luang Road side)"
+  },
+  "name": {
+    "th": "สวนศรีเมือง",
+    "en": "Sri Mueang Park",
+    "local": null
+  },
+  "address": {
+    "th": "ระหว่างถนนข้าหลวงกับถนนสุมนเทวราช ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน",
+    "en": "Between Kha Luang Road and Sumon Thewarat Road, Nai Wiang, Mueang Nan, Nan"
+  },
+  "pages": {
+    "th": "kids-sri-mueang-park-nan",
+    "en": "kids-sri-mueang-park-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "unknown"
+  },
+  "geo": {
+    "lat": 18.776045,
+    "lng": 100.775424,
+    "precision": "site",
+    "via": "osm",
+    "osm": "way/246677200",
+    "src": [
+      "s4"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "05:00",
+        "close": "22:00"
+      }
+    ],
+    "note": {
+      "th": "เทศบาลประกาศเมื่อพฤศจิกายน 2025 ว่าเปิดบางส่วนทุกวัน 05:00–22:00 ยังไม่พบประกาศปี 2026",
+      "en": "In November 2025 the municipality said it was partly open daily 05:00–22:00. No 2026 notice found"
+    },
+    "src": [
+      "s3"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ],
+      "note": {
+        "th": "เทศบาลระบุว่ามีสนามเด็กเล่นปลอดภัยในแผนสิ่งอำนวยความสะดวก (ประกาศ พ.ย. 2025) ยังไม่ยืนยันว่าเสร็จและใช้งานได้",
+        "en": "The municipality lists a safe children’s playground among the facilities (Nov 2025). Not confirmed finished or in use"
+      }
+    },
+    "accessible": {
+      "v": "unknown",
+      "note": {
+        "th": "มีห้องน้ำสาธารณะแบบอารยสถาปัตย์ตามประกาศ แต่ยังไม่พบข้อมูลทางเข้าไร้ขั้น",
+        "en": "Universal-design public toilets are listed, but step-free entrance is not stated"
+      }
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "unknown",
+      "note": {
+        "th": "มีที่จอดจักรยาน",
+        "en": "Bicycle parking is listed"
+      }
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "contact": {
+    "phone": null,
+    "website": null,
+    "facebook": null,
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "way/246677200",
+    "wongnai": null,
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s2",
+      "type": "news",
+      "tier": "F",
+      "publisher": "naewna",
+      "url": "https://www.naewna.com/likesara/928814",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-11-18",
+      "quote": "อุปกรณ์ออกกำลังกาย สนามเด็กเล่นปลอดภัย ที่จอดรถจักรยาน",
+      "supports": [
+        "filters.kidFriendly"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "gov",
+      "tier": "B",
+      "publisher": "nancity-municipality",
+      "url": "https://www.nancity.go.th/news/detail/2530",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-11-13",
+      "quote": "สวนศรีเมืองน่าน พื้นที่ส่วนใหญ่เปิดให้ใช้งานได้ตั้งแต่วันจันทร์ ที่ 17 พฤศจิกายน2568",
+      "supports": [
+        "hours"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/way/246677200",
+      "seenAt": "2026-12-03",
+      "quote": "leisure=park name=สวนสาธารณะศรีเมือง",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

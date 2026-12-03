@@ -1,0 +1,200 @@
+{
+  "schema": "place/1",
+  "id": "nan-kids-rai-pang-kae",
+  "category": "kids",
+  "subcategory": "farm",
+  "province": "nan",
+  "district": {
+    "th": "สันติสุข",
+    "en": "Santi Suk"
+  },
+  "zone": {
+    "th": "ตำบลดู่พงษ์ (นอกตัวเมือง)",
+    "en": "Du Phong (outside Nan town)"
+  },
+  "name": {
+    "th": "ไร่ปางแกะ at กิ่วม่วง",
+    "en": "Rai Pang Kae Farm Nan",
+    "local": null
+  },
+  "address": {
+    "th": "กิ่วม่วง ตำบลดู่พงษ์ อำเภอสันติสุข จังหวัดน่าน",
+    "en": "Kio Muang, Du Phong, Santi Suk, Nan"
+  },
+  "pages": {
+    "th": "kids-rai-pang-kae-farm-nan",
+    "en": "kids-rai-pang-kae-farm-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "08:00",
+        "close": "18:00"
+      }
+    ],
+    "src": [
+      "s1",
+      "s6"
+    ]
+  },
+  "price": {
+    "level": 1,
+    "entry": {
+      "thai": 100,
+      "foreigner": null,
+      "child": null,
+      "note": {
+        "th": "ค่าเข้า 100 บาท แลกเครื่องดื่มเป็นส่วนลดได้ · ค่าอาหารแกะ 40 บาท · เด็กสูงไม่เกิน 100 ซม. เข้าฟรี (รีวิวเดียว ธันวาคม 2025)",
+        "en": "Entry 100 baht, redeemable against a drink · sheep food 40 baht · children up to 100 cm free (a single review, December 2025)"
+      }
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "yes",
+      "src": [
+        "s6"
+      ],
+      "note": {
+        "th": "ให้อาหารแกะได้ และเด็กสูงไม่เกิน 100 ซม. เข้าฟรี · ยังไม่พบข้อมูลช่วงอายุและความปลอดภัย",
+        "en": "Sheep feeding; children up to 100 cm are free. No age range or safety information found"
+      }
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s6"
+      ],
+      "note": {
+        "th": "จอดรถด้านล่างแล้วเดินขึ้นไปที่ฟาร์ม",
+        "en": "Park below and walk up to the farm"
+      }
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "visit": {
+    "minutes": 90,
+    "bestTime": {
+      "th": "ใช้เวลา 1–2 ชั่วโมงตามรีวิว",
+      "en": "About 1–2 hours per a review"
+    },
+    "src": [
+      "s6"
+    ]
+  },
+  "contact": {
+    "phone": "+66 98 339 1239",
+    "website": null,
+    "facebook": "https://www.facebook.com/profile.php?id=61550581924799",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": null,
+    "wongnai": "3585956vk",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "rai-pang-kae-fb",
+      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid031CFi3z3upb13fpT1HorhJ4SmUjaGGRmzbjVtyREf3uyx3RWE85DB187g4u9U2kYAl&id=61550581924799",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-12-03",
+      "quote": "เปิดให้บริการทุกวันตั้งแต่ เวลา8.00-18.00น.",
+      "supports": [
+        "status",
+        "hours"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/attractions/3585956vk",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-12-13",
+      "quote": "ค่าเข้าชม 100 บาทเอาไปเป็นส่วนลดแลกเครื่องดื่มได้ ค่าอาหารแกะ 40 บาท",
+      "supports": [
+        "price"
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/attractions/3585956vk",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-12-13",
+      "quote": "เด็กสูงไม่เกิน 100 ซม. เข้าฟรี เปิด 8:00-18:00 น. มีบริการถ่ายรูป (มีค่าใช้จ่าย)",
+      "supports": [
+        "hours",
+        "filters.kidFriendly",
+        "practical.parking",
+        "visit"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

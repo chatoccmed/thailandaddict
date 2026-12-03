@@ -1,0 +1,193 @@
+{
+  "schema": "place/1",
+  "id": "nan-see-sapan-waterfall",
+  "category": "see",
+  "subcategory": "waterfall",
+  "province": "nan",
+  "district": {
+    "th": "บ่อเกลือ",
+    "en": "Bo Kluea"
+  },
+  "zone": {
+    "th": "ตำบลดงพญา (บ้านสะปัน)",
+    "en": "Dong Phaya (Sapan village)"
+  },
+  "name": {
+    "th": "น้ำตกสะปัน",
+    "en": "Namtok Sapan (Sapan Waterfall)",
+    "local": null
+  },
+  "address": {
+    "th": "ตำบลดงพญา อำเภอบ่อเกลือ จังหวัดน่าน",
+    "en": "Dong Phaya, Bo Kluea, Nan"
+  },
+  "pages": {
+    "th": "kids-sapan-waterfall-nan",
+    "en": "kids-sapan-waterfall-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "unknown"
+  },
+  "geo": {
+    "lat": 19.1902113,
+    "lng": 101.1977598,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/11183817290",
+    "src": [
+      "s4"
+    ]
+  },
+  "price": {
+    "entry": {
+      "thai": null,
+      "foreigner": null,
+      "child": null,
+      "note": {
+        "th": "แหล่งข้อมูลไม่ตรงกัน: เว็บไกด์ (ก.ค. 2026) ว่าเข้าฟรี · Wongnai ผู้ใหญ่ 100 เด็ก 50 บาท (รีวิวล่าสุดปี 2022)",
+        "en": "Sources conflict: a guide site (Jul 2026) says free; Wongnai says adult 100, child 50 baht (latest reviews 2022)"
+      }
+    },
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown",
+      "src": [
+        "s5"
+      ],
+      "note": {
+        "th": "ทางสั้น มีบันไดและราวจับในช่วงชัน แต่ไม่มีไลฟ์การ์ด หินลื่น และยังไม่มีแหล่งไหนระบุว่าเหมาะกับเด็ก",
+        "en": "Short trail with stairs and handrails on steep parts, but no lifeguard, slippery rocks, and no source calls it child-friendly"
+      }
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ],
+      "note": {
+        "th": "จอดข้างทาง",
+        "en": "Roadside parking"
+      }
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "visit": {
+    "minutes": 60,
+    "bestTime": {
+      "th": "ช่วงหลังหน้าฝนใหม่ ๆ (ต.ค.–พ.ย.) น้ำเต็มและทางเดินไม่แย่",
+      "en": "Just after the rainy season (Oct–Nov): full flow, manageable trail"
+    },
+    "src": [
+      "s1"
+    ]
+  },
+  "contact": {
+    "phone": null,
+    "website": null,
+    "facebook": null,
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/11183817290",
+    "wongnai": "337356fY",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "blog",
+      "tier": "F",
+      "publisher": "thaiholidayguide",
+      "url": "https://www.thaiholidayguide.com/attraction/namtok-sapan/",
+      "seenAt": "2026-12-03",
+      "quote": "It’s free to visit year-round, though flow and pool depth vary a lot with the season.",
+      "supports": [
+        "price",
+        "visit"
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "blog",
+      "tier": "F",
+      "publisher": "thaiholidayguide",
+      "url": "https://www.thaiholidayguide.com/attraction/namtok-sapan/",
+      "seenAt": "2026-12-03",
+      "quote": "Rocks around the pools get slick with algae, and there’s no lifeguard or safety equipment on site.",
+      "supports": [
+        "filters.kidFriendly"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/attractions/337356fY",
+      "seenAt": "2026-12-03",
+      "quote": "ผู้ใหญ่ ฿ 100 ต่อคน เด็ก ฿ 50 ต่อคน ที่จอดรถ ( จอดข้างทาง )",
+      "supports": [
+        "price",
+        "practical.parking"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/11183817290",
+      "seenAt": "2026-12-03",
+      "quote": "natural=waterfall name=น้ำตกสะปัน",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}
