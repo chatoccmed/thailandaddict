@@ -103,6 +103,11 @@ const goB = (u: string) => {
   const t = stampAffiliate(u);
   return t && String(t).includes('booking.com') ? '/go/b?u=' + encodeURIComponent(t) + '&sid=' + encodeURIComponent(cjSid) : t;
 };
+// "" in a booking field means "not on this OTA". Photo overlays fall back to the first real link the
+// stay has (as bookButtons() does) and are not rendered at all when it has none — an empty href
+// would reload the page.
+const firstBook = [data.bookingAgoda, data.bookingBooking, data.bookingTrip].find((u) => u && String(u).trim()) || '';
+const bookOr = (u: any) => (u && String(u).trim() ? goB(u) : (firstBook ? goB(firstBook) : ''));
 
 // Domain-aware booking buttons (honesty-first): the label must match where the link actually goes.
 // A minority of rural stays are not on any OTA and carry their real channel (Facebook page / own site /
@@ -1060,7 +1065,7 @@ const shellCtx = {
 <div class="hero">
   <div class="hero-grid">
     <div class="hero-main">
-      <a href={goB(data.bookingAgoda)} target="_blank" rel="noopener nofollow sponsored" aria-label={S.overlayAria} class="rv-overlay"></a>
+      {bookOr(data.bookingAgoda) && <a href={bookOr(data.bookingAgoda)} target="_blank" rel="noopener nofollow sponsored" aria-label={S.overlayAria} class="rv-overlay"></a>}
       {hasWebp(data.heroImg) ? (
         <picture>
           <source srcset={asset(webpOf(data.heroImg))} type="image/webp" />
@@ -1092,7 +1097,7 @@ const shellCtx = {
       </div>
     </div>
     <div class="hero-sub">
-      <a href={goB(data.bookingAgoda)} target="_blank" rel="noopener nofollow sponsored" aria-label={S.overlayAria} class="rv-overlay"></a>
+      {bookOr(data.bookingAgoda) && <a href={bookOr(data.bookingAgoda)} target="_blank" rel="noopener nofollow sponsored" aria-label={S.overlayAria} class="rv-overlay"></a>}
       {hasWebp(data.heroSub1) ? (
         <picture><source srcset={asset(webpOf(data.heroSub1))} type="image/webp" />
           <img src={asset(data.heroSub1)} alt={data.galleryAlts?.[0] || data.name} class="rv-fill" />
@@ -1102,7 +1107,7 @@ const shellCtx = {
       )}
     </div>
     <div class="hero-sub-2">
-      <a href={goB(data.heroSub2Href)} target="_blank" rel="noopener nofollow sponsored" class="rv-overlay"></a>
+      {bookOr(data.heroSub2Href) && <a href={bookOr(data.heroSub2Href)} target="_blank" rel="noopener nofollow sponsored" class="rv-overlay"></a>}
       {hasWebp(data.heroSub2) ? (
         <picture><source srcset={asset(webpOf(data.heroSub2))} type="image/webp" />
           <img src={asset(data.heroSub2)} alt={data.galleryAlts?.[1] || data.name} class="rv-fill" />
@@ -1193,7 +1198,7 @@ const shellCtx = {
         ) : (
           <img src={asset(data.heroImg)} alt={data.name} class="rv-fill" />
         )}
-        <a href={goB(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored" aria-label={data.name} class="rv-overlay"></a>
+        {bookOr(data.bookingTrip) && <a href={bookOr(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored" aria-label={data.name} class="rv-overlay"></a>}
       </div>
       {data.gallery.map((g, i) => (
         <div class="gp">
@@ -1204,13 +1209,13 @@ const shellCtx = {
           ) : (
             <img src={asset(g)} alt={data.galleryAlts?.[i] || data.name} class="rv-fill" />
           )}
-          <a href={goB(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored" aria-label={data.name} class="rv-overlay"></a>
+          {bookOr(data.bookingTrip) && <a href={bookOr(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored" aria-label={data.name} class="rv-overlay"></a>}
         </div>
       ))}
-      <a class="gp-more" href={goB(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored">
+      {bookOr(data.bookingTrip) && <a class="gp-more" href={bookOr(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored">
         <div class="n">+30</div>
         <div>{S.galleryMore}</div>
-      </a>
+      </a>}
     </div>
   </div>
 
@@ -1226,7 +1231,7 @@ const shellCtx = {
               <figure class="rv-body-fig">
                 <div class="rv-body-imgwrap">
                   <img class="rv-body-img" src={asset(blk.src)} alt={blk.alt} loading="lazy" />
-                  <a class="rv-body-book" href={goB(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored" aria-label={data.name}><span>{S.imgBook}</span></a>
+                  {bookOr(data.bookingTrip) && <a class="rv-body-book" href={bookOr(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored" aria-label={data.name}><span>{S.imgBook}</span></a>}
                 </div>
                 {blk.alt ? <figcaption>{blk.alt}</figcaption> : null}
               </figure>
@@ -1503,10 +1508,11 @@ const shellCtx = {
     <div class="rv-price">💰 <span class="rv-pf">{S.rvFrom}</span> <b>{data.qiPrice}</b><span class="rv-pu"> {data.qiPriceUnit}</span><span class="rv-ref">{S.rvRef}</span></div>
     <button class="btn-wish" data-slug={data.slug} data-name={data.name} data-img={asset(data.heroImg)} data-url={url} data-type="stay" data-city={data.cluster} data-province={data.crumbCityName} data-word={S.qiWish.replace(/^\S+\s/, '')} data-saved={S.qiWishSaved}>{S.qiWish}</button>
   </div>
+  {/* Each card names a brand, so it renders only when its field really goes there. */}
   <div class="rv-cards">
-    <a class="rv-card rv-ag" href={goB(data.bookingAgoda)} target="_blank" rel="noopener nofollow sponsored"><span class="rv-mark">a</span><span class="rv-tx"><b>Agoda</b><small>{S.rvAgoda} →</small></span></a>
-    <a class="rv-card rv-bk" href={goB(data.bookingBooking)} target="_blank" rel="noopener nofollow sponsored"><span class="rv-mark">B.</span><span class="rv-tx"><b>Booking.com</b><small>{S.rvBooking} →</small></span></a>
-    <a class="rv-card rv-tp" href={goB(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored"><span class="rv-mark">T</span><span class="rv-tx"><b>Trip.com</b><small>{S.rvTrip} →</small></span></a>
+    {/agoda\.com/i.test(data.bookingAgoda || '') && <a class="rv-card rv-ag" href={goB(data.bookingAgoda)} target="_blank" rel="noopener nofollow sponsored"><span class="rv-mark">a</span><span class="rv-tx"><b>Agoda</b><small>{S.rvAgoda} →</small></span></a>}
+    {/booking\.com/i.test(data.bookingBooking || '') && <a class="rv-card rv-bk" href={goB(data.bookingBooking)} target="_blank" rel="noopener nofollow sponsored"><span class="rv-mark">B.</span><span class="rv-tx"><b>Booking.com</b><small>{S.rvBooking} →</small></span></a>}
+    {/trip\.com/i.test(data.bookingTrip || '') && <a class="rv-card rv-tp" href={goB(data.bookingTrip)} target="_blank" rel="noopener nofollow sponsored"><span class="rv-mark">T</span><span class="rv-tx"><b>Trip.com</b><small>{S.rvTrip} →</small></span></a>}
   </div>
 </div>
 

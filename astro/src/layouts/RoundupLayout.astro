@@ -1083,7 +1083,7 @@ const mbarHref = mbarPick ? goB(mbarPick.agodaUrl) : '';
               <img src={asset(e.img)} alt={e.name} loading="lazy" onerror="this.closest('.img-wrap').style.background='#2d2416'" />
             )}
             <div class="img-overlay"><div class="mrt-tag">{e.mrtTag}</div></div>
-            <a class="rd-img-book" href={goB(e.tripUrl)} target="_blank" rel="sponsored noopener nofollow" aria-label={e.name}><span>{S.imgBook}</span></a>
+            {(() => { const u = [e.tripUrl, e.agodaUrl, e.bookingUrl].find((x: any) => x && String(x).trim()); return u ? <a class="rd-img-book" href={goB(u)} target="_blank" rel="sponsored noopener nofollow" aria-label={e.name}><span>{S.imgBook}</span></a> : null; })()}
           </div>
           <div class="price-block">
             <div class="price-label-sm">{S.priceLabel}</div>
