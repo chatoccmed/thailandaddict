@@ -48,6 +48,9 @@ run recluster   "$S" live-verify-recluster.mjs --local
 run hotels      "$S" live-verify-hotels.mjs --local
 run block-moves "$S" live-verify-block-moves.mjs --local
 run lang-hubs   "$S" live-verify-lang-hubs.mjs --local
+# eat + hotels list changed files through changed-since.mjs; prove it still copes with
+# files deleted/added since their base (both crashed the eat check on 2026-12-03)
+run changed-since "$S" changed-since.mjs --selftest
 run eat         "$S" live-verify-eat.mjs --local
 run twins       "$S" live-verify-twins.mjs --local
 run areas       "$S" live-verify-areas.mjs --local

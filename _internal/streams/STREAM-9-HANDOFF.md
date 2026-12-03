@@ -88,6 +88,7 @@
 - **B9** 50 คำถาม → `s9-reports/2026-12-03-ai-question-map.md` (ตรง 31 · บางส่วน 15 · ไม่มี 4)
 - **รับงานน่าน** 80/84 ผ่าน (ตก 4 = luxury/romantic ลิงก์เข้าน้อย) → `s9-reports/2026-12-03-nan-batch-acceptance.md`
 - **B3 ทาง B** (ห้องควบคุมเลือก): `_internal/audit/hub-maps-required.{mjs,json}` — รายการหน้าที่ต้องมีแผนที่ commit ใน git แทน cache · selftest 7 กรณี (หน้าไม่มีแผนที่/หน้าหาย/พินไม่มีพิกัด = แดง) · **สาย 1 เพิ่มจังหวัดที่มีแผนที่เมื่อไหร่ ให้สร้างรายการใหม่จาก build ล่าสุด** ไม่งั้นหน้าใหม่ไม่ถูกตรวจ · เจอระหว่างทำ: `+null === 0` ทำให้พินที่ไม่มีพิกัดนับเป็นพินได้ (selftest จับได้ แก้แล้ว) · hub ใช้คีย์ `la`/`ln` ไม่ใช่ `lat`/`lng`
+- **eat check ล่มบน build b90e3606** (ห้องควบคุมเจอ): `live-verify-eat.mjs` ใช้ `git diff --name-only <BASE>` แล้วอ่านทั้งไฟล์ที่ถูกลบ (หน้าที่รวมไปแล้ว → ENOENT) และไฟล์ใหม่ (`git show` fatal) → ตัวช่วยใหม่ `_internal/audit/changed-since.mjs` อ่านตัวอักษรสถานะของ git (D ข้าม · A before={} · M อ่านจาก base) ใช้ทั้ง eat และ hotels (hotels เดิมใช้ try/catch กลืน error ทุกชนิด) · selftest 7 กรณี + ต่อเข้า run-local-checks · areas อ่านไฟล์เดียว ไม่โดน · รันกับ build ในโฟลเดอร์ร่วม: eat 261 · hotels 2,516 · areas 221 ผ่าน
 - ต่อด่านสาย 7 เข้า `build-test.sh`: `ranking` exit 16 + `placeholders` exit 17 (ห้องควบคุมตอบ yes) · ทั้งคู่ผ่านกับข้อมูลวันนี้ · ข้ามได้ด้วย `TA_SKIP_GATES=ranking,placeholders`
 - `check-batch-quality.mjs` heap เต็มตั้งแต่ไฟล์แรก (corpus ไทยใช้ ~4.4 GB) → แก้: ทีละภาษา + corpus เบา + รันตัวเองซ้ำด้วย heap 8 GB อัตโนมัติ · selftest ผ่าน
 

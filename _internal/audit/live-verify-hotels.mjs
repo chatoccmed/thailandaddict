@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { changedSince } from './changed-since.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');   // _internal/audit -> repo root
 const SP = path.resolve(import.meta.dirname, 'cache') + '/';   // gitignored working data
@@ -22,16 +23,11 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const BASE = arg('--base', 'b0523be5a');
 const LOCAL = process.argv.includes('--local');
 
-const changed = execFileSync('git', ['diff', '--name-only', BASE, '--', 'astro/src/content/reviews'], { encoding: 'utf8' })
-  .split('\n').filter((f) => /^astro\/src\/content\/reviews\/[^/]+\.json$/.test(f));
+/* merged into another page since <base> (duplicate-reviews.json) = deleted, skipped;
+   new since <base> = before {}. Same rule as live-verify-eat, via changed-since.mjs —
+   which reads git's status letter instead of treating every `git show` error as "new". */
 const added = [];
-for (const f of changed) {
-  let before = {};
-  try { before = JSON.parse(execFileSync('git', ['show', `${BASE}:${f}`], { encoding: 'utf8', maxBuffer: 64 << 20 })); } catch { /* new file */ }
-  /* merged into another page since <base> (duplicate-reviews.json) — the file
-     is gone on purpose and its URL now 301s, so there is no pin to check */
-  if (!fs.existsSync(f)) continue;
-  const after = JSON.parse(fs.readFileSync(f, 'utf8'));
+for (const { file: f, before, after } of changedSince(BASE, 'astro/src/content/reviews')) {
   if (Number.isFinite(after.lat) && !Number.isFinite(before.lat)) added.push({ slug: after.slug || f.split('/').pop().replace(/\.json$/, ''), cluster: after.cluster, lat: after.lat, lng: after.lng });
 }
 console.log(`${added.length} hotel pin(s) added since ${BASE} · checking ${LOCAL ? 'astro/dist' : SITE}\n`);

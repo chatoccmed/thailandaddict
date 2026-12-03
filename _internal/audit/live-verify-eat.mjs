@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { changedSince } from './changed-since.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');   // _internal/audit -> repo root
 const SP = path.resolve(import.meta.dirname, 'cache') + '/';   // gitignored working data
@@ -17,12 +18,10 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const BASE = arg('--base', '461a0c5fd');
 const LOCAL = process.argv.includes('--local');
 
-const changed = execFileSync('git', ['diff', '--name-only', BASE, '--', 'astro/src/content/articles'], { encoding: 'utf8' })
-  .split('\n').filter((f) => /^astro\/src\/content\/articles\/[^/]+\.json$/.test(f));
+/* deleted-since-base files are skipped and added ones get before = {} — see
+   changed-since.mjs (a bare `git diff --name-only` crashed on both, 2026-12-03) */
 const added = [];
-for (const f of changed) {
-  const before = JSON.parse(execFileSync('git', ['show', `${BASE}:${f}`], { encoding: 'utf8', maxBuffer: 64 << 20 }));
-  const after = JSON.parse(fs.readFileSync(f, 'utf8'));
+for (const { file: f, before, after } of changedSince(BASE, 'astro/src/content/articles')) {
   (after.blocks || []).forEach((b, i) => {
     const o = (before.blocks || [])[i] || {};
     if (b && Number.isFinite(b.lat) && !Number.isFinite(o.lat)) added.push({ slug: after.slug || f.split('/').pop().replace(/\.json$/, ''), cluster: after.cluster, rank: b.rank, name: b.name, lat: b.lat, lng: b.lng });
