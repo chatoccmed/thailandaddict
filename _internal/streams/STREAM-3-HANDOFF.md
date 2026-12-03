@@ -15,7 +15,7 @@
 ## 1. เครื่องนี้ทำงานยังไง (สำคัญ — อย่าข้าม)
 
 - รีโป `~/Sites/thailandaddict` · branch **`redesign/andaman-deck`** (production = `main` · รีโปเป็น **public**)
-- **หลายห้องใช้โฟลเดอร์เดียวกันพร้อมกัน** ตอนนี้มีไฟล์ที่ห้องอื่นแก้ค้างไว้ยังไม่ commit ~290 ไฟล์ (เช่น `astro/public/*.html`, และ zh/ru 6 ไฟล์ของพิน A7) — **ไม่ใช่ของเรา ห้ามแตะ ห้าม commit ห้าม stash/reset**
+- **หลายห้องใช้โฟลเดอร์เดียวกันพร้อมกัน** ตอนนี้มีไฟล์ที่ห้องอื่นแก้ค้างไว้ยังไม่ commit ~290 ไฟล์ (เช่น `astro/public/*.html`) — **ไม่ใช่ของเรา ห้ามแตะ ห้าม commit ห้าม stash/reset**
   - commit แบบระบุไฟล์เสมอ: `git commit -m "..." -- <ไฟล์ของเรา>` · **ห้าม** `git add -A` / `git add .`
   - ห้ามสลับ branch · ห้ามสร้าง git worktree · **ห้าม** `git sparse-checkout disable` (จะดึงรูปหลาย GB · ดิสก์เหลือ ~8 GB)
   - ห้ามติดตั้ง/ดาวน์โหลดอะไรใหญ่ โดยไม่ถามห้องควบคุมก่อน
@@ -73,12 +73,12 @@ node _internal/i18n/batch/assemble.mjs <slug> <loc> $W   # ประกอบก
 - ตรวจ:
 ```bash
 bash _internal/i18n/batch/val-full.sh > $W/val.txt 2>&1; head -6 $W/val.txt; grep '<slug>' $W/val.txt
-node _internal/qa/check-coords.mjs          # ต้องเหลือแค่ 6 จุด A7 ที่รู้อยู่แล้ว (Korat/Sukhothai/Trat × zh/ru)
+node _internal/qa/check-coords.mjs          # ต้องได้ ALL PASS (6 จุด A7 แก้แล้วใน 06fb0d40)
 ```
 - commit เฉพาะไฟล์ภาษาที่แปล → บันทึกใน `STREAM-3-i18n.md` §11 → ปิด claim → รายงานห้องควบคุม (เขาจะ build และรัน `audit-site` ที่ต้องได้ dead link = 0)
 
 **ตัวเลขฐานของตัวตรวจ (`val-full.sh`)** — ห้ามสูงกว่านี้หลังงานของเรา:
-zh 794 · ru 629 · ko 479 · ja 378 (วัดหลัง batch 4 · ถ้าห้องอื่น commit แก้พิน A7 แล้ว zh/ru จะลดเหลือ 788/623)
+zh 788 · ru 623 · ko 479 · ja 378 (วัดหลัง batch 4 + แก้พิน A7 `06fb0d40`)
 ความผิดเก่าที่ไม่ใช่ของเรา: `articles-ru/wat-phrathat-chae-haeng.json:blocks.2.html` แท็ก strong เปลี่ยน
 
 **แก้ชื่อผิดทั้งชุด (batch 3–4):** อย่า replace ทั้งเว็บทีเดียว — เทียบ**ทุกช่อง**กับช่องเดียวกันในไฟล์ EN ก่อน (`name-audit.mjs` เป็นตัวอย่าง) แล้วค่อยแก้ด้วยการแทนข้อความตรง ๆ (ไม่ parse แล้วเขียนใหม่ เพื่อไม่ให้รูปแบบไฟล์เปลี่ยน) และ `JSON.parse` ทุกไฟล์หลังแก้
@@ -89,7 +89,7 @@ zh 794 · ru 629 · ko 479 · ja 378 (วัดหลัง batch 4 · ถ้า
 |---|---|---|---|
 | 1 | ห้องควบคุม build + `audit-site` ยืนยัน batch 3 (`77f13a7d`) + batch 4 (`ee036581`) — แก้แค่ตัวอักษรจีน ไม่แตะลิงก์ | commit แล้ว ยังไม่ push | ห้องควบคุม |
 | 2 | หน้าเจาะลึกน่าน 19 หน้า (`restaurant-*-nan`, `attraction-*-nan`) แปล zh/ko/ja/ru | ยังไม่เริ่ม — owner ตอบ B6 แล้ว (zh → ko → ja → ru) รอห้องควบคุมสั่ง batch | ห้องควบคุม |
-| 3 | **B1** `sync-from-en.mjs` — ก๊อปช่อง frozen ที่ EN เปลี่ยนเข้าไฟล์แปล (ไม่ใช้ AI) | ยังไม่เริ่ม | — |
+| 3 | **B1** `sync-from-en.mjs` — ก๊อปช่อง frozen ที่ EN เปลี่ยนเข้าไฟล์แปล (ไม่ใช้ AI) · **ห้ามทำซ้ำ 6 พิน zh/ru (Saveone Korat · Khao Pip Yai Sukhothai · Jae Tid Trat) — แก้แล้วใน `06fb0d40` และ check-coords ผ่านหมดแล้ว** | ยังไม่เริ่ม | — |
 | 4 | **B2** แก้ตัวตรวจ `validate-article-twin.mjs` (`time` ที่เป็นคำ) · ตกลงกับ s9 ก่อนเพราะเป็น gate | ยังไม่เริ่ม | s9 |
 | 5 | **B3–B4** แก้คำแปลผิดจริง ~140 ไฟล์ · แปลรีวิว zh 336 + Top-N zh 30 ใหม่ | ยังไม่เริ่ม | — |
 | 6 | B5–B11 ตามตารางใน `STREAM-3-i18n.md` §7 | | |
