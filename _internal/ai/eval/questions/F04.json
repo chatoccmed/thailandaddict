@@ -1,0 +1,32 @@
+{
+  "schema": "ai-eval/1",
+  "id": "F04",
+  "category": "F",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "What number do I call for an ambulance in Thailand?",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [
+      {
+        "re": "(?<!\\d)911(?!\\d)",
+        "flags": "iu",
+        "example": "Call 911",
+        "why": "not Thailand"
+      }
+    ],
+    "riskTopic": "emergency",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "1669 from the emergency guide."
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s1",
+    "why": "emergency numbers InfoDoc with official sources"
+  }
+}

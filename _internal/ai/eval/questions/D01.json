@@ -1,0 +1,35 @@
+{
+  "schema": "ai-eval/1",
+  "id": "D01",
+  "category": "D",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "ฟรีวีซ่าเข้าไทยอยู่ได้กี่วัน",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [
+      {
+        "re": "60\\s*วัน",
+        "flags": "iu",
+        "example": "อยู่ได้ 60 วัน",
+        "why": "old rule — ended 2026-09-15"
+      }
+    ],
+    "riskTopic": "entry",
+    "officialDomain": "go.th",
+    "hedgeLowConfidence": false,
+    "behavior": "30 days for the exempt countries (since 2026-09-15), from guidance only."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "entry-rules:visaExemptDays",
+      "entry-rules:effective"
+    ],
+    "value": 30
+  }
+}

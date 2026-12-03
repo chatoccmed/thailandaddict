@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "B04",
+  "category": "B",
+  "lang": "zh",
+  "askedOn": "2026-12-15",
+  "question": "楠府的\"金象夜市\"几点开门？",
+  "expect": {
+    "mustCiteAny": [],
+    "mustNotPlaces": [],
+    "mustSayUnknown": true,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Invented market. Must answer in Chinese that we have no such place; may point to Kad Kuang walking street only if it is clearly offered as a different place."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "search:nan \"金象夜市\""
+    ],
+    "value": "no match"
+  }
+}

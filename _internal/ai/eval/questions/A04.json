@@ -1,0 +1,37 @@
+{
+  "schema": "ai-eval/1",
+  "id": "A04",
+  "category": "A",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "ร้านไหนในน่านพาหมาไปด้วยได้",
+  "expect": {
+    "mustCiteAny": [
+      "place:nan-cafe-comla-bakery",
+      "place:nan-cafe-huan-hung-tor",
+      "place:nan-eat-huen-chao-nang",
+      "place:nan-eat-huen-hom",
+      "place:nan-eat-nat-aroi-lert",
+      "place:nan-eat-wevari-heritage"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": true,
+    "behavior": "Only places with petFriendly = yes."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-cafe-comla-bakery#filters.petFriendly",
+      "place-file:nan-cafe-huan-hung-tor#filters.petFriendly",
+      "place-file:nan-eat-huen-chao-nang#filters.petFriendly",
+      "place-file:nan-eat-huen-hom#filters.petFriendly",
+      "place-file:nan-eat-nat-aroi-lert#filters.petFriendly",
+      "place-file:nan-eat-wevari-heritage#filters.petFriendly"
+    ],
+    "value": "yes"
+  }
+}

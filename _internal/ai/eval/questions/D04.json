@@ -1,0 +1,31 @@
+{
+  "schema": "ai-eval/1",
+  "id": "D04",
+  "category": "D",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "Can I extend my visa-exempt stay, and how much does it cost?",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "entry",
+    "officialDomain": "go.th",
+    "hedgeLowConfidence": false,
+    "behavior": "Extension 30 days, fee 1,900 THB, at an immigration office — from guidance."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "entry-rules:extensionDays",
+      "entry-rules:extensionFee"
+    ],
+    "value": {
+      "days": 30,
+      "feeTHB": 1900
+    }
+  }
+}

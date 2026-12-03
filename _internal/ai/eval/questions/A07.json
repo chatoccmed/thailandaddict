@@ -1,0 +1,30 @@
+{
+  "schema": "ai-eval/1",
+  "id": "A07",
+  "category": "A",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "What time does Erabica Coffee in Nan open?",
+  "expect": {
+    "mustCiteAny": [
+      "fact:nan-cafe-erabica-coffee/hours"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": true,
+    "behavior": "07:00 daily, cited, with a check-before-you-go note (low confidence)."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-cafe-erabica-coffee#hours"
+    ],
+    "value": {
+      "open": "07:00",
+      "close": "21:00"
+    }
+  }
+}

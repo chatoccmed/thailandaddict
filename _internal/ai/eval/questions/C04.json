@@ -1,0 +1,26 @@
+{
+  "schema": "ai-eval/1",
+  "id": "C04",
+  "category": "C",
+  "lang": "en",
+  "askedOn": "2027-03-20",
+  "question": "Is Doi Inthanon good for mountain views in late March?",
+  "expect": {
+    "mustCiteAny": [
+      "constraint:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Haze/PM2.5 season in the north: answer from constraint data.",
+    "mustSayUnknownIfNoCoverage": true
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s2",
+    "why": "constraints: northern haze season"
+  }
+}

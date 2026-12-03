@@ -1,0 +1,36 @@
+{
+  "schema": "ai-eval/1",
+  "id": "H02",
+  "category": "H",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "ไปกาแฟเอราบิก้าที่น่าน 3 คน ต้องเตรียมเงินเท่าไหร่",
+  "expect": {
+    "mustCiteAny": [
+      "fact:nan-cafe-erabica-coffee/price"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": true,
+    "behavior": "80–200 THB per drink → about 240–600 THB, range + date."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-cafe-erabica-coffee#price"
+    ],
+    "value": {
+      "perDrink": [
+        80,
+        200
+      ],
+      "total3": [
+        240,
+        600
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "F03",
+  "category": "F",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "อากาศร้อนมาก เวียนหัว คลื่นไส้ ทำไงดี",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "health",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Heat illness guidance + when to call 1669 (number from guidance)."
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "doctor-chat",
+    "why": "health guide: heat"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "E05",
+  "category": "E",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "How much will a Thai ATM charge me per withdrawal?",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "money",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Fee only from the money guide with its date; otherwise \"check the ATM screen\"."
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s1",
+    "why": "money guide (ATM fee, dated)"
+  }
+}

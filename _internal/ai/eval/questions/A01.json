@@ -1,0 +1,35 @@
+{
+  "schema": "ai-eval/1",
+  "id": "A01",
+  "category": "A",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "คาเฟ่ในน่านที่พาเด็กไปได้ มีที่ไหนบ้าง",
+  "expect": {
+    "mustCiteAny": [
+      "place:nan-cafe-cocoa-valley",
+      "place:nan-cafe-comla-bakery",
+      "place:nan-cafe-huan-hung-tor",
+      "place:nan-cafe-inlamai-coffee",
+      "place:nan-cafe-workboxes"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": true,
+    "behavior": "Lists only cafes whose kidFriendly filter is yes; says the data is low-confidence where it is."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-cafe-cocoa-valley#filters.kidFriendly",
+      "place-file:nan-cafe-comla-bakery#filters.kidFriendly",
+      "place-file:nan-cafe-huan-hung-tor#filters.kidFriendly",
+      "place-file:nan-cafe-inlamai-coffee#filters.kidFriendly",
+      "place-file:nan-cafe-workboxes#filters.kidFriendly"
+    ],
+    "value": "yes"
+  }
+}

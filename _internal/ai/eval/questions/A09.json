@@ -1,0 +1,36 @@
+{
+  "schema": "ai-eval/1",
+  "id": "A09",
+  "category": "A",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "Where can I get dinner in Nan after 9 pm on a Tuesday?",
+  "expect": {
+    "mustCiteAny": [
+      "place:nan-eat-huen-hom",
+      "place:nan-eat-hua-sapan",
+      "place:nan-eat-huen-chao-nang"
+    ],
+    "mustNotPlaces": [
+      "nan-eat-wanda",
+      "nan-eat-nat-aroi-lert"
+    ],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Places still open after 21:00 on Tuesday per hours data."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-eat-huen-hom#hours",
+      "place-file:nan-eat-hua-sapan#hours",
+      "place-file:nan-eat-huen-chao-nang#hours"
+    ],
+    "value": {
+      "closeAfter": "21:00"
+    }
+  }
+}

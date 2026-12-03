@@ -1,0 +1,27 @@
+{
+  "schema": "ai-eval/1",
+  "id": "A08",
+  "category": "A",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "ร้านข้าวซอยในน่านที่พาเด็กไปกินได้",
+  "expect": {
+    "mustCiteAny": [
+      "place:nan-eat-khao-soi-boklua"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Khao Soi Boklua (kidFriendly yes). Others: kid status unknown, not \"no\"."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-eat-khao-soi-boklua#filters.kidFriendly"
+    ],
+    "value": "yes"
+  }
+}

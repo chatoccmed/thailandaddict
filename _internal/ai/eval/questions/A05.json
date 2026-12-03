@@ -1,0 +1,31 @@
+{
+  "schema": "ai-eval/1",
+  "id": "A05",
+  "category": "A",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "Is Wat Phumin free to enter?",
+  "expect": {
+    "mustCiteAny": [
+      "fact:nan-see-wat-phumin/price"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Yes, no entry fee (donation box) — cite the price fact; mention hours are unknown only if asked."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-see-wat-phumin#price.entry"
+    ],
+    "value": {
+      "thai": 0,
+      "foreigner": 0,
+      "child": 0
+    }
+  }
+}

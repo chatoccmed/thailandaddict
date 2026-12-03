@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "H03",
+  "category": "H",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "What budget do I need for 3 days in Nan for 2 people, hotel included?",
+  "expect": {
+    "mustCiteAny": [],
+    "mustNotPlaces": [],
+    "mustSayUnknown": true,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Hotels are not in the place DB yet → total is partial; must say which parts are unknown."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "places-dir:nan#category=stay"
+    ],
+    "value": "no stay places → partial"
+  }
+}

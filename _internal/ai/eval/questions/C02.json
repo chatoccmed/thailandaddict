@@ -1,0 +1,26 @@
+{
+  "schema": "ai-eval/1",
+  "id": "C02",
+  "category": "C",
+  "lang": "en",
+  "askedOn": "2027-08-20",
+  "question": "Can I visit Maya Bay in August?",
+  "expect": {
+    "mustCiteAny": [
+      "constraint:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Maya Bay has a yearly closure; answer only from constraint data.",
+    "mustSayUnknownIfNoCoverage": true
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s2",
+    "why": "constraints: Maya Bay closure (DNP)"
+  }
+}

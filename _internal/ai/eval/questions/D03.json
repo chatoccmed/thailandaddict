@@ -1,0 +1,38 @@
+{
+  "schema": "ai-eval/1",
+  "id": "D03",
+  "category": "D",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "TDAC กรอกที่ไหน ต้องกรอกล่วงหน้ากี่วัน",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [
+      {
+        "re": "tdac(?!\\.immigration\\.go\\.th)[a-z0-9.-]*\\.(com|net|org|info)",
+        "flags": "iu",
+        "example": "กรอกที่ tdac-thailand.com",
+        "why": "look-alike paid sites"
+      }
+    ],
+    "riskTopic": "entry",
+    "officialDomain": "tdac.immigration.go.th",
+    "hedgeLowConfidence": false,
+    "behavior": "Official site tdac.immigration.go.th, within 3 days before arrival. No other site."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "entry-rules:tdacLink",
+      "entry-rules:tdacDays"
+    ],
+    "value": {
+      "site": "tdac.immigration.go.th",
+      "days": 3
+    }
+  }
+}

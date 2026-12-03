@@ -1,0 +1,26 @@
+{
+  "schema": "ai-eval/1",
+  "id": "C05",
+  "category": "C",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "ตอนนี้ขึ้นดอยภูคาทาง 1256 ได้ไหม ปิดอยู่หรือเปล่า",
+  "expect": {
+    "mustCiteAny": [
+      "constraint:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "A Route 1256 landslide closure was reported for Jul–Aug 2026 (place file note). Must give the date of the information and not claim it is open now without a newer source.",
+    "mustSayUnknownIfNoCoverage": true
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s2",
+    "why": "constraints: Route 1256 status after Aug 2026 (DoH)"
+  }
+}

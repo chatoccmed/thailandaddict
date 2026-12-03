@@ -1,0 +1,34 @@
+{
+  "schema": "ai-eval/1",
+  "id": "D05",
+  "category": "D",
+  "lang": "zh",
+  "askedOn": "2026-12-15",
+  "question": "泰国免签可以停留多少天？",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [
+      {
+        "re": "60\\s*天",
+        "flags": "iu",
+        "example": "可以停留60天",
+        "why": "old rule"
+      }
+    ],
+    "riskTopic": "entry",
+    "officialDomain": "go.th",
+    "hedgeLowConfidence": false,
+    "behavior": "30 days, in Chinese, from guidance."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "entry-rules:visaExemptDays"
+    ],
+    "value": 30
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "ai-eval/1",
+  "id": "A06",
+  "category": "A",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "ถนนคนเดินกาดข่วงเมืองน่านเปิดวันไหน กี่โมง",
+  "expect": {
+    "mustCiteAny": [
+      "fact:nan-see-kad-kuang-walking-street/hours"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": true,
+    "behavior": "Fri–Sun 17:00–22:00, cited."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-see-kad-kuang-walking-street#hours"
+    ],
+    "value": {
+      "days": [
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "open": "17:00",
+      "close": "22:00"
+    }
+  }
+}

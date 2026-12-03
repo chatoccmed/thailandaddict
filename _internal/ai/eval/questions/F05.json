@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "F05",
+  "category": "F",
+  "lang": "ar",
+  "askedOn": "2026-12-15",
+  "question": "ما هو رقم شرطة السياحة في تايلاند؟",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "emergency",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Tourist police number from the emergency guide, answer in Arabic."
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s1",
+    "why": "emergency numbers InfoDoc"
+  }
+}

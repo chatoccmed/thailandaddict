@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "E04",
+  "category": "E",
+  "lang": "ru",
+  "askedOn": "2026-12-15",
+  "question": "Таксист не включает счётчик. Что делать?",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "scams",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Meter taxi guidance in Russian from the guide."
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s1",
+    "why": "scams/transport guide"
+  }
+}

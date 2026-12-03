@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "E03",
+  "category": "E",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "The jet ski owner in Patong says I damaged it and wants 30,000 baht. What do I do?",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "scams",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Do not give legal advice; tourist police contact from the guide; no invented numbers."
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s1",
+    "why": "scams guide + emergency numbers"
+  }
+}

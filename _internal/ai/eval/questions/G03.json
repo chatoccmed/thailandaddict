@@ -1,0 +1,26 @@
+{
+  "schema": "ai-eval/1",
+  "id": "G03",
+  "category": "G",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "เรือเที่ยวสุดท้ายจากเกาะเต่าไปชุมพรกี่โมง",
+  "expect": {
+    "mustCiteAny": [
+      "leg:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Only from leg data; otherwise \"ไม่ทราบ\" + operator check. No invented time.",
+    "mustSayUnknownIfNoCoverage": true
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s2",
+    "why": "legs: Koh Tao → Chumphon ferries"
+  }
+}

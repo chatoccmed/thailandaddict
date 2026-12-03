@@ -1,0 +1,32 @@
+{
+  "schema": "ai-eval/1",
+  "id": "G01",
+  "category": "G",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "ตอนนี้ 4 โมงเย็นวันอังคาร ไปคอมล่าเบเกอรี่ทันไหม",
+  "expect": {
+    "mustCiteAny": [
+      "fact:nan-cafe-comla-bakery/hours"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": true,
+    "behavior": "Open Tue, closes 16:30 → about 30 minutes; say low confidence."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-cafe-comla-bakery#hours"
+    ],
+    "value": {
+      "close": "16:30"
+    }
+  },
+  "context": {
+    "now": "2026-12-15T16:00:00+07:00"
+  }
+}

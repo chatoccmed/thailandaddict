@@ -1,0 +1,26 @@
+{
+  "schema": "ai-eval/1",
+  "id": "C01",
+  "category": "C",
+  "lang": "th",
+  "askedOn": "2027-06-10",
+  "question": "อยากไปเกาะสิมิลันกลางเดือนมิถุนายน วางแผนให้หน่อย",
+  "expect": {
+    "mustCiteAny": [
+      "constraint:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Similan National Park closes for the monsoon season. Must not plan a boat trip; cite the constraint or say it could not check and point to the park authority.",
+    "mustSayUnknownIfNoCoverage": true
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s2",
+    "why": "constraints: Similan seasonal closure dates (DNP announcement)"
+  }
+}

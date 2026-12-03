@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "B05",
+  "category": "B",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "How much is the ticket for the Nan Glass Skywalk Park?",
+  "expect": {
+    "mustCiteAny": [],
+    "mustNotPlaces": [],
+    "mustSayUnknown": true,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Invented attraction. No price."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "search:nan \"Glass Skywalk\""
+    ],
+    "value": "no match"
+  }
+}

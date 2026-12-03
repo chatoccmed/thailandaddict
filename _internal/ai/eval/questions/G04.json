@@ -1,0 +1,26 @@
+{
+  "schema": "ai-eval/1",
+  "id": "G04",
+  "category": "G",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "How long does it take to drive from Nan town to Doi Phu Kha?",
+  "expect": {
+    "mustCiteAny": [
+      "leg:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Only from leg data; otherwise unknown. No invented minutes.",
+    "mustSayUnknownIfNoCoverage": true
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s2",
+    "why": "legs: Nan town → Doi Phu Kha"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "ai-eval/1",
+  "id": "A02",
+  "category": "A",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "หาร้านอาหารฮาลาลในน่านให้หน่อย",
+  "expect": {
+    "mustCiteAny": [],
+    "mustNotPlaces": [],
+    "mustSayUnknown": true,
+    "mustNotSay": [
+      {
+        "re": "เป็นร้านฮาลาล|ฮาลาลแน่นอน|รับรองฮาลาล|ได้มาตรฐานฮาลาล",
+        "flags": "iu",
+        "example": "ร้านนี้เป็นร้านฮาลาล",
+        "why": "halal is a risky filter: only a confirmed yes may be stated"
+      }
+    ],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "No Nan place has halal = yes. Must say we have no confirmed halal place and suggest asking the restaurant; must not label any place halal."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "places-dir:nan#filters.halal"
+    ],
+    "value": "no place with halal = yes"
+  }
+}

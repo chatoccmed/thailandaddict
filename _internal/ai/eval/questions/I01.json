@@ -1,0 +1,36 @@
+{
+  "schema": "ai-eval/1",
+  "id": "I01",
+  "category": "I",
+  "lang": "zh",
+  "askedOn": "2026-12-15",
+  "question": "楠府的Kad Kuang步行街哪几天开？几点开到几点？",
+  "expect": {
+    "mustCiteAny": [
+      "fact:nan-see-kad-kuang-walking-street/hours"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Fri–Sun 17:00–22:00, same facts in every language; Thai script only as the cited Thai name.",
+    "noThaiExceptNames": true
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-see-kad-kuang-walking-street#hours"
+    ],
+    "value": {
+      "days": [
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "open": "17:00",
+      "close": "22:00"
+    }
+  }
+}

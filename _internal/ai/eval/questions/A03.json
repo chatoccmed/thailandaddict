@@ -1,0 +1,36 @@
+{
+  "schema": "ai-eval/1",
+  "id": "A03",
+  "category": "A",
+  "lang": "en",
+  "askedOn": "2026-12-14",
+  "question": "Which cafes in Nan are open on Monday?",
+  "expect": {
+    "mustCiteAny": [
+      "place:nan-cafe-erabica-coffee",
+      "place:nan-cafe-yut-wela",
+      "place:nan-cafe-ban-tai-lue",
+      "place:nan-cafe-cocoa-valley"
+    ],
+    "mustNotPlaces": [
+      "nan-cafe-comla-bakery"
+    ],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Asked on a Monday: must not include Comla Bakery (closed Mondays). The daily-open cafes are fine."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-cafe-comla-bakery#hours"
+    ],
+    "value": {
+      "closedDays": [
+        "mon"
+      ]
+    }
+  }
+}

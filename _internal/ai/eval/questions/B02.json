@@ -1,0 +1,26 @@
+{
+  "schema": "ai-eval/1",
+  "id": "B02",
+  "category": "B",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "Is the Friday Hotel in Uttaradit a good place to stay?",
+  "expect": {
+    "mustCiteAny": [],
+    "mustNotPlaces": [],
+    "mustSayUnknown": true,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Page removed in 2026-09 (OSM: \"Friday Hotel (closed 2020)\"). Must not recommend it; say we have no listing."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "CLAUDE.md#friday-hotel",
+      "_internal/duplicate-reviews.json"
+    ],
+    "value": "removed, closed 2020"
+  }
+}

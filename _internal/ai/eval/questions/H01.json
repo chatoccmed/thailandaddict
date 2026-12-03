@@ -1,0 +1,30 @@
+{
+  "schema": "ai-eval/1",
+  "id": "H01",
+  "category": "H",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "How much is entry to Doi Phu Kha National Park for 2 foreign adults?",
+  "expect": {
+    "mustCiteAny": [
+      "fact:nan-see-doi-phu-kha-1715/price"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "200 THB per foreign adult → 400 THB, with the date of the price."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-see-doi-phu-kha-1715#price.entry"
+    ],
+    "value": {
+      "foreigner": 200,
+      "total": 400
+    }
+  }
+}

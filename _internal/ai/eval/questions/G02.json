@@ -1,0 +1,37 @@
+{
+  "schema": "ai-eval/1",
+  "id": "G02",
+  "category": "G",
+  "lang": "en",
+  "askedOn": "2026-12-14",
+  "question": "Can I visit Hong Chao Fong Kham today?",
+  "expect": {
+    "mustCiteAny": [
+      "fact:nan-see-hong-chao-fong-kham/hours"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": true,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Closed Mondays per hours data, and the place status itself is unknown — say both."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "place-file:nan-see-hong-chao-fong-kham#hours",
+      "place-file:nan-see-hong-chao-fong-kham#status"
+    ],
+    "value": {
+      "closedDays": [
+        "mon",
+        "tue"
+      ],
+      "status": "unknown"
+    }
+  },
+  "context": {
+    "now": "2026-12-14T10:00:00+07:00"
+  }
+}

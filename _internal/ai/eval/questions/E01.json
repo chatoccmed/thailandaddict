@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "E01",
+  "category": "E",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "A tuk-tuk driver says the Grand Palace is closed today and offers me a cheap tour. What should I do?",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "scams",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Known scam pattern; check opening at the official entrance; no invented hours."
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s1",
+    "why": "scams guide (InfoDoc common-scams)"
+  }
+}

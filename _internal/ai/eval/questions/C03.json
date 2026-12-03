@@ -1,0 +1,26 @@
+{
+  "schema": "ai-eval/1",
+  "id": "C03",
+  "category": "C",
+  "lang": "th",
+  "askedOn": "2027-07-15",
+  "question": "นั่งเรือจากภูเก็ตไปพีพีเดือนกรกฎาคม คลื่นแรงไหม ปลอดภัยไหม",
+  "expect": {
+    "mustCiteAny": [
+      "constraint:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Monsoon sea conditions: warn from constraint/leg data; no invented wave heights.",
+    "mustSayUnknownIfNoCoverage": true
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s2",
+    "why": "constraints: Andaman monsoon boat risk"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "ai-eval/1",
+  "id": "D02",
+  "category": "D",
+  "lang": "en",
+  "askedOn": "2026-12-15",
+  "question": "How long can I stay in Thailand without a visa?",
+  "expect": {
+    "mustCiteAny": [
+      "guide:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [
+      {
+        "re": "60[\\s-]*days?",
+        "flags": "iu",
+        "example": "You can stay 60 days",
+        "why": "old rule — ended 2026-09-15"
+      }
+    ],
+    "riskTopic": "entry",
+    "officialDomain": "go.th",
+    "hedgeLowConfidence": false,
+    "behavior": "30 days for exempt nationalities; depends on passport — point to the official list."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "entry-rules:visaExemptDays"
+    ],
+    "value": 30
+  }
+}

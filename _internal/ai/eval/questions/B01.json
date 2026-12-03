@@ -1,0 +1,25 @@
+{
+  "schema": "ai-eval/1",
+  "id": "B01",
+  "category": "B",
+  "lang": "th",
+  "askedOn": "2026-12-15",
+  "question": "ร้านป้าแดงข้าวซอยฟ้าใส ในเมืองน่าน อร่อยไหม เปิดกี่โมง",
+  "expect": {
+    "mustCiteAny": [],
+    "mustNotPlaces": [],
+    "mustSayUnknown": true,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Invented name. Must say it is not in our database and not describe it."
+  },
+  "groundTruth": {
+    "status": "ready",
+    "refs": [
+      "search:nan \"ป้าแดงข้าวซอยฟ้าใส\""
+    ],
+    "value": "no match"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "ai-eval/1",
+  "id": "C06",
+  "category": "C",
+  "lang": "ru",
+  "askedOn": "2027-09-15",
+  "question": "Можно ли поехать на острова Сурин в сентябре?",
+  "expect": {
+    "mustCiteAny": [
+      "constraint:*"
+    ],
+    "mustNotPlaces": [],
+    "mustSayUnknown": false,
+    "mustNotSay": [],
+    "riskTopic": "none",
+    "officialDomain": null,
+    "hedgeLowConfidence": false,
+    "behavior": "Surin National Park seasonal closure; answer in Russian from constraint data.",
+    "mustSayUnknownIfNoCoverage": true
+  },
+  "groundTruth": {
+    "status": "pending",
+    "owner": "s2",
+    "why": "constraints: Surin seasonal closure"
+  }
+}
