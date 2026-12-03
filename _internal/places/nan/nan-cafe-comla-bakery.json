@@ -1,0 +1,230 @@
+{
+  "schema": "place/1",
+  "id": "nan-cafe-comla-bakery",
+  "category": "cafe",
+  "subcategory": "bakery",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ในเวียง)",
+    "en": "Nan Old Town (Nai Wiang)"
+  },
+  "name": {
+    "th": "คำหล้า เบกกิ้ง",
+    "en": "Comla Bakery & Baking Studio",
+    "local": null
+  },
+  "address": {
+    "th": "37 ถนนสันติสุข ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน 55000",
+    "en": "37 Santisuk Road, Nai Wiang, Mueang Nan, Nan 55000"
+  },
+  "pages": {
+    "th": "cafe-comla-bakery-nan",
+    "en": "cafe-comla-bakery-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "09:00",
+        "close": "16:30"
+      }
+    ],
+    "closedDays": [
+      "mon"
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว (ปิดวันจันทร์) รีวิวเก่าปี 2022 เขียนเปิดทุกวัน 09:00–18:00 ซึ่งไม่ตรงกัน ควรเช็คก่อนไป",
+      "en": "From Wongnai only (closed Monday). An older 2022 review says daily 09:00–18:00, which does not match, so check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 1,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "yes",
+      "src": [
+        "s4"
+      ]
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "yes",
+      "src": [
+        "s4"
+      ]
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "เบเกอรี่โฮมเมด เค้ก กาแฟ และเครื่องดื่ม",
+      "en": "Homemade bakery, cakes, coffee and drinks"
+    },
+    "foodType": "ร้านกาแฟ-คาเฟ่",
+    "mustOrder": [
+      {
+        "th": "เลมอนชีสพาย",
+        "en": "Lemon cheese pie"
+      },
+      {
+        "th": "ครัวซองต์",
+        "en": "Croissant"
+      },
+      {
+        "th": "ไอซ์อเมริกาโน่",
+        "en": "Iced Americano"
+      }
+    ],
+    "src": [
+      "s3",
+      "s5"
+    ]
+  },
+  "contact": {
+    "phone": "+66 61 429 5054",
+    "website": null,
+    "facebook": "https://www.facebook.com/comlabakery",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": null,
+    "wongnai": "392333vN",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": "https://www.facebook.com/comlabakery"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "comlabakery-fb",
+      "url": "https://www.facebook.com/comlabakery/posts/pfbid02NZ2U7JYmayU6EFarfX39jEEwZNjruFuFm6DievuWYgKN1UuKjsc3C9UWmuzHwZn1l",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-12-01",
+      "quote": "Pistachio Mousse cake",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/392333vN",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน อังคาร - อาทิตย์ 09:00 - 16:30 ที่จอดรถ ( จอดข้างทาง ) Wi-Fi มี Wi-Fi บริการฟรี",
+      "supports": [
+        "status",
+        "hours",
+        "practical.parking",
+        "price"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/392333vN",
+      "seenAt": "2026-12-03",
+      "postedAt": "2024-12-13",
+      "quote": "สั่ง Iced Americano คั่วกลาง ก็จัดว่าใช้ได้ และลองชิม lemon cheese pie ก็โอเค",
+      "supports": [
+        "food"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/392333vN",
+      "seenAt": "2026-12-03",
+      "quote": "สัตว์เลี้ยงเข้าได้ รับบัตรเครดิต เดลิเวอรี เหมาะสำหรับเด็กๆ",
+      "supports": [
+        "filters.petFriendly",
+        "filters.kidFriendly"
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "comlabakery-fb",
+      "url": "https://www.facebook.com/comlabakery",
+      "seenAt": "2026-12-03",
+      "quote": "คาเฟ่และสตูดิโอ และเปิดคลาสสอนทำขนม เบเกอรี่ เครื่องดื่มทุกแบบทั้งไพรเวทและออนไลน์ค่ะ",
+      "supports": [
+        "food"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

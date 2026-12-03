@@ -1,0 +1,257 @@
+{
+  "schema": "place/1",
+  "id": "nan-cafe-yut-wela",
+  "category": "cafe",
+  "subcategory": "view-cafe",
+  "province": "nan",
+  "district": {
+    "th": "บ่อเกลือ",
+    "en": "Bo Kluea"
+  },
+  "zone": {
+    "th": "บ่อเกลือ (บ้านสะปัน)",
+    "en": "Bo Kluea (Ban Sapan)"
+  },
+  "name": {
+    "th": "หยุดเวลา คาเฟ่",
+    "en": "Yut Wela Café",
+    "local": null
+  },
+  "address": {
+    "th": "50 บ้านสะปัน ตำบลดงพญา อำเภอบ่อเกลือ จังหวัดน่าน 55220",
+    "en": "50 Ban Sapan, Dong Phaya, Bo Kluea, Nan 55220"
+  },
+  "pages": {
+    "th": "cafe-yut-wela-sapan-nan",
+    "en": "cafe-yut-wela-sapan-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "geo": {
+    "lat": 19.1888183,
+    "lng": 101.2004569,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/11411142333",
+    "src": [
+      "s5"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "06:30",
+        "close": "18:00"
+      }
+    ],
+    "note": {
+      "th": "เวลาตามเพจร้านเอง (06:30–18:00) หน้า Wongnai เขียนปิด 19:00 จึงถือเวลาของเพจร้านเป็นหลัก",
+      "en": "Hours are from the café's own page (06:30–18:00); the Wongnai listing says it closes at 19:00, so the café's page is taken as current"
+    },
+    "src": [
+      "s7"
+    ]
+  },
+  "price": {
+    "level": 2,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2",
+        "s4"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "กาแฟ ชา เครื่องดื่มเย็น และเค้ก",
+      "en": "Coffee, tea, cold drinks and cake"
+    },
+    "foodType": "ร้านกาแฟ-คาเฟ่",
+    "mustOrder": [
+      {
+        "th": "ชาเขียวนม",
+        "en": "Green tea latte"
+      },
+      {
+        "th": "อเมริกาโน่ส้ม",
+        "en": "Orange Americano"
+      },
+      {
+        "th": "เค้กมะพร้าว",
+        "en": "Coconut cake"
+      }
+    ],
+    "src": [
+      "s3",
+      "s6"
+    ]
+  },
+  "contact": {
+    "phone": "+66 95 532 2532",
+    "website": null,
+    "facebook": "https://www.facebook.com/yudwelacafe",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/11411142333",
+    "wongnai": "687725ja",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": "https://www.facebook.com/yudwelacafe"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "yudwelacafe-fb",
+      "url": "https://www.facebook.com/yudwelacafe/posts/pfbid0KwfKaPkCTh4fFgFPcPfT6D64wbvv2z6sGD8MfduUsrb9K7mB5S1vhLufP6dGCr7Tl",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-12-02",
+      "quote": "เช้าเช้า ดีแบบนี้นี้เอง",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/687725ja",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 06:30 - 19:00 ที่จอดรถ ( มีที่จอดรถ ) รับบัตรเครดิต ช่วงราคา ฿฿ ( 101 - 250 บาท )",
+      "supports": [
+        "status",
+        "practical.parking",
+        "price"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/687725ja",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-12-22",
+      "quote": "ลาเต้ร้อน 95 บาท กาแฟของที่นี่ใช้เมล็ดกาแฟจากพื้นที่ จ.น่าน เอง",
+      "supports": [
+        "price",
+        "food"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/687725ja",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-12-24",
+      "quote": "ทางขึ้นมีความลาดชันเลี้ยวโค้งขึ้นลานจอดแบบหักศอกต้องขับด้วยความระมัดระวังอย่างแรง",
+      "supports": [
+        "practical.parking"
+      ]
+    },
+    {
+      "id": "s5",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/11411142333",
+      "seenAt": "2026-12-03",
+      "quote": "amenity=cafe cuisine=coffee_shop;cake name:en=Yud Vela Cafe",
+      "supports": [
+        "geo"
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/687725ja",
+      "seenAt": "2026-12-03",
+      "quote": "ชาเขียวนม 6 อเมริกาโน่ส้ม 2 ลาเต้เย็น 2 เค้กมะพร้าว 2",
+      "supports": [
+        "food"
+      ]
+    },
+    {
+      "id": "s7",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "yudwelacafe-fb",
+      "url": "https://www.facebook.com/yudwelacafe",
+      "seenAt": "2026-12-03",
+      "quote": "คาเฟ่เปิดบริการทุกวัน 6.30-18.00",
+      "supports": [
+        "hours"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

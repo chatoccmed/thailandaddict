@@ -1,0 +1,230 @@
+{
+  "schema": "place/1",
+  "id": "nan-cafe-nor-nan-roastery",
+  "category": "cafe",
+  "subcategory": "specialty-coffee",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ในเวียง)",
+    "en": "Nan Old Town (Nai Wiang)"
+  },
+  "name": {
+    "th": "น.น่าน คาเฟ่ Lab & Roastery",
+    "en": "Nor Nan Café Lab & Roastery",
+    "local": null
+  },
+  "address": {
+    "th": "58 ถนนสุมนเทวราช ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน",
+    "en": "58 Sumon Thewarat Road, Nai Wiang, Mueang Nan, Nan"
+  },
+  "pages": {
+    "th": "cafe-nor-nan-roastery-nan",
+    "en": "cafe-nor-nan-roastery-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "geo": {
+    "lat": 18.7892839,
+    "lng": 100.7866981,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/4721435391",
+    "src": [
+      "s6"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "08:00",
+        "close": "17:00"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว (เดลิเวอรีถึง 16:30) แท็ก OSM เขียน 09:00–22:00 ซึ่งขัดกัน จึงไม่ใช้ และเพจร้านไม่ลงเวลา ควรเช็คก่อนไป",
+      "en": "From Wongnai only (delivery to 16:30). The OSM tag says 09:00–22:00, which conflicts, so it is not used, and the café page lists no hours. Check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 1,
+    "src": [
+      "s2",
+      "s3"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "unknown"
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "กาแฟสเปเชียลตี้คั่วเอง เครื่องดื่ม ขนม และอาหารจานเดียว",
+      "en": "Roasted-in-house specialty coffee, drinks, cakes and light dishes"
+    },
+    "foodType": "ร้านกาแฟ-คาเฟ่",
+    "mustOrder": [
+      {
+        "th": "กาแฟมะไฟจีน",
+        "en": "Chinese-plum coffee"
+      },
+      {
+        "th": "อเมริกาโน่เย็น",
+        "en": "Iced Americano"
+      },
+      {
+        "th": "ลาเต้เย็น",
+        "en": "Iced latte"
+      }
+    ],
+    "src": [
+      "s3",
+      "s4"
+    ]
+  },
+  "contact": {
+    "phone": "+66 81 950 4801",
+    "website": null,
+    "facebook": "https://www.facebook.com/Nornancafe",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/4721435391",
+    "wongnai": "938245EU",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": "https://www.facebook.com/Nornancafe"
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "nornancafe-fb",
+      "url": "https://www.facebook.com/Nornancafe/posts/pfbid02quQqJ2BuF83EAAuTUTv5Hyv3jPyK72tVAnZdM1E8PRhSSthJsHQzXLK6kahqhHtPl",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-11-29",
+      "quote": "Matcha Lover",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/938245EU",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 08:00 - 17:00 เดลิเวอรี ช่วงราคา ฿ ( ต่ำกว่า 100 บาท )",
+      "supports": [
+        "status",
+        "hours",
+        "price"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/938245EU",
+      "seenAt": "2026-12-03",
+      "postedAt": "2025-09-28",
+      "quote": "Iced Americano ราคาปกติ 60 บาท - Iced Latte ราคา 65 บาท - กาแฟมะไฟจีน ราคา 80 บาท",
+      "supports": [
+        "price",
+        "food"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/938245EU",
+      "seenAt": "2026-12-03",
+      "postedAt": "2023-07-26",
+      "quote": "แต่คั่วกาแฟเอง ใช้เมล็ดจากไร่กาแฟพื้นเมือง",
+      "supports": [
+        "food"
+      ]
+    },
+    {
+      "id": "s6",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/4721435391",
+      "seenAt": "2026-12-03",
+      "quote": "amenity=cafe name=น.น่าน name:en=Nor Nan",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}
