@@ -282,3 +282,4 @@ for l in zh ru ko ja hi he ar; do node _internal/i18n/tm-tool.mjs status $l; don
 - **ตัวเลขฐานใหม่ของ `val-full.sh` (หลังงานรอบนี้):** zh 565 · ru 407 · ko 287 · ja 378 · (hi เป็นของห้อง Plan-B)
 - 2026-12-03 · ตามแก้สาย 1 `c065511d` (phunisa "Tapi River prawns" → "local river prawns") zh/ru/ko/ja → `640df801`
 - 2026-12-03 · **B1 รอบ hi** หลังห้อง Plan-B ทำฮินดีเสร็จ (`b483cfda` · articles-hi 904 · reviews-hi 336) และปล่อยโฟลเดอร์คืน → 89 ช่องใน 88 ไฟล์ (mapImg 82 · ลิงก์ Agoda th-th 4 · canonicalSlug 2 · heroCreditHref 1) · `sync-from-en.mjs` รวม hi เป็นค่าเริ่มต้นแล้ว · รีวิว hi ผ่าน 330/336 · Top-N 30/30 · งานคนรวมทุกภาษา = 261 จุด + โครงสร้างไม่ตรง 198 จุด (B3)
+- 2026-12-03 · **อาหรับ walking street แก้แล้ว** (เจ้าของสั่ง "ใช้ شارع المشاة แก้ได้เลย") →「الشارع المشوي」→「شارع المشاة」140 จุด 24 ไฟล์ → `0bca528a` · รวม والشارع → وشارع المشاة · เทียบ EN ทุกจุด (Walking Street) · รีวิว ar ผ่าน 326/332 เท่าเดิม · Top-N 30/30
