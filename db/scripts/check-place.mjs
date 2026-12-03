@@ -222,6 +222,12 @@ function checkFile(file, ctx) {
       }
       if (h.closedDays != null && (!Array.isArray(h.closedDays) || h.closedDays.some((d) => !DAYS.includes(d)))) E('hours-days', 'hours.closedDays must be an array of day codes');
       if (Array.isArray(h.weekly) && Array.isArray(h.closedDays)) for (const r of h.weekly) for (const d of r?.d || []) if (h.closedDays.includes(d)) E('hours-conflict', `"${d}" is both open in weekly and in closedDays`);
+      // last admission (planner: "arrive before"). A time like the others; with weekly hours it must fall inside every open window.
+      if (h.lastEntry != null) {
+        if (!isTime(h.lastEntry)) E('hours-time', 'hours.lastEntry must be "HH:MM"');
+        else if (Array.isArray(h.weekly)) for (const r of h.weekly) if (isTime(r?.open) && isTime(r?.close) && r.open < r.close && (h.lastEntry < r.open || h.lastEntry > r.close)) E('hours-last-entry', `hours.lastEntry ${h.lastEntry} is outside ${r.open}–${r.close}`);
+      }
+      for (const k of Object.keys(h)) if (!['weekly', 'closedDays', 'exceptions', 'lastEntry', 'note', 'src'].includes(k)) E('unknown-key', `hours.${k} is not a known hours key`);
       if (!h.weekly && !h.note) W('hours-empty', 'hours has neither weekly nor note');
       src('hours', h, 'hours');
     }

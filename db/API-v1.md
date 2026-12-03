@@ -84,6 +84,7 @@ interface PlaceDetail extends PlaceCard {
   hours?: {
     weekly?: { d: ('mon'|'tue'|'wed'|'thu'|'fri'|'sat'|'sun')[]; open: string; close: string }[];   // absent = times unknown (read note) — never "closed"
     closedDays?: ('mon'|'tue'|'wed'|'thu'|'fri'|'sat'|'sun')[];
+    lastEntry?: string;                // 'HH:MM' last admission (planner: arrive before this)
     exceptions?: { from: string; to: string; closed: boolean; open?: string; close?: string; note?: string }[];
     note?: string; verification: Verification;
   };
@@ -246,16 +247,16 @@ Spec owner for the rules: Stream 8 (`_internal/streams/STREAM-8-community.md` §
 - **[change]** `placeId` uses the PLACE-SCHEMA format `<province>-<category>-<name>`, e.g. `nan-eat-huan-phuka`, not `eat-nan-…`. An unknown id → `404`. A moved id → `410 moved` (§6.4), and the app re-sends to `movedTo`.
 - `kind` → field: `open` / `temporarily-closed` / `closed` → `status` · `moved` → `geo` · `hours-changed` → `hours` · `price-changed` → `price` · `other` → `other` (queued for the owner, never touches a fact).
 - `value.hours` uses the place-file shape `{weekly:[{d:[…], open, close}], closedDays}`. `value.priceLevel` is 1–4. Anything else in `value` → `400`.
-- `observedAt`: not in the future (60 s clock slack) and not older than 14 days → otherwise `400`.
+- `observedAt`: not older than 14 days → otherwise `400`. Clock handling = §6.11 R3 (superseded the 60 s slack).
 - `note` ≤ 200 characters.
-- `location` is optional and opt-in each time, with `accuracyM` ≤ 500, otherwise it is ignored.
-- Response: `202 {reportId, status:"received"}`. The same report from the same `abuse_key` / user for the same place + kind within 24 h → `202` with the existing `reportId`, so an offline queue that sends twice does no harm.
-- Distance:
-  - `in_radius` is computed on receipt against `places.lat/lng`: radius 150 m for `poi`, 400 m for `site`, plus `accuracyM`.
-  - If the place has no pin, `in_radius = null`. 10 of the 29 Nan places have none today.
-  - `distance_m` is stored as a band only: `50 | 200 | 1000 | 5000 | 99999`.
+- ~~`location` {lat,lng}~~ → **`proximity`**, worked out on the device (§6.11 R4). Optional and opt-in each time.
+- Response: `202 {reportId, status:"received"}`. Duplicates → `202` with the existing `reportId`: same `clientReportId` (§6.11 R2), or the same `abuse_key` / user for the same place + kind within 24 h.
+- Distance (computed on the device since §6.11 R4, same numbers):
+  - near = within 150 m of a `poi` pin or 400 m of a `site` pin, plus `accuracyM`.
+  - If the place has no pin, the server stores `in_radius = null` whatever the client sent. 10 of the 29 Nan places have none today.
+  - `distance_m` is a band only: `50 | 200 | 1000 | 5000 | 99999`.
 - **[change] Salt rotation must cover the counting window.** "≥2 independent reports within 7 days" compares `abuse_key`s. If the salt rotated daily, one device reporting on two days would look like two people. So the salt rotates every 30 days, and the key is deleted with it (≤30 days, as s8 proposed). Independence across a salt change is decided by `user_id` only. Without a login the two reports count as possibly the same person, which is the safe side.
-- Retention follows s8's §6.5 table: lat/lng/accuracy ≤90 days, `note` at close + 90 days, `user_id` → null on account deletion or at close + 90 days, `abuse_key` ≤30 days. A daily cron deletes them, and its run is logged.
+- Retention follows s8's §6.5 table: `note` at close + 90 days, `user_id` → null on account deletion or at close + 90 days, `abuse_key` + `clientReportId` ≤30 days. No user coordinates exist to delete (§6.11 R4). A daily cron deletes them, and its run is logged.
 
 **PlaceDetail addition (read side, public, no personal data)**
 ```ts
@@ -272,3 +273,36 @@ The mock in `db/mock/nan/` (`db/scripts/export-mock.mjs`, 29 real Nan places, th
 - `practicalNotes` added beside `filterNotes`, for example "Street parking" or "Car park (a 2024 review says limited)".
 - Image text per locale: `alt` is the place name in the served locale. `credit` keeps the author, site and licence exactly as written, and outside Thai the prefix "ภาพโดย" becomes "Photo:". Only **credited** images are served, so an image without a credit line is not loaded (4 Nan page heroes have none: see STREAM-2-HANDOFF).
 - `foodType` is a Thai-only label in today's data, so it is served in `th` only until it has an English value.
+
+### 6.11 Status reports: answers to s6-app R1–R5 (2026-12-03 · `STREAM-6-app.md` §4.5)
+s6 compared its app needs with §6.9 and raised R1–R6 (R6 was already closed). Stream 2 accepts all of them. DDL = `db/schema/0100_user.sql`.
+| # | s6 asked | Answer |
+|---|---|---|
+| R1 | A user who is not logged in cannot see what happened to the report | **Accepted.** `GET /api/v1/reports/:reportId` → `{ reportId, status: 'received'\|'checking'\|'closed', outcome?: 'updated'\|'not-confirmed', closedAt? }` and nothing else. `reportId` is random (≥128 bits) and works as the key. `spam` and `hold-unknown` are shown as `checking` / `not-confirmed`, never as a label about the person. Unknown id → `404`. Rate-limited like the POST. |
+| R2 | An offline retry after a network change counts as a second person | **Accepted.** Optional `clientReportId`: a UUID made on the device when the user taps. Column `client_report_id` has a unique index, so the same id → `202` with the first `reportId`. Deleted at ≤30 days with `abuse_key`. The 24 h place + kind rule stays as a backstop for clients that do not send it. |
+| R3 | A device clock that runs fast gets `400` every time | **Accepted.** The client sends `sentAt` (same clock as `observedAt`). The server stores `observed_at = received_at − (sentAt − observedAt)`, so the device's clock error cancels out. `sentAt − observedAt` must be 0 … 14 days, otherwise `400`. Without `sentAt` (old clients, web), `observedAt` may be up to 10 minutes in the future and is then clamped to `received_at`. |
+| R4 | No need to send the user's coordinates at all | **Accepted.** s8 agrees (`STREAM-8-privacy-notice-reports.md` row 1). Request field `location{lat,lng,accuracyM}` → `proximity{ inRadius: boolean, distanceBand: 50\|200\|1000\|5000\|99999, accuracyM: number }`, computed on the device with the radii in §6.9. Columns `lat`/`lng` are removed and `accuracy_m` (0–500) is kept. The server rejects inconsistent input (`inRadius` true with a band over 1000 m → `400`, enforced by a table CHECK). If `accuracyM` > 500, it drops `proximity` and keeps the report. This loses no fraud protection: coordinates could be faked before too. The privacy notice no longer has a "location" row for status reports. |
+| R5 | Spam limits keyed on IP alone block real people behind hotel Wi-Fi / CGNAT | **Accepted, with a limit.** `abuse_key = hash(IP + 30-day salt)` for app and web alike, because the app sends no device id (s6 §4.1). Caps [to tune]: web 3/day per key, app 20/day per key, 1 per place + kind per key per day. Independence for `pendingReport` ("≥2 independent in 7 days") counts distinct `user_id` first, then distinct `abuse_key` among logged-out reports. **What is left:** one logged-out person on two networks can still look like 2 people. The harm stops at the "being checked" strip, because a fact never changes without a non-user source (§6.9 a). App Attest / Play Integrity → v1.1 **[verify]**. |
+
+### 6.12 Planner data: Stream 4 proposal accepted (2026-12-03 · `_internal/planner/PROPOSAL-s2-legs-constraints.md`)
+All five points of the proposal are in `db/schema/0001_init.sql`. That file is still an unapplied draft, so the changes go straight into it, and new subject areas get their own numbered file. Once D1 exists, every change becomes a new migration file.
+1. **Terminals:** `terminals` + `terminal_i18n` · `legs.from_terminal/to_terminal` (NULL = province level). Pins follow MAP-DATA-POLICY: a checked OSM node or NULL.
+2. **Combo tickets:** `legs.mode` gains `combo` · `longtail` · `taxi`, and `leg_segments` (seq, mode, terminals, minutes_max, operator).
+3. **Leg columns:** `door_minutes` is documented as the **worst normal case**. New columns: `door_minutes_min` · `frequency` · `book_ahead` · `book_opens_days`, plus `leg_constraints`. `weather_risk` is **set by ingest** from linked `ferry-risk`/`monsoon` constraints with severity ≥ warn, never typed. `book_url` is deprecated in favour of offers (§6.13).
+4. **Constraints:** `constraint_instances` (+ sources) per year · `per_year` · `planner_rule` · `risky` · scopes `leg:<id>` and `terminal:<id>`. A `per_year` constraint with no row for the trip's year is returned as `status: 'unannounced'` with `lastKnown`, never filtered out and never given guessed dates. `risky = 1` rows need confidence `high` and a human check before the API returns them as anything but "unknown".
+5. **API:** `Leg`, `Constraint` and `Terminal` gain the fields listed in the proposal §5 as written. `GET /api/v1/legs?terminal=` added.
+- **Proposal §6, place fields:** keep the place-file names, not new `facts.field` names. Use `visit.minutes`, which already exists (PLACE-SCHEMA §4), and the new **`hours.lastEntry`** ('HH:MM'). The checker accepts `lastEntry` and errors when it falls outside an opening window or is not a time (3 new must-fail tests).
+- **Seeds:** `db/seed/terminals.json`, `db/seed/legs.json`, `db/seed/constraints.json`. **Stream 4 writes them**, with sources in the place-file source shape (id, type, tier, publisher, url, seenAt, postedAt, quote). **Stream 2 writes the ingest** when the first rows arrive. **Gate:** Stream 4 writes `check-planner-data.mjs` and imports `confidenceOf()` / `TTL` from `db/scripts/lib/confidence.mjs`, the same calculator the place checker uses, so confidence is never computed twice. TTL for `legs` / `constraints` is not set yet: Stream 4 proposes values and the owner confirms them.
+
+### 6.13 Offers: Stream 7 proposal accepted (2026-12-03 · `_internal/revenue/OFFERS-SPEC-DRAFT.md`, commit 31a76f66)
+DDL = `db/schema/0003_offers.sql` (partners · offers · offer_i18n), as proposed, plus two CHECKs:
+- `url` may not contain `aid=` / `cid=` / `Allianceid=` / `__…__`, so a bare link is enforced by the database itself (R6).
+- `price_from` requires `price_as_of` + `price_source` (R7).
+
+Answers to the proposal §6:
+1. **New file `0003_offers.sql`** (a new subject area). The planner changes went into `0001` because they extend tables that live there.
+2. **Polymorphic `target_kind` + `target_id` accepted.** SQL cannot enforce it, so `ingest.mjs`'s self-check fails (exit 1) when a live offer points at a place / leg / province / checklist item that does not exist.
+3. **Packs: yes for `place` and `leg` offers, filtered at pack-build time** to `partners.status = 'live'`, `app_use = 'allowed'`, `offers.status = 'live'` and `check_result in ('ok','redirected')`. `href` is stored already stamped / `/go/`-routed in the pack (the app never adds ids) with `checkedAt`. `price_from` is **not** in packs: a stale offline price is worse than none.
+4. **Yes**: the ranking gate may also fail on any column in `places`, `facts`, `lists`, `list_items` that references `offers` / `partners` (by name `offer_id` / `partner_id` or by `REFERENCES offers|partners`).
+- `Offer` (proposal §4) replaces `BookingOption` (§6.7) as its superset: `partner` becomes a plain string (a `partners.id`), and the order stays fixed A→Z by `partnerName`.
+- The ingest of offers (from content links + `place_external_ids` + `legs.book_url`) is Stream 2 backlog. Stream 7 owns the `partners` seed rows (`db/seed/partners.json`), because only it knows sign-up state and terms.

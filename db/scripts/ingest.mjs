@@ -327,6 +327,13 @@ const noStatus = db.prepare("SELECT id FROM places WHERE id NOT IN (SELECT place
 if (noStatus.length) problems.push(`places without a status fact: ${noStatus.map((r) => r.id).join(', ')}`);
 const sourcedNoLink = db.prepare("SELECT place_id, field FROM facts WHERE method <> 'legacy-unsourced' AND id NOT IN (SELECT fact_id FROM fact_sources)").all();
 if (sourcedNoLink.length) problems.push(`facts marked sourced but with no source rows: ${sourcedNoLink.length}`);
+// offers use one polymorphic target (0003_offers.sql), so SQL cannot check it: every live offer must point at
+// something that exists in this database
+const CHECKLIST = ['esim', 'insurance', 'airport-transfer', 'car'];
+const orphanOffers = db.prepare(`SELECT id, target_kind, target_id FROM offers WHERE status = 'live' AND NOT (
+  (target_kind = 'place' AND target_id IN (SELECT id FROM places)) OR (target_kind = 'leg' AND target_id IN (SELECT id FROM legs))
+  OR (target_kind = 'province' AND target_id IN (SELECT slug FROM provinces)) OR (target_kind = 'checklist' AND target_id IN (${CHECKLIST.map(() => '?').join(',')})))`).all(...CHECKLIST);
+if (orphanOffers.length) problems.push(`offers pointing at nothing: ${orphanOffers.map((o) => `${o.id} → ${o.target_kind}:${o.target_id}`).join(', ')}`);
 db.exec('PRAGMA optimize');
 db.close();
 

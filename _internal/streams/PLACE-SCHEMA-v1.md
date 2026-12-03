@@ -63,6 +63,7 @@
       { "d": ["sat","sun"], "open": "08:00", "close": "18:00" }
     ],
     "closedDays": ["wed"],                         // closed every Wednesday (may repeat weekly, for clarity)
+    "lastEntry": "16:30",                          // optional · last admission, from a source (sights/parks) · must fall inside every weekly window · added 2026-12-03 for the planner (s4)
     "note": { "th": "<เช่น ปิดหน้าฝน>", "en": "<e.g. closed in rainy season>" },
     "src": ["s1"]
   },

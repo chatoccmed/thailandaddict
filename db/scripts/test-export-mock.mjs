@@ -55,7 +55,7 @@ const PlaceCard = {
 const PlaceDetail = {
   ...PlaceCard,
   'address?': 'string', 'addressTh?': 'string', 'district?': 'string', 'zone?': 'string',
-  'hours?': { 'weekly?': [{ d: [Day], open: 'string', close: 'string' }], 'closedDays?': [Day],
+  'hours?': { 'weekly?': [{ d: [Day], open: 'string', close: 'string' }], 'closedDays?': [Day], 'lastEntry?': 'string',
     'exceptions?': [{ from: 'string', to: 'string', closed: 'boolean', 'open?': 'string', 'close?': 'string', 'note?': 'string' }],
     'note?': 'string', verification: Verification },
   'price?': { 'level?': ['enum', 1, 2, 3, 4], 'min?': 'number', 'max?': 'number', currency: ['enum', 'THB'],

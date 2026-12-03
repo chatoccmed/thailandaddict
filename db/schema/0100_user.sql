@@ -40,26 +40,34 @@ CREATE TABLE reports (
   locale      TEXT,
   client      TEXT CHECK (client IN ('app-ios','app-android','web')),
   user_id     TEXT,                            -- NULL = not logged in · SET NULL: account deleted OR queue closed + 90 days
-  observed_at TEXT NOT NULL,                   -- when the user tapped (offline queue), ≤14 days old on receipt
+  observed_at TEXT NOT NULL,                   -- when the user tapped, in server time: received_at − (sentAt − observedAt)
+                                               -- when the client sends sentAt (device clock may be wrong, R3) · ≤14 days old
   received_at TEXT NOT NULL,
-  lat         REAL, lng REAL, accuracy_m INTEGER,                 -- PERSONAL · opt-in per report · DELETE: received + 90 days
-  in_radius   INTEGER CHECK (in_radius IN (0,1)),                 -- NULL = no location or place has no pin · kept
-  distance_m  INTEGER CHECK (distance_m IN (50,200,1000,5000,99999)),   -- band only · kept
-  abuse_key   TEXT,                            -- hash(IP/device + salt rotated every 30 days) · DELETE: ≤30 days
+  -- Location (R4, 2026-12-03): the device works out "near the place?" itself from the place pin it already has
+  -- and sends only the result. No coordinates of the user are sent or stored.
+  in_radius   INTEGER CHECK (in_radius IN (0,1)),                 -- NULL = not shared, or the place has no pin (server sets NULL then)
+  distance_m  INTEGER CHECK (distance_m IN (50,200,1000,5000,99999)),   -- distance band from the device · kept
+  accuracy_m  INTEGER CHECK (accuracy_m IS NULL OR accuracy_m BETWEEN 0 AND 500),   -- GPS accuracy the device reported · kept
+  client_report_id TEXT,                       -- random UUID made on the device when tapped (R2): a retried send returns the
+                                               -- first reportId even after a network change · DELETE: ≤30 days (with abuse_key)
+  abuse_key   TEXT,                            -- hash(IP + salt rotated every 30 days); app and web alike, no device id (R5) · DELETE: ≤30 days
   weight      TEXT NOT NULL CHECK (weight IN ('high','medium','low')),
   state       TEXT NOT NULL DEFAULT 'new' CHECK (state IN ('new','screened','queued','used','rejected','spam')),
   queue_id    INTEGER REFERENCES report_queue(id),
-  outcome     TEXT,                            -- what the reporter may be told
-  closed_at   TEXT
+  outcome     TEXT,                            -- what the reporter may be told (GET /api/v1/reports/:id, R1)
+  closed_at   TEXT,
+  CHECK (in_radius IS NULL OR distance_m IS NOT NULL),
+  CHECK (in_radius IS NOT 1 OR distance_m <= 1000)                -- "near" with a far band is a broken client → 400
 );
 CREATE INDEX reports_place_field ON reports(place_id, field, observed_at);
 CREATE INDEX reports_abuse ON reports(abuse_key, received_at) WHERE abuse_key IS NOT NULL;
+CREATE UNIQUE INDEX reports_client_id ON reports(client_report_id) WHERE client_report_id IS NOT NULL;
 CREATE INDEX reports_user ON reports(user_id, received_at) WHERE user_id IS NOT NULL;
 
 -- proof that the retention cron ran (no personal data): what was cleared, how many rows, when
 CREATE TABLE retention_log (
   id        INTEGER PRIMARY KEY,
   ran_at    TEXT NOT NULL,
-  rule      TEXT NOT NULL,                     -- 'reports.location-90d' | 'reports.note-close+90d' | 'reports.user_id' | 'reports.abuse_key-30d'
+  rule      TEXT NOT NULL,                     -- 'reports.note-close+90d' | 'reports.user_id' | 'reports.abuse_key-30d' (+ client_report_id)
   rows      INTEGER NOT NULL
 );

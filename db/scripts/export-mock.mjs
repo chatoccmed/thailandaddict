@@ -122,6 +122,7 @@ function placeDetail(p, lang) {
     out.hours = compact({
       weekly: Array.isArray(v.weekly) && v.weekly.length ? v.weekly.map((w) => ({ d: w.d, open: w.open, close: w.close })) : undefined,
       closedDays: Array.isArray(v.closedDays) && v.closedDays.length ? v.closedDays : undefined,
+      lastEntry: v.lastEntry,
       exceptions: Array.isArray(v.exceptions) && v.exceptions.length
         ? v.exceptions.map((e) => compact({ from: e.from, to: e.to, closed: !!e.closed, open: e.open, close: e.close, note: loc(e.note, lang) })) : undefined,
       note: loc(v.note, lang),

@@ -189,31 +189,67 @@ CREATE TABLE list_items (
 );
 
 -- ───────────────────────── planner data (v5 §H) ─────────────────────────
+-- 2026-12-03: Stream 4 proposal (_internal/planner/PROPOSAL-s2-legs-constraints.md) folded in: terminals,
+-- leg segments, leg ↔ constraint links, per-year constraint dates, planner_rule/risky. Additive only.
+-- Seeds: db/seed/{terminals,legs,constraints}.json (Stream 4 writes, with sources) → ingest.mjs loads.
+CREATE TABLE terminals (                       -- airports, stations, piers: the place a leg actually leaves from
+  id            TEXT PRIMARY KEY,               -- 'bkk-dmk', 'surat-donsak-pier', 'chumphon-lomprayah-pier'
+  kind          TEXT NOT NULL CHECK (kind IN ('airport','rail_station','bus_terminal','pier','van_stop','town')),
+  province_slug TEXT NOT NULL REFERENCES provinces(slug),
+  lat REAL, lng REAL,                           -- MAP-DATA-POLICY: a checked OSM node only · none = NULL (never guessed)
+  osm_id        TEXT,                           -- 'node/123' | 'way/456'
+  iata          TEXT                            -- airports only
+);
+CREATE TABLE terminal_i18n (terminal_id TEXT NOT NULL REFERENCES terminals(id) ON DELETE CASCADE,
+  locale TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (terminal_id, locale));
+
 CREATE TABLE legs (                            -- ~300 travel legs
   id          TEXT PRIMARY KEY,                -- 'bkk-nan-flight', 'chiang-mai-pai-van'
-  from_slug   TEXT NOT NULL REFERENCES provinces(slug),
+  from_slug   TEXT NOT NULL REFERENCES provinces(slug),   -- kept: "from Chiang Mai to Nan" searches by province
   to_slug     TEXT NOT NULL REFERENCES provinces(slug),
-  mode        TEXT NOT NULL CHECK (mode IN ('flight','train','bus','van','ferry','speedboat','car','songthaew')),
-  door_minutes INTEGER,                        -- door-to-door estimate; >240 = travel day
+  from_terminal TEXT REFERENCES terminals(id),  -- NULL = province level only
+  to_terminal   TEXT REFERENCES terminals(id),
+  mode        TEXT NOT NULL CHECK (mode IN ('flight','train','bus','van','ferry','speedboat','longtail','car','taxi','songthaew','combo')),
+                                               -- combo = one ticket over several modes (see leg_segments)
+  door_minutes INTEGER,                        -- door-to-door, WORST NORMAL CASE (incl. waiting for the connection);
+                                               -- the planner's "travel day" (>240) and "last departure" rules use this
+  door_minutes_min INTEGER,                    -- best normal case, for display only
   first_dep   TEXT, last_dep TEXT,             -- 'HH:MM'
+  frequency   TEXT,                            -- short text from the source ("every 30 min") · unknown = NULL
+  book_ahead  INTEGER CHECK (book_ahead IN (0,1)),   -- source says book in advance
+  book_opens_days INTEGER,                     -- booking opens N days before travel (trains) → "what to book when"
   price_min   INTEGER, price_max INTEGER,      -- THB
-  weather_risk TEXT CHECK (weather_risk IN ('none','low','seasonal','high')),
+  weather_risk TEXT CHECK (weather_risk IN ('none','low','seasonal','high')),   -- set by ingest from leg_constraints, never typed
   operator    TEXT,
-  book_url    TEXT,                            -- partner deep link (12Go etc.) — stamped at render
+  book_url    TEXT,                            -- DEPRECATED: bare link; ingest copies it into offers (target_kind 'leg'). Dropped once s4 reads offers
   confidence  TEXT NOT NULL DEFAULT 'unknown',
   verified_at TEXT, expires_at TEXT
 );
 CREATE INDEX legs_from_to ON legs(from_slug, to_slug);
 CREATE TABLE leg_sources (leg_id TEXT NOT NULL REFERENCES legs(id) ON DELETE CASCADE,
   source_id TEXT NOT NULL REFERENCES sources(id), PRIMARY KEY (leg_id, source_id));
+CREATE TABLE leg_segments (                    -- parts of a combo ticket (bus → pier → boat): the risk sits in one part
+  leg_id        TEXT NOT NULL REFERENCES legs(id) ON DELETE CASCADE,
+  seq           INTEGER NOT NULL,              -- 1, 2, 3 in travel order
+  mode          TEXT NOT NULL CHECK (mode IN ('flight','train','bus','van','ferry','speedboat','longtail','car','taxi','songthaew')),
+  from_terminal TEXT REFERENCES terminals(id), to_terminal TEXT REFERENCES terminals(id),
+  minutes_max   INTEGER,                       -- from a source · NULL = unknown
+  operator      TEXT,
+  PRIMARY KEY (leg_id, seq)
+);
 
 CREATE TABLE constraints (                     -- park closures, monsoon, haze, festivals, holidays
   id          TEXT PRIMARY KEY,                -- 'similan-closed-season'
-  scope       TEXT NOT NULL,                   -- 'place:<id>' | 'province:<slug>' | 'region:<r>' | 'country'
+  scope       TEXT NOT NULL,                   -- 'place:<id>' | 'province:<slug>' | 'region:<r>' | 'country' | 'leg:<id>' | 'terminal:<id>'
   kind        TEXT NOT NULL,                   -- park-closed | monsoon | ferry-risk | haze | heat | festival | public-holiday | alcohol-ban
   date_from   TEXT NOT NULL, date_to TEXT NOT NULL,   -- 'MM-DD' for yearly rules or full dates
   yearly      INTEGER NOT NULL DEFAULT 0,
+  per_year    INTEGER NOT NULL DEFAULT 0,      -- 1 = dates are announced each year: valid only for years with a constraint_instances row;
+                                               --     a trip year without one is 'unannounced' (never last year's dates reused)
   severity    TEXT CHECK (severity IN ('info','warn','block')),
+  planner_rule TEXT CHECK (planner_rule IS NULL OR planner_rule IN
+                ('exclude_place','add_buffer_day','prefer_other_coast','suggest_rainy_fallback','move_booking_earlier','note')),
+  risky       INTEGER NOT NULL DEFAULT 0,      -- boats / border / health / natural hazard (VERIFICATION-POLICY §5): needs high confidence + a human check before it is shown
   i18n        TEXT CHECK (i18n IS NULL OR json_valid(i18n)),   -- {"th":"…","en":"…"}
   confidence  TEXT NOT NULL DEFAULT 'unknown',
   verified_at TEXT, expires_at TEXT
@@ -221,6 +257,19 @@ CREATE TABLE constraints (                     -- park closures, monsoon, haze, 
 CREATE INDEX constraints_scope ON constraints(scope);
 CREATE TABLE constraint_sources (constraint_id TEXT NOT NULL REFERENCES constraints(id) ON DELETE CASCADE,
   source_id TEXT NOT NULL REFERENCES sources(id), PRIMARY KEY (constraint_id, source_id));
+CREATE TABLE constraint_instances (            -- the dates actually announced for one year
+  constraint_id TEXT NOT NULL REFERENCES constraints(id) ON DELETE CASCADE,
+  year        INTEGER NOT NULL,
+  date_from   TEXT NOT NULL, date_to TEXT NOT NULL,   -- full 'YYYY-MM-DD'
+  confidence  TEXT NOT NULL DEFAULT 'unknown',
+  verified_at TEXT,
+  PRIMARY KEY (constraint_id, year)
+);
+CREATE TABLE constraint_instance_sources (constraint_id TEXT NOT NULL, year INTEGER NOT NULL,
+  source_id TEXT NOT NULL REFERENCES sources(id), PRIMARY KEY (constraint_id, year, source_id),
+  FOREIGN KEY (constraint_id, year) REFERENCES constraint_instances(constraint_id, year) ON DELETE CASCADE);
+CREATE TABLE leg_constraints (leg_id TEXT NOT NULL REFERENCES legs(id) ON DELETE CASCADE,
+  constraint_id TEXT NOT NULL REFERENCES constraints(id) ON DELETE CASCADE, PRIMARY KEY (leg_id, constraint_id));
 
 CREATE TABLE country_rules (                   -- mirror of astro/src/data/entry-rules.json (that file stays the source)
   key         TEXT PRIMARY KEY,
