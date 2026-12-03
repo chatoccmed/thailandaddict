@@ -42,10 +42,12 @@ _internal/i18n/planb/
    ```
    รีวิว 4 ตัวใช้ prompt เดียวกัน (unit ของรีวิวอยู่ในโฟลเดอร์เดียวกัน)
 4. `node next.mjs <loc> status` จน "failing 0 · not written 0" · ถ้า agent ตาย/ค้าง: `node next.mjs <loc> redo <i>` แล้วแจกใหม่
-5. `node assemble.mjs <loc> all` และ `node reviews.mjs <loc> assemble`
+5. **ก่อน assemble:** `node stale.mjs <loc>` — EN ถูกสายอื่นแก้ระหว่างแปลได้ (hi เจอ 8 บท) ถ้ามี stale: `node stale.mjs <loc> --refresh` แล้วให้ agent "เติมเฉพาะ id ที่ขาด ห้ามแก้ที่มีอยู่" จน check-unit OK · รีวิว: เทียบ src กับ `reviews-en` เอง
+   แล้ว `node assemble.mjs <loc> all` และ `node reviews.mjs <loc> assemble`
 6. **ตรวจ (ทั้งหมดต้องดูเอง ไม่ใช่ดูแค่ exit code):**
    - `node _internal/qa/check-entry-rules.mjs` ต้องผ่าน (สำคัญที่สุด — build แดงถ้าไม่ผ่าน)
    - `node _internal/hub-i18n/validate-article-twin.mjs --locales <loc>` — exit 14 เป็นปกติของทุกภาษา ต้องอ่านว่า hit เป็นกลุ่มที่รู้จัก (ดูด้านล่าง)
+   - **อักษรระบบอื่นหลุด** (check-unit ไม่จับ — hi เจออักษรเบงกาลี/เปอร์เซียในร่าง agent): สแกนทั้ง units หาอักษรที่ไม่ใช่ภาษาปลายทาง/ละติน แล้วเทียบว่ามีใน src ไหม (ชื่อร้านญี่ปุ่น/จีน + เครดิตไทยใน EN = ปกติ)
    - JSON valid ครบ · ไม่มีอักษรไทย · ลิงก์ `/<loc>/x` และ `/en/x` ในไฟล์ใหม่มีปลายทางจริง
    - grep หาคำวีซ่าผิด (60/90 วันในประโยค visa-free)
    - ⚠️ **เวลาเปิด-ปิด:** agent ชอบแปลง `4pm` → `16:00` ตัวเลขเลยไม่ตรงต้นฉบับ (ja เจอ 17 จุด) ให้แก้ใน unit แล้ว `assemble --force` ใหม่
