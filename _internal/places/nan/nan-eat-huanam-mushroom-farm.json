@@ -1,0 +1,221 @@
+{
+  "schema": "place/1",
+  "id": "nan-eat-huanam-mushroom-farm",
+  "category": "eat",
+  "subcategory": "northern-thai",
+  "province": "nan",
+  "district": {
+    "th": "ปัว",
+    "en": "Pua"
+  },
+  "zone": {
+    "th": "ปัว (บ้านหัวน้ำ)",
+    "en": "Pua (Ban Huanam)"
+  },
+  "name": {
+    "th": "ฟาร์มเห็ดบ้านหัวน้ำ",
+    "en": "Baan Huanam Mushroom Farm",
+    "local": null
+  },
+  "address": {
+    "th": "อำเภอปัว จังหวัดน่าน (ถนนสายเข้าบ้านหัวน้ำ)",
+    "en": "Pua, Nan (road into Ban Huanam)"
+  },
+  "pages": {
+    "th": "restaurant-baan-huanam-mushroom-farm-nan",
+    "en": "restaurant-baan-huanam-mushroom-farm-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "geo": {
+    "lat": 19.1358877,
+    "lng": 100.9532495,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/4360858871",
+    "src": [
+      "s4"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "10:00",
+        "close": "18:30"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai ซึ่งเขียนว่าครัวใหญ่เปิด 10:00 แต่พิซซ่าสั่งได้ก่อน ส่วนบันทึกใน OpenStreetMap เขียน 08:00–18:30 ควรโทรเช็กก่อนไป",
+      "en": "From Wongnai, which says the main kitchen opens at 10:00 but pizza can be ordered earlier. The OpenStreetMap entry says 08:00–18:30. Call to check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 2,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "no",
+      "src": [
+        "s3"
+      ]
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "เมนูเห็ดสด พิซซ่าเห็ด ยำเห็ด ลาบเห็ด",
+      "en": "Fresh mushroom dishes, mushroom pizza, salads and larb"
+    },
+    "foodType": "เมนูเห็ด",
+    "mustOrder": [
+      {
+        "th": "พิซซ่าเห็ด",
+        "en": "Mushroom pizza"
+      },
+      {
+        "th": "เห็ดหอมอบซีอิ๊ว",
+        "en": "Baked shiitake in soy sauce"
+      },
+      {
+        "th": "ยำเห็ดสามสหาย",
+        "en": "Three-mushroom salad"
+      }
+    ],
+    "src": [
+      "s2"
+    ]
+  },
+  "contact": {
+    "phone": "+66 81 005 1533",
+    "website": null,
+    "facebook": "https://www.facebook.com/profile.php?id=100064423342977",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/4360858871",
+    "wongnai": "183979lt",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "huanam-mushroom-fb",
+      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0eW34VtQvUHDaSf9aCtPwRu8A7ykoBQfV1BsxEe9aKsU8zPvbVqYuDs1HNDRHcXuPl&id=100064423342977",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-06-28",
+      "quote": "ฤดูกาลทำนา 28/6/69",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/183979lt-%E0%B8%9F%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%A1%E0%B9%80%E0%B8%AB%E0%B9%87%E0%B8%94%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B8%99%E0%B9%89%E0%B8%B3",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 10:00 - 18:30 ที่จอดรถ ( มีที่จอดรถ ) ช่วงราคา ฿฿ ( 101 - 250 บาท )",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking",
+        "food"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "huanam-mushroom-fb",
+      "url": "https://www.facebook.com/profile.php?id=100064423342977",
+      "seenAt": "2026-12-03",
+      "quote": "ร้านอาหารแบบ walk in ไม่รับจองโต๊ะ",
+      "supports": [
+        "practical.reservation"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/4360858871",
+      "seenAt": "2026-12-03",
+      "quote": "amenity=restaurant name:en=Baan Huanam Mushroom Farm",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

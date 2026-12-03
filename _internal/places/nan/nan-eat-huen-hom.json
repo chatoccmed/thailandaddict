@@ -1,0 +1,218 @@
+{
+  "schema": "place/1",
+  "id": "nan-eat-huen-hom",
+  "category": "eat",
+  "subcategory": "northern-thai",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ในเวียง)",
+    "en": "Nan Old Town (Nai Wiang)"
+  },
+  "name": {
+    "th": "เฮือนฮอม",
+    "en": "Huen Hom",
+    "local": null
+  },
+  "address": {
+    "th": "11/12 ถนนสุริยพงษ์ ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน 55000",
+    "en": "11/12 Suriyaphong Road, Nai Wiang, Mueang Nan, Nan 55000"
+  },
+  "pages": {
+    "th": "restaurant-huen-hom-nan",
+    "en": "restaurant-huen-hom-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "geo": {
+    "lat": 18.7754297,
+    "lng": 100.7699254,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/2537988110",
+    "src": [
+      "s3"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "10:00",
+        "close": "22:00"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว ควรโทรเช็กก่อนไป",
+      "en": "From Wongnai only. Call to check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 2,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "อาหารเหนือ แกง ยำ น้ำพริก ไส้อั่ว",
+      "en": "Northern Thai curries, salads, chili dips and sausage"
+    },
+    "foodType": "อาหารเหนือ",
+    "mustOrder": [
+      {
+        "th": "คั่วโฮ๊ะ",
+        "en": "Kua hoh"
+      },
+      {
+        "th": "แกงส้มเมืองปลาคัง",
+        "en": "Nan sour curry with Kang fish"
+      },
+      {
+        "th": "ลาบหมูคั่ว",
+        "en": "Minced pork larb"
+      }
+    ],
+    "src": [
+      "s2"
+    ]
+  },
+  "contact": {
+    "phone": "+66 54 050 035",
+    "website": null,
+    "facebook": "https://www.facebook.com/profile.php?id=100064090561017",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/2537988110",
+    "wongnai": "11483xv",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "huen-hom-fb",
+      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02MEFWZbL76vRJZSgdZcyL3A8MEtssCgm72TUVSSfHkBKdFQKfwBpyvUe9JLQVWBzGl&id=100064090561017",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-10-30",
+      "quote": "นักวิ่งน่านมาราธอน มาเติมพลังก่อนลงสนาม",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/11483xv-%E0%B9%80%E0%B8%AE%E0%B8%B7%E0%B8%AD%E0%B8%99%E0%B8%AE%E0%B8%AD%E0%B8%A1",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 10:00 - 22:00 ช่วงราคา ฿฿ ( 101 - 250 บาท ) รับจองและ walk in",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking",
+        "practical.reservation",
+        "filters.petFriendly",
+        "filters.kidFriendly",
+        "food"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/2537988110",
+      "seenAt": "2026-12-03",
+      "quote": "amenity=restaurant name=Huen Horn Café & Restaurant",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

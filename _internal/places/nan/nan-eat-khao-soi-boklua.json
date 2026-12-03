@@ -1,0 +1,188 @@
+{
+  "schema": "place/1",
+  "id": "nan-eat-khao-soi-boklua",
+  "category": "eat",
+  "subcategory": "noodle",
+  "province": "nan",
+  "district": {
+    "th": "บ่อเกลือ",
+    "en": "Bo Kluea"
+  },
+  "zone": {
+    "th": "บ่อเกลือ (บ่อเกลือใต้)",
+    "en": "Bo Kluea (Bo Kluea Tai)"
+  },
+  "name": {
+    "th": "ข้าวซอยบ่อเกลือ",
+    "en": "Khao Soi Bo Kluea",
+    "local": null
+  },
+  "address": {
+    "th": "43 หมู่ 7 ตำบลบ่อเกลือใต้ อำเภอบ่อเกลือ จังหวัดน่าน 55220",
+    "en": "43 Moo 7, Bo Kluea Tai, Bo Kluea, Nan 55220"
+  },
+  "pages": {
+    "th": "restaurant-khao-soi-boklua-nan",
+    "en": "restaurant-khao-soi-boklua-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "08:00",
+        "close": "20:30"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว ควรโทรเช็กก่อนไป",
+      "en": "From Wongnai only. Call to check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 1,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "ข้าวซอยเตาถ่าน น้ำเงี้ยว ก๋วยเตี๋ยว และอาหารจานเดียว",
+      "en": "Charcoal-fired khao soi, nam ngiao, noodles and single plates"
+    },
+    "foodType": "ข้าวซอย",
+    "mustOrder": [
+      {
+        "th": "ข้าวซอยไก่",
+        "en": "Chicken khao soi"
+      },
+      {
+        "th": "ข้าวซอยเนื้อ",
+        "en": "Beef khao soi"
+      },
+      {
+        "th": "น้ำเงี้ยวกระดูกหมู",
+        "en": "Pork-bone nam ngiao"
+      }
+    ],
+    "src": [
+      "s2"
+    ]
+  },
+  "contact": {
+    "phone": "+66 61 302 4223",
+    "website": null,
+    "facebook": "https://www.facebook.com/khaosoiboklea",
+    "instagram": "https://www.instagram.com/khaosoibokluea_nan",
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": null,
+    "wongnai": "451916SH",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "khaosoi-boklua-fb",
+      "url": "https://www.facebook.com/khaosoiboklea/posts/pfbid027rrneeiFgX34g8sLmT6vrMVvE3Uh3cm8fgdW78WSdEVDYiJjKYVdrgRPgD3oeqMhl",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-11-27",
+      "quote": "ขอบคุณค่ะ",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/451916SH-%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%8B%E0%B8%AD%E0%B8%A2%E0%B8%9A%E0%B9%88%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%A5%E0%B8%B7%E0%B8%AD",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 08:00 - 20:30 ที่จอดรถ ( มีที่จอดรถ ) เหมาะสำหรับเด็กๆ ช่วงราคา ฿ ( ต่ำกว่า 100 บาท )",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking",
+        "filters.kidFriendly",
+        "food"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

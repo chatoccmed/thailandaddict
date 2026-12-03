@@ -1,0 +1,188 @@
+{
+  "schema": "place/1",
+  "id": "nan-eat-wevari-heritage",
+  "category": "eat",
+  "subcategory": "international",
+  "province": "nan",
+  "district": {
+    "th": "ภูเพียง",
+    "en": "Phu Phiang"
+  },
+  "zone": {
+    "th": "ริมแม่น้ำน่าน (ภูเพียง)",
+    "en": "Nan riverside (Phu Phiang)"
+  },
+  "name": {
+    "th": "Wevari Heritage (วีวารี เฮอริเทจ)",
+    "en": "Wevari Heritage",
+    "local": null
+  },
+  "address": {
+    "th": "ริมแม่น้ำน่าน ถนนมหาวงศ์ ตำบลฝายแก้ว อำเภอภูเพียง จังหวัดน่าน",
+    "en": "On the Nan River, Mahawong Road, Fai Kaeo, Phu Phiang, Nan"
+  },
+  "pages": {
+    "th": "restaurant-wevari-heritage-nan",
+    "en": "restaurant-wevari-heritage-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "08:30",
+        "close": "21:00"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว ควรโทรเช็กก่อนไป",
+      "en": "From Wongnai only. Call to check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 2,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "อาหารไทย อาหารฝรั่ง เบเกอรี่ กาแฟและเครื่องดื่ม",
+      "en": "Thai and Western food, bakery, coffee and drinks"
+    },
+    "foodType": "อาหารไทย-ฝรั่ง-คาเฟ่",
+    "mustOrder": [
+      {
+        "th": "ไก่มะนาว",
+        "en": "Lime chicken"
+      },
+      {
+        "th": "เมี่ยงปลาดุกวีวารี",
+        "en": "Wevari catfish miang"
+      },
+      {
+        "th": "ฮันนี่โทสต์",
+        "en": "Honey toast"
+      }
+    ],
+    "src": [
+      "s2"
+    ]
+  },
+  "contact": {
+    "phone": "+66 89 755 9902",
+    "website": null,
+    "facebook": "https://www.facebook.com/wevariheritage",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": null,
+    "wongnai": "158754sY",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "wevari-heritage-fb",
+      "url": "https://www.facebook.com/wevariheritage/posts/pfbid036yxznz77dNiv27YutF6GeUVmd3ZdfKuuQNqecznTzzLArPFdangAw9XszFPXAfF4l",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-12-01",
+      "quote": "เข้าสู่ฤดูหนาวแล้ว มาพักผ่อนรับอากาศเย็น ๆ ริมแม่น้ำน่านกันค่ะ",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/158754sY-wevari-heritage",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 08:30 - 21:00 ที่จอดรถ ( มีที่จอดรถ ) สัตว์เลี้ยงเข้าได้ ช่วงราคา ฿฿ ( 101 - 250 บาท )",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking",
+        "filters.petFriendly",
+        "food"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

@@ -1,0 +1,216 @@
+{
+  "schema": "place/1",
+  "id": "nan-eat-huen-chao-nang",
+  "category": "eat",
+  "subcategory": "northern-thai",
+  "province": "nan",
+  "district": {
+    "th": "ภูเพียง",
+    "en": "Phu Phiang"
+  },
+  "zone": {
+    "th": "ริมแม่น้ำน่าน (ภูเพียง)",
+    "en": "Nan riverside (Phu Phiang)"
+  },
+  "name": {
+    "th": "เฮือนเจ้านาง",
+    "en": "Huen Chao Nang",
+    "local": null
+  },
+  "address": {
+    "th": "ริมแม่น้ำน่าน ตำบลฝายแก้ว อำเภอภูเพียง จังหวัดน่าน 55000",
+    "en": "On the Nan River, Fai Kaeo, Phu Phiang, Nan 55000"
+  },
+  "pages": {
+    "th": "restaurant-huen-chao-nang-nan",
+    "en": "restaurant-huen-chao-nang-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "geo": {
+    "lat": 18.7785486,
+    "lng": 100.7837842,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/5957052785",
+    "src": [
+      "s3"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat"
+        ],
+        "open": "11:00",
+        "close": "21:30"
+      },
+      {
+        "d": [
+          "sun"
+        ],
+        "open": "11:00",
+        "close": "21:00"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว ส่วนบันทึกใน OpenStreetMap เขียน 11:00–23:00 (ตรวจเมื่อปี 2023) ควรโทรเช็กก่อนไป",
+      "en": "From Wongnai only. The OpenStreetMap entry says 11:00–23:00 (checked in 2023). Call to check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 3,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "อาหารเหนือและอาหารไทย",
+      "en": "Northern Thai and Thai food"
+    },
+    "foodType": "อาหารเหนือ",
+    "mustOrder": [
+      {
+        "th": "ไก่บ้านทอดมะแขว่น",
+        "en": "Makwaen fried chicken"
+      },
+      {
+        "th": "ชุดออเดิร์ฟเมือง",
+        "en": "Nan appetiser plate"
+      },
+      {
+        "th": "แกงส้มเมืองปลาคัง",
+        "en": "Nan sour curry with Kang fish"
+      }
+    ],
+    "src": [
+      "s2"
+    ]
+  },
+  "contact": {
+    "phone": "+66 61 879 1626",
+    "website": "https://hueanchaonang.com/index.html",
+    "facebook": "https://www.facebook.com/rueanchaonangnan",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/5957052785",
+    "wongnai": "99357xk",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "huen-chao-nang-fb",
+      "url": "https://www.facebook.com/rueanchaonangnan/posts/pfbid02QtSov99765QoxGY2SGY6yGUxotw1r33bEJfswhH6JRvapr9L2321ovRf9G48BU11l",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-11-02",
+      "quote": "ที่อยู่คู่กับคนน่านมาเป็นเวลา 20 ปี",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/99357xk-%E0%B9%80%E0%B8%AE%E0%B8%B7%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%88%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%B2%E0%B8%87-%E0%B9%80%E0%B8%AE%E0%B8%B7%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%88%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%B2%E0%B8%87",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน จันทร์ - เสาร์ 11:00 - 21:30 อาทิตย์ 11:00 - 21:00 ช่วงราคา ฿฿฿ ( 251 - 500 บาท )",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking",
+        "filters.petFriendly",
+        "food"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/5957052785",
+      "seenAt": "2026-12-03",
+      "quote": "amenity=restaurant name=เฮือนเจ้านาง",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

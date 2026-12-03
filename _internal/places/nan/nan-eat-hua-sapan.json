@@ -1,0 +1,184 @@
+{
+  "schema": "place/1",
+  "id": "nan-eat-hua-sapan",
+  "category": "eat",
+  "subcategory": "northern-thai",
+  "province": "nan",
+  "district": {
+    "th": "บ่อเกลือ",
+    "en": "Bo Kluea"
+  },
+  "zone": {
+    "th": "บ่อเกลือ (บ่อเกลือใต้)",
+    "en": "Bo Kluea (Bo Kluea Tai)"
+  },
+  "name": {
+    "th": "ร้านหัวสะพานบ่อเกลือ",
+    "en": "Hua Sapan Bo Kluea",
+    "local": null
+  },
+  "address": {
+    "th": "ตำบลบ่อเกลือใต้ อำเภอบ่อเกลือ จังหวัดน่าน 55220 (บนทางไปบ้านสะปัน)",
+    "en": "Bo Kluea Tai, Bo Kluea, Nan 55220 (on the road to Ban Sapan)"
+  },
+  "pages": {
+    "th": "restaurant-hua-sapan-boklua-nan",
+    "en": "restaurant-hua-sapan-boklua-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "09:00",
+        "close": "21:30"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว ควรโทรเช็กก่อนไป",
+      "en": "From Wongnai only. Call to check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 2,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "อาหารเหนือรสจัด ปลา แกง น้ำพริก",
+      "en": "Fiery northern Thai: fish, curries, chili dips"
+    },
+    "foodType": "อาหารเหนือ",
+    "mustOrder": [
+      {
+        "th": "แกงส้มต้มยำ",
+        "en": "Sour curry soup"
+      },
+      {
+        "th": "ปลานิลทอดราดซอสมะขาม",
+        "en": "Fried tilapia with tamarind sauce"
+      },
+      {
+        "th": "น้ำพริกมะแขว่น",
+        "en": "Makwaen chili dip"
+      }
+    ],
+    "src": [
+      "s2"
+    ]
+  },
+  "contact": {
+    "phone": "+66 98 140 9369",
+    "website": null,
+    "facebook": "https://www.facebook.com/HuasapanBoklua",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": null,
+    "wongnai": "16406uL",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "huasapan-boklua-fb",
+      "url": "https://www.facebook.com/HuasapanBoklua/posts/pfbid02oLT19ajJwz4QijFDruaDLrg4LmXRH64VQgjaDBBFA27WfTrnfncjezBVWRWvRkhNl",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-12-01",
+      "quote": "มาครับ",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/16406uL-%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B8%AA%E0%B8%B0%E0%B8%9E%E0%B8%B2%E0%B8%99",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 09:00 - 21:30 ที่จอดรถ ( จอดข้างทาง ) ช่วงราคา ฿฿ ( 101 - 250 บาท )",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking",
+        "food"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

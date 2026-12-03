@@ -1,0 +1,221 @@
+{
+  "schema": "place/1",
+  "id": "nan-eat-huan-phuka",
+  "category": "eat",
+  "subcategory": "northern-thai",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "เมืองเก่าน่าน (ในเวียง)",
+    "en": "Nan Old Town (Nai Wiang)"
+  },
+  "name": {
+    "th": "เฮือนภูคา น่าน",
+    "en": "Huan Phuka Nan",
+    "local": null
+  },
+  "address": {
+    "th": "13/2-3 ถนนข้าหลวง ตำบลในเวียง อำเภอเมืองน่าน จังหวัดน่าน",
+    "en": "13/2-3 Kha Luang Road, Nai Wiang, Mueang Nan, Nan"
+  },
+  "pages": {
+    "th": "restaurant-huan-phuka-nan",
+    "en": "restaurant-huan-phuka-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "geo": {
+    "lat": 18.7808514,
+    "lng": 100.779771,
+    "precision": "poi",
+    "via": "osm",
+    "osm": "node/3239097954",
+    "src": [
+      "s4"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "09:00",
+        "close": "21:00"
+      }
+    ],
+    "note": {
+      "th": "มาจาก Wongnai แหล่งเดียว ส่วนบันทึกใน OpenStreetMap เขียนเปิด 10:00–22:00 ควรเช็คก่อนไป",
+      "en": "From Wongnai only. The OpenStreetMap entry says 10:00–22:00, so check before you go"
+    },
+    "src": [
+      "s2"
+    ]
+  },
+  "price": {
+    "level": 2,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "unknown"
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "yes",
+      "src": [
+        "s3"
+      ]
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "อาหารเหนือเมืองน่าน ขันโตก แกง ยำ น้ำพริก",
+      "en": "Nan-style northern Thai: khantoke, curries, salads, chili dips"
+    },
+    "foodType": "อาหารเหนือ",
+    "mustOrder": [
+      {
+        "th": "ชุดขันโตก",
+        "en": "Khantoke set"
+      },
+      {
+        "th": "แกงฮังเลหมูเตาถ่าน",
+        "en": "Charcoal hang lay pork curry"
+      },
+      {
+        "th": "แกงผักอะยิอะเยาะ",
+        "en": "Ayi ayoh vegetable soup"
+      }
+    ],
+    "src": [
+      "s2"
+    ]
+  },
+  "contact": {
+    "phone": "+66 81 942 4364",
+    "website": null,
+    "facebook": "https://www.facebook.com/HUANPHUKA",
+    "instagram": null,
+    "line": "https://lin.ee/x4zqbz3"
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": "node/3239097954",
+    "wongnai": "99477Ke",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "huanphuka-nan-fb",
+      "url": "https://www.facebook.com/reel/1169872702289061/",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-12-02",
+      "quote": "CHUD THAI ประกาศขึ้นทะเบียน เป็นมรดกวัฒนธรรมที่จับต้องไม่ได้",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/99477Ke-%E0%B9%80%E0%B8%AE%E0%B8%B7%E0%B8%AD%E0%B8%99%E0%B8%A0%E0%B8%B9%E0%B8%84%E0%B8%B2",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 09:00 - 21:00 ที่จอดรถ ( จอดข้างทาง ) ช่วงราคา ฿฿ ( 101 - 250 บาท )",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking",
+        "food"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "huanphuka-nan-fb",
+      "url": "https://www.facebook.com/HUANPHUKA",
+      "seenAt": "2026-12-03",
+      "quote": "สำรองจองโต๊ะ Inbox : m.me/HUANPHUKA Line : https://lin.ee/x4zqbz3",
+      "supports": [
+        "practical.reservation"
+      ]
+    },
+    {
+      "id": "s4",
+      "type": "osm",
+      "tier": "D",
+      "publisher": "osm",
+      "url": "https://www.openstreetmap.org/node/3239097954",
+      "seenAt": "2026-12-03",
+      "quote": "amenity=restaurant name=Huan Phuka",
+      "supports": [
+        "geo"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}

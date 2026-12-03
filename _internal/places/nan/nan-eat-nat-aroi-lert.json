@@ -1,0 +1,205 @@
+{
+  "schema": "place/1",
+  "id": "nan-eat-nat-aroi-lert",
+  "category": "eat",
+  "subcategory": "noodle",
+  "province": "nan",
+  "district": {
+    "th": "เมืองน่าน",
+    "en": "Mueang Nan"
+  },
+  "zone": {
+    "th": "ไชยสถาน (กาดน้ำทอง)",
+    "en": "Chai Sathan (Nam Thong Market)"
+  },
+  "name": {
+    "th": "ณัฐอร่อยเลิศ (กาดน้ำทอง)",
+    "en": "Nat Aroi Lert (Nam Thong Market)",
+    "local": null
+  },
+  "address": {
+    "th": "โครงการน้ำทองน่าน ตำบลไชยสถาน อำเภอเมืองน่าน จังหวัดน่าน",
+    "en": "Nam Thong Nan project, Chai Sathan, Mueang Nan, Nan"
+  },
+  "pages": {
+    "th": "restaurant-nat-aroi-lert-nan",
+    "en": "restaurant-nat-aroi-lert-nan"
+  },
+  "method": "desk",
+  "status": {
+    "v": "open",
+    "src": [
+      "s1",
+      "s2"
+    ]
+  },
+  "hours": {
+    "weekly": [
+      {
+        "d": [
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "open": "08:30",
+        "close": "15:00"
+      }
+    ],
+    "closedDays": [
+      "mon"
+    ],
+    "note": {
+      "th": "เพจร้านบอกว่าหยุดทุกวันจันทร์ ส่วน Wongnai เขียนเปิดทุกวัน 08:30–15:00 ถือตามเพจร้าน ควรโทรเช็กก่อนไป",
+      "en": "The shop's page says closed every Monday, while Wongnai says daily 08:30–15:00. The page wins. Call to check before you go"
+    },
+    "src": [
+      "s2",
+      "s3"
+    ]
+  },
+  "price": {
+    "level": 1,
+    "src": [
+      "s2"
+    ]
+  },
+  "filters": {
+    "halal": {
+      "v": "unknown"
+    },
+    "vegetarian": {
+      "v": "unknown"
+    },
+    "vegan": {
+      "v": "unknown"
+    },
+    "kidFriendly": {
+      "v": "unknown"
+    },
+    "accessible": {
+      "v": "unknown"
+    },
+    "petFriendly": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    }
+  },
+  "practical": {
+    "parking": {
+      "v": "yes",
+      "src": [
+        "s2"
+      ]
+    },
+    "reservation": {
+      "v": "unknown"
+    },
+    "englishMenu": {
+      "v": "unknown"
+    },
+    "cashOnly": {
+      "v": "unknown"
+    }
+  },
+  "food": {
+    "cuisine": {
+      "th": "ข้าวซอย น้ำเงี้ยว ข้าวมันไก่ ขาหมู หมูแดง หมูกรอบ น้ำยาปลากะทิ",
+      "en": "Khao soi, nam ngiao, chicken rice, pork knuckle, roast pork, crispy pork, fish curry"
+    },
+    "foodType": "ข้าวซอย",
+    "mustOrder": [
+      {
+        "th": "ข้าวซอยหมูตุ๋น",
+        "en": "Stewed-pork khao soi"
+      },
+      {
+        "th": "น้ำเงี้ยว",
+        "en": "Nam ngiao"
+      },
+      {
+        "th": "ข้าวมันไก่",
+        "en": "Chicken rice"
+      }
+    ],
+    "src": [
+      "s2",
+      "s3"
+    ]
+  },
+  "contact": {
+    "phone": "+66 96 263 4978",
+    "website": null,
+    "facebook": "https://www.facebook.com/profile.php?id=100049105553228",
+    "instagram": null,
+    "line": null
+  },
+  "bookable": {
+    "klookUrl": null,
+    "agodaHid": null,
+    "bookingUrl": null,
+    "tripUrl": null
+  },
+  "externalIds": {
+    "osm": null,
+    "wongnai": "298261PS",
+    "michelin": null,
+    "cicot": null,
+    "googlePlaceId": null
+  },
+  "media": [],
+  "social": {
+    "igPost": null,
+    "fbPage": null
+  },
+  "sources": [
+    {
+      "id": "s1",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "nat-aroi-lert-fb",
+      "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid02pm1eYoJvo38esLy92kSjk5mBFrL2LyNLqWYtRK5aKzrNxfD5dEXyNGdHVZZrqbFCl&id=100049105553228",
+      "seenAt": "2026-12-03",
+      "postedAt": "2026-11-26",
+      "quote": "วันนี้ร้านเรา ลค. ค่อนข้างเยอะ อาจบริการไม่ทั่วถึง",
+      "supports": [
+        "status"
+      ]
+    },
+    {
+      "id": "s2",
+      "type": "review-site",
+      "tier": "F",
+      "publisher": "wongnai",
+      "url": "https://www.wongnai.com/restaurants/298261PS-%E0%B8%93%E0%B8%B1%E0%B8%90%E0%B8%AD%E0%B8%A3%E0%B9%88%E0%B8%AD%E0%B8%A2%E0%B9%80%E0%B8%A5%E0%B8%B4%E0%B8%A8-%E0%B8%81%E0%B8%B2%E0%B8%94%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%97%E0%B8%AD%E0%B8%87%E0%B8%99%E0%B9%88%E0%B8%B2%E0%B8%99-%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B9%88%E0%B8%B2%E0%B8%A5%E0%B8%B5%E0%B9%88",
+      "seenAt": "2026-12-03",
+      "quote": "เวลาเปิดร้าน ทุกวัน 08:30 - 15:00 ที่จอดรถ ( มีที่จอดรถ ) ช่วงราคา ฿ ( ต่ำกว่า 100 บาท )",
+      "supports": [
+        "status",
+        "hours",
+        "price",
+        "practical.parking",
+        "filters.petFriendly",
+        "food"
+      ]
+    },
+    {
+      "id": "s3",
+      "type": "facebook",
+      "tier": "A",
+      "publisher": "nat-aroi-lert-fb",
+      "url": "https://www.facebook.com/profile.php?id=100049105553228",
+      "seenAt": "2026-12-03",
+      "quote": "ร้านย้ายมาอยู่ที่โครงการน้ำทองน่าน 19 พ.ย.2568 เป็นต้นไป (หยุดทุกวันจันทร์)",
+      "supports": [
+        "hours",
+        "food"
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-03"
+}
