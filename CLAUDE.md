@@ -113,6 +113,7 @@ _internal/
 - **Python ใช้ไม่ได้** → ใช้ Node / PowerShell แทน
 - clean build (กัน stale cache): `rm -rf astro/.astro astro/node_modules/.astro` ก่อนเสมอเวลา build ใหญ่
 - production build script ตั้ง `--max-old-space-size=8192` ไว้แล้ว (`astro/package.json`) — ที่สเกลปัจจุบัน (~17,100 หน้า) ยังไม่ OOM แต่เคยเจอตอน ~13k+ หน้าถ้า Windows commit-memory ตึง (ดู memory `attraction-rollout-pipeline`)
+- **อัปรูปขึ้น R2 (ตั้งแต่ 2026-12-03 = bucket `thailandaddict-images` บน chatoccmed → `img.thailandaddict.com`):** `node _internal/upload-r2-api.mjs --dry-run` ดูก่อน แล้วรันจริงโดยไม่มี `--dry-run` (ใส่ path เฉพาะไฟล์/โฟลเดอร์ได้) · ใช้ token จาก `wrangler login` ได้เลย ไม่ต้องมี `~/.r2-creds` · สคริปต์เช็คกับ Cloudflare ว่า bucket เสิร์ฟ `img.thailandaddict.com` ก่อนเขียน และไม่ยอมเขียนลงบัญชี chatmaliwan · อัปเฉพาะโฟลเดอร์ที่อยู่ใน `astro/public/.assetsignore` (`images/_cards/` ไปกับ deploy ไม่ต้องอัป) · bucket เก่าใน chatmaliwan = สำรอง ห้ามลบ (เจ้าของตัดสินแล้ว)
 - pre-push check: `bash _internal/build-test.sh` — รัน **dark-pattern lint** (ห้ามสร้างความเร่งรีบ/ของใกล้หมดปลอม) + **Booking→CJ revenue guard** (`_internal/qa/check-booking-cj.mjs` — พิสูจน์ว่า wrapper ทำงานจริง: ต้องเจอลิงก์ที่ wrap แล้ว ≥4,000 และลิงก์ booking.com ดิบ = 0) ทั้งคู่ต้องผ่านก่อน push
 - **ชุดตรวจแผนที่/ลิงก์ = `_internal/audit/`** (ย้ายเข้า repo 2026-09-16 · เดิมอยู่ใน scratchpad ของเซสชันและหายทุกครั้งที่ปิด)
   - `bash _internal/audit/run-local-checks.sh` — 15 ชุดกับ `astro/dist` **ก่อน** deploy · `bash _internal/audit/run-prod-checks.sh` — 12 ชุดกับเว็บจริง **หลัง** deploy

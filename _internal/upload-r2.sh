@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Upload astro/public/images/** to a Cloudflare R2 bucket (S3-compatible).
+# ⚠️ 2026-12-03: prefer `node _internal/upload-r2-api.mjs` (REST API, checks the target bucket, no S3 keys).
+#    If you use this script, R2_ACCOUNT_ID must be chatoccmed (2dd73a8e73f3df114fe87b1c159a2bfd), never chatmaliwan.
 # Objects are keyed images/... so they serve at <R2-public-or-custom-domain>/images/...
 # which matches the IMG_BASE the layouts prepend (asset() → IMG_BASE + /images/...).
 #

@@ -494,6 +494,8 @@ Verified: `wrangler.jsonc` has no `r2_buckets` binding; `worker.js` contains no 
 
 **The consequence, stated plainly: account A must stay open and in good standing indefinitely, or every image on 16,505 pages breaks.** The `pub-<hash>.r2.dev` hostname is bound to account A's bucket and cannot be transferred to B. There is no "move a bucket" operation any more than there is a "move a zone" one.
 
+> **Superseded 2026-12-03:** the long-term fix below is done. Images are served from bucket `thailandaddict-images` on B at `https://img.thailandaddict.com` (17,067 objects, identical to A). `upload-r2-api.mjs` now writes to B only (refuses A, ignores `R2_ACCOUNT_ID` in `~/.r2-creds`) and needs no `~/.r2-creds` when `wrangler login` is active. A's bucket is kept as a backup by owner decision; do not delete it without the owner.
+
 **Verdict: leave it, and do not close account A.** Keep the `R2_*` credentials in `~/.r2-creds` pointing at A; `upload-r2-api.mjs` keeps working unchanged for future image batches.
 
 **What would break if account A were closed or suspended:** every hotel, restaurant, activity and city photo on the site — 16,750 files' worth — 404s at once, on every page, in every locale. The pages still render; they render bare. That is the single dependency this migration leaves behind, so treat account A as production infrastructure, not as an old account to tidy up.
