@@ -64,6 +64,8 @@
 | (ไฟล์นี้) | ที่มาของทุกข้อ + สิ่งที่ยังค้าง = `_internal/streams/michelin-placeholder-sources.md` |
 | e3248f75 | ผลตรวจน่านของ s9 (ผ่าน 80/84): `top10-luxury-hotels-nan` กับ `top10-romantic-hotels-nan` มีแค่ city-nan ลิงก์เข้า → 4 ลิสต์ที่พักน่านลิงก์หากันใน `noteHtml` TH+EN (href absolute เพราะ noteHtml ไม่ผ่าน `link()`) |
 | 2d56f0ea | `where-to-go-thailand` EN ขาดย่อหน้าลิงก์ "ดูเพิ่มเติม" 7 ย่อหน้าที่ TH มี → เติมแล้ว block ตรงกัน 40/40 |
+| (ภาษาอื่น) | สาย 3 แปลตามให้แล้ว: a1ad3216 → fe993b2b · edc5314e → 84732a28 · a9754c3a → e199d2a8 (zh/ru/ko/ja 4 ร้าน · ศรีเรือนไม่มีฉบับแปล) · e3248f75 → 93b84061 (มีแค่ top10-hotels-nan ที่มีฉบับแปล 6 ภาษา) · 2d56f0ea ไม่มีฉบับแปล · hi = ห้อง Plan-B |
+| (commit นี้) | `michelin-phunisa` metaDesc/ogDesc/bestFor ยังเขียนว่า "กุ้งแม่น้ำตาปี" แต่มิชลินบอกแค่ "กุ้งแม่น้ำท้องถิ่น" ส่วนแม่น้ำตาปีเป็นวิวจากร้าน → แก้เป็น "กุ้งแม่น้ำ" TH+EN (s3 เจอ) |
 
 วิธีหา placeholder ทั้งเว็บ (TH+EN): ค่าสตริงที่เป็น `test` / `placeholder` / `lorem…` / `TODO` ล้วน ๆ — รอบนี้เจอ 7 หน้า แก้ครบแล้ว (ภาษาอื่นยังค้าง = สาย 3)
 
