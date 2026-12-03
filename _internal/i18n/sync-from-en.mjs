@@ -32,7 +32,7 @@
    usage (repo root):
      node _internal/i18n/sync-from-en.mjs [--locales zh,ru,ko,ja,he,ar] [--collections articles,reviews,roundups]
                                           [--keys ctaHref,lat,...] [--only <slug>] [--out report.json] [--apply]
-   default = dry run · hi is excluded by default (Plan-B room owns articles-hi while it runs). */
+   default = dry run · all 7 locales (hi included since Plan-B finished, b483cfda). */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -40,7 +40,7 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const C = path.join(ROOT, 'astro/src/content');
 const arg = (f, d) => { const i = process.argv.indexOf(f); return i > 0 ? process.argv[i + 1] : d; };
 const APPLY = process.argv.includes('--apply');
-const LOCALES = arg('--locales', 'zh,ru,ko,ja,he,ar').split(',').filter(Boolean);
+const LOCALES = arg('--locales', 'zh,ru,ko,ja,hi,he,ar').split(',').filter(Boolean);
 const COLLS = arg('--collections', 'articles,reviews,roundups').split(',').filter(Boolean);
 const ONLY = arg('--only', null);
 const OUT = arg('--out', null);
