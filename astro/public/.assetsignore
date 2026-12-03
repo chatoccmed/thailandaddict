@@ -5,7 +5,7 @@
 #   • EVERY image directory is EXCLUDED from the static bundle and served from the R2 public bucket instead.
 #     Both the content layouts (Article/Roundup/ReviewLayout → asset()) AND the generators
 #     (gen-hubs → imgUrl(), gen-proto-home → r2()) prepend IMG_BASE = PUBLIC_IMG_BASE env
-#     (default https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev), so every image URL points at R2.
+#     (default https://img.thailandaddict.com), so every image URL points at R2.
 #   • heroes/ + cities/ joined them on 2026-09-26. They had stayed in the bundle as "small and slow-growing",
 #     which was true of the directories and beside the point: what grew was the PAGE count. Translating 175
 #     articles into seven languages put the deploy at 19,831 files against a 20,000 hard cap, and those 299

@@ -263,7 +263,7 @@ const escAttr = s => esc(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 // page prints therefore goes through imgUrl(); nothing in astro/dist may reference /images/ directly any more,
 // because the worker has no R2 fallback and a bundle path that is not in the bundle is a 404. Override via
 // PUBLIC_IMG_BASE env.
-const IMG_BASE = process.env.PUBLIC_IMG_BASE || 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev';
+const IMG_BASE = process.env.PUBLIC_IMG_BASE || 'https://img.thailandaddict.com';
 const imgUrl = s => !s ? '' : (/^https?:/.test(s) ? s : IMG_BASE + (s.startsWith('/') ? s : '/'+s));
 // webp twin for the LCP hero (gated on the shared manifest, same as the Astro layouts). heroSrc may be a
 // bundle path (/images/heroes/x.jpg) or an R2 URL — webpOf keeps whichever; the .webp exists in both places.

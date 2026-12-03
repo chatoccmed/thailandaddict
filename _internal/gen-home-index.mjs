@@ -79,7 +79,7 @@ try {
 
 const out = {
   generatedFor: 'homepage rails',
-  imgBase: 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev',
+  imgBase: 'https://img.thailandaddict.com',
   provinceCount: Object.keys(prov).length,
   provinces: prov
 };

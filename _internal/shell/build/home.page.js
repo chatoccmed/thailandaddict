@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var TA = window.TA, H = window.TA_HOME;
   if (!TA || !H) return;
   var D = document, C = H.copy;
-  var R2 = 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev/';
+  var R2 = 'https://img.thailandaddict.com/';
   var fmt = function (s, map) {
     return String(s).replace(/%[a-z]+/g, function (k) { return (k in map) ? map[k] : k; });
   };

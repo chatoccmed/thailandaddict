@@ -36,7 +36,7 @@ const ROOT = path.resolve(import.meta.dirname, '../../..');
 const C = (p) => path.join(ROOT, 'astro/src/content', p);
 const rd = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const ex = (p) => fs.existsSync(p);
-const R2 = 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev';
+const R2 = 'https://img.thailandaddict.com';
 const SHELL = rd(path.join(ROOT, 'astro/src/data/shell-manifest.json'));
 const EDITOR = rd(path.join(ROOT, 'astro/src/data/editorial.json')).editor;
 

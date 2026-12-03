@@ -13,7 +13,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const DIST = path.join(ROOT, 'astro/dist');
-const R2 = 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev';
+const R2 = 'https://img.thailandaddict.com';
 const CHECK_R2 = process.argv.includes('--r2');
 const R2_ONLY_DIRS = /^\/images\/(hotels|cm|food|gallery)\//;
 

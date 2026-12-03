@@ -29,7 +29,7 @@ const LOCLBL: Record<string, string> = { th: 'ไทย', en: 'EN', zh: '中文'
 const LANGNAME: Record<string, string> = { th: 'ไทย', en: 'English', zh: '中文', ru: 'Русский', ko: '한국어', ja: '日本語', hi: 'हिन्दी', he: 'עברית', ar: 'العربية' };
 const locHref = (l: string) => (l === 'th' ? `/${data.slug}` : `/${l}/${data.slug}`);
 const SITE = 'https://thailandaddict.com';
-const IMG_BASE = import.meta.env.PUBLIC_IMG_BASE || 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev';   // R2 public bucket (override via PUBLIC_IMG_BASE env)
+const IMG_BASE = import.meta.env.PUBLIC_IMG_BASE || 'https://img.thailandaddict.com';   // R2 public bucket (override via PUBLIC_IMG_BASE env)
 const link = (href: string) => {
   // absolute URLs pass straight through — except booking.com, which must still earn via the /go/b CJ route
   // (belt-and-braces: no entry routes a booking.com URL through link() today, but nothing should silently bypass CJ).

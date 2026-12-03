@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const R2 = process.env.PUBLIC_IMG_BASE || 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev';
+const R2 = process.env.PUBLIC_IMG_BASE || 'https://img.thailandaddict.com';
 const DIR = process.argv[2];
 const APPLY = process.argv.includes('--apply');
 if (!DIR || !fs.existsSync(DIR)) { console.error('usage: node _internal/qa/rewrite-bundle-image-paths.mjs <dir> [--apply]'); process.exit(2); }

@@ -5,7 +5,7 @@
 //   regionKey ∈ north|northeast|central|east|west|south  (default auto by lookup table)
 // Prints the args JSON (pipe to a file or paste into the Workflow call).
 import fs from 'fs';
-const IMG_BASE = 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev';
+const IMG_BASE = 'https://img.thailandaddict.com';
 const asset = p => !p ? '' : (/^https?:\/\//.test(p) ? p : IMG_BASE + (p.startsWith('/') ? p : '/' + p));
 
 const CITY = process.argv[2];

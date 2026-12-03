@@ -27,7 +27,7 @@ import sharp from '../../../astro/node_modules/sharp/lib/index.js';
 const ROOT = process.cwd();
 const PUB = path.join(ROOT, 'astro/public');
 const HTML = ['astro/public/_proto/home.html', 'astro/public/_proto/en/home.html'];
-const R2_RE = /https:\/\/pub-65cf98dcb15e4c06a7a465ec411b870a\.r2\.dev\/(images\/[^"'\s>]+\.(?:jpe?g|png|webp))/g;
+const R2_RE = /https:\/\/img\.thailandaddict\.com\/(images\/[^"'\s>]+\.(?:jpe?g|png|webp))/g;
 
 /* 3:2 is the .ta-r-3-2 card ratio. Cropping here (rather than leaning on
    object-fit) is what makes width/height truthful instead of decorative. */

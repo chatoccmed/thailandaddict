@@ -29,7 +29,7 @@ const LANGNAME: Record<string, string> = { th: 'ไทย', en: 'English', zh: '
 const locHref = (l: string) => (l === 'th' ? `/${data.slug}` : `/${l}/${data.slug}`);
 
 const SITE = 'https://thailandaddict.com';
-const IMG_BASE = import.meta.env.PUBLIC_IMG_BASE || 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev';   // R2 public bucket (override via PUBLIC_IMG_BASE env)
+const IMG_BASE = import.meta.env.PUBLIC_IMG_BASE || 'https://img.thailandaddict.com';   // R2 public bucket (override via PUBLIC_IMG_BASE env)
 const base = `${SITE}${pfx}`;
 const url = `${base}/${(data as any).canonicalSlug || data.slug}`;
 const imgAbs = `${IMG_BASE || SITE}/${data.image}`;

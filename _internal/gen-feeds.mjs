@@ -11,7 +11,7 @@ const SITE = 'https://thailandaddict.com';
 const C = d => { const p = path.join(ROOT, 'astro/src/content', d); return fs.existsSync(p) ? fs.readdirSync(p).filter(f => f.endsWith('.json')) : []; };
 const read = (d, f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'astro/src/content', d, f), 'utf8'));
 const strip = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-const IMG_BASE = 'https://pub-65cf98dcb15e4c06a7a465ec411b870a.r2.dev';
+const IMG_BASE = 'https://img.thailandaddict.com';
 const asset = p => !p ? '' : (/^(https?:)?\/\//.test(p) ? p : IMG_BASE + (p.startsWith('/') ? p : '/' + p));
 const OUT = path.join(ROOT, 'astro/public/feeds');
 fs.mkdirSync(OUT, { recursive: true });
